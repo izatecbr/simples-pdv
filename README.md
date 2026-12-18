@@ -121,7 +121,9 @@ Para conferir, abra o terminal (no Windows, o "Prompt de Comando") e digite `jav
 
 ### 3. Inicie
 
-**Windows:** abra a pasta `app` e dê **dois cliques em `iniciar.bat`**.
+**Windows:** abra a pasta `app` e dê **dois cliques em `servidor.bat`**. Ele sobe o sistema e, quando estiver pronto,
+abre a janela do Simples PDV (imprimindo o cupom direto na impressora padrão) e cria o atalho **Simples PDV** na área
+de trabalho. Loja com outros computadores? Veja [Outros computadores](#outros-computadores-tablets-e-celulares).
 
 **Linux e macOS:** abra o terminal na pasta `app` e rode:
 
@@ -131,16 +133,15 @@ chmod +x iniciar.sh   # só na primeira vez
 ```
 
 Uma janela de terminal abre (deixe-a aberta: é o sistema rodando). No Linux e no macOS, o navegador abre sozinho em
-**http://localhost:9191**; no Windows, rode uma vez o `cliente.bat` (informe `localhost`): ele cria o atalho **Simples PDV**, que abre o
-sistema e imprime o cupom direto na impressora. Ou abra o navegador nesse endereço.
+**http://localhost:9191**.
 
 > **Windows:** na primeira vez, o Firewall do Windows pergunta se libera o Java. Marque **Redes privadas** e clique em
 > **Permitir acesso**. Sem isso, só este computador consegue usar o sistema.
 
-### 4. (Opcional) Atalho na área de trabalho
+### 4. Atalho na área de trabalho
 
-No Windows: botão direito no `iniciar.bat` › **Enviar para** › **Área de trabalho (criar atalho)**. Depois, no atalho:
-botão direito › **Propriedades** › **Alterar ícone…** › escolha o `simples-pdv.ico` da pasta `app`.
+No Windows, o `servidor.bat` cria o atalho **Simples PDV** na primeira vez: dois cliques nele sobem o sistema e abrem a
+janela (se o sistema já estiver aberto, só abre a janela).
 
 ---
 
@@ -173,28 +174,33 @@ O sistema já vem com a loja **Simples PDV** cadastrada. Sugestão de primeiros 
 
 ### Abrir e fechar
 
-- **Abrir:** dois cliques no `iniciar.bat` e depois no atalho **Simples PDV**.
+- **Abrir:** dois cliques no atalho **Simples PDV** (ou no `servidor.bat`).
 - **Fechar:** feche a janela do terminal.
 
 ### Outros computadores, tablets e celulares
 
-Com o sistema aberto no computador principal, os outros aparelhos **da mesma rede** (o mesmo Wi-Fi ou cabo) usam pelo
-navegador, sem instalar nada. Ao iniciar, a janela do terminal mostra o endereço para usar neles, por exemplo:
+Com o sistema aberto no computador principal (o servidor), os outros aparelhos **da mesma rede** (o mesmo Wi-Fi ou
+cabo) usam pelo navegador, sem instalar nada. No servidor, abra o `servidor.bat` no Bloco de Notas e troque
+`set "LOCAL=S"` por `set "LOCAL=N"`: ele deixa de abrir a janela sozinho e passa a mostrar o endereço para os outros,
+por exemplo:
 
 ```
-Nos outros computadores da rede, use o endereço desta máquina:
+Nos computadores da loja, use o atalho criado pelo cliente.bat com o endereço desta máquina:
    http://192.168.0.10:9191
 ```
+
+No próprio servidor, rode também o `cliente.bat` (informe `localhost`) para ter o atalho.
 
 #### Atalho na área de trabalho dos outros computadores (Windows)
 
 Copie o **`cliente.bat`** (da pasta `app`) para qualquer pasta do outro computador e dê dois cliques. Ele:
 
-1. pergunta o endereço do servidor (o que a janela do `iniciar.bat` mostra, ex.: `192.168.0.10`; a porta 9191 entra
+1. pergunta o endereço do servidor (o que a janela do `servidor.bat` mostra, ex.: `192.168.0.10`; a porta 9191 entra
    sozinha);
 2. confere se o Simples PDV responde nesse endereço (se não, avisa e pergunta se cria assim mesmo);
 3. cria o atalho **Simples PDV** na área de trabalho, com o ícone do sistema, abrindo numa janela própria (Edge ou
-   Chrome em modo aplicativo, sem barra de endereço). Sem Edge nem Chrome, cria um atalho para o navegador padrão.
+   Chrome em modo aplicativo, sem barra de endereço) que imprime o cupom direto na impressora padrão. Sem Edge nem
+   Chrome, cria um atalho para o navegador padrão.
 
 Não precisa de Java nesses computadores. Mudou o endereço do servidor? Rode o `cliente.bat` de novo. Para não
 perguntar, preencha a linha `set "SERVIDOR="` no começo do arquivo antes de copiar (ex.: `set "SERVIDOR=192.168.0.10"`).
@@ -226,7 +232,7 @@ Para restaurar: com o sistema fechado, coloque a pasta `dados` copiada de volta 
 
 ### Trocar a porta
 
-O sistema usa a porta **9191**. Para trocar, abra o `iniciar.bat` (ou o `iniciar.sh`) num editor de texto e mude a
+O sistema usa a porta **9191**. Para trocar, abra o `servidor.bat` (ou o `iniciar.sh`) num editor de texto e mude a
 linha `PORTA_PADRAO=9191` no começo do arquivo.
 
 ---
@@ -235,7 +241,7 @@ linha `PORTA_PADRAO=9191` no começo do arquivo.
 
 | O que aparece | O que fazer |
 |---|---|
-| "O Simples PDV precisa do Java 21" | Instale o Java 21 (passo 1 da instalação) e abra o `iniciar.bat` de novo |
+| "O Simples PDV precisa do Java 21" | Instale o Java 21 (passo 1 da instalação) e abra o `servidor.bat` de novo |
 | "Não achei o simples-pdv.jar nesta pasta" | Você baixou o código-fonte em vez do zip do **Releases**. Baixe o zip, ou gere o jar (veja [Gerar o jar](#gerar-o-jar)) |
 | O navegador não abriu | Abra você mesmo: **http://localhost:9191** |
 | "Port 9191 was already in use" e "O Simples PDV parou" | O sistema já está aberto em outra janela, ou outro programa usa a porta. Feche a outra janela ou [troque a porta](#trocar-a-porta) |
@@ -252,7 +258,7 @@ Não resolveu? [Fale com a gente](#contato).
 
 | Pasta | O que é |
 |---|---|
-| `app/` | o que vai para a loja: `iniciar.bat`, `iniciar.sh`, os ícones, a `web` e o `simples-pdv.jar` (gerado pelo build) |
+| `app/` | o que vai para a loja: `servidor.bat`, `iniciar.sh`, os ícones, a `web` e o `simples-pdv.jar` (gerado pelo build) |
 | `app/web/` | a interface: Ext JS 6.2.0 GPL (toolkit classic, do cdnjs) e os arquivos daqui, estáticos e sem build |
 | `api/` | a API: Spring Boot 4, Java 21, H2 ou PostgreSQL. As mesmas rotas e o mesmo JSON da API do IzaPay |
 
@@ -267,7 +273,7 @@ cd api
 mvn package
 ```
 
-- O jar executável sai em **`app/simples-pdv.jar`**, ao lado do `iniciar.bat`, do `iniciar.sh` e da `web`. Quem faz isso
+- O jar executável sai em **`app/simples-pdv.jar`**, ao lado do `servidor.bat`, do `iniciar.sh` e da `web`. Quem faz isso
   é o `spring-boot-maven-plugin` no `api/pom.xml` (`<outputDirectory>${project.basedir}/../app</outputDirectory>`).
 - Em `api/target/` fica só o jar intermediário do build (sem as dependências): esse não serve para rodar.
 - Feche o sistema antes do `mvn package`: no Windows, o jar em uso fica travado e o build falha ao substituí-lo.
@@ -276,7 +282,7 @@ mvn package
 
 ### Desenvolver a web
 
-A API lê a pasta `app/web` direto do disco, sem cache: com o `iniciar.bat` rodando, edite um arquivo e dê F5 no
+A API lê a pasta `app/web` direto do disco, sem cache: com o `servidor.bat` rodando, edite um arquivo e dê F5 no
 navegador.
 
 | Arquivo | O que faz |
@@ -339,7 +345,7 @@ Swagger (a documentação das rotas): http://localhost:9191/swagger-ui.html
 | `PORT` | `9191` | a porta (nos scripts, a linha `PORTA_PADRAO`) |
 | `DB_URL` | H2 em `./dados/simples` | o banco. PostgreSQL: `jdbc:postgresql://localhost:5432/simples-pdv` |
 | `DB_USER` / `DB_PASSWORD` | `sa` / vazio | acesso ao banco (no PostgreSQL, o usuário e a senha dele) |
-| `JWT_SECRET` | chave pública de teste | a chave do token. Os scripts `iniciar` geram uma só da instalação. Subindo o jar na mão, **troque sempre** (veja abaixo): sem ela vale a chave padrão do repositório, que é pública, e qualquer um consegue montar um token válido |
+| `JWT_SECRET` | chave pública de teste | a chave do token. Os scripts (`servidor.bat`, `iniciar.sh`) geram uma só da instalação. Subindo o jar na mão, **troque sempre** (veja abaixo): sem ela vale a chave padrão do repositório, que é pública, e qualquer um consegue montar um token válido |
 | `WEB_DIR` | `./web` | a pasta da web que a API entrega |
 
 ### Gerar a chave do JWT_SECRET
@@ -426,7 +432,7 @@ Só a de produtos: o sistema fica com o cadastro pronto e sem nenhuma operação
 
 **1. Crie o banco e feche o sistema**
 
-Inicie o Simples PDV uma vez (`iniciar.bat`), espere abrir o login e **feche a janela do terminal**. Isso cria o
+Inicie o Simples PDV uma vez (`servidor.bat`), espere abrir o login e **feche a janela do terminal**. Isso cria o
 arquivo `app/dados/simples.mv.db`. Com o sistema aberto, o arquivo fica travado e o DBeaver não conecta.
 
 **2. Descubra o caminho do banco**
@@ -466,7 +472,7 @@ C:/SimplesPDV/app/dados/simples
 
 **5. Abra o Simples PDV**
 
-Inicie pelo `iniciar.bat` e entre com `admin` / `open`. Comece por **Movimentações** (o dia de vendas), **Produtos**
+Inicie pelo `servidor.bat` e entre com `admin` / `open`. Comece por **Movimentações** (o dia de vendas), **Produtos**
 e **Entradas › Transferências**.
 
 **Se der errado**

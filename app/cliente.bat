@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 rem Simples PDV nos outros computadores da loja: cria na área de trabalho o atalho "Simples PDV" apontando para o
-rem computador onde o sistema roda (o "servidor", que abre o iniciar.bat). Não instala nada e não precisa de Java.
+rem computador onde o sistema roda (o "servidor", que abre o servidor.bat). Não instala nada e não precisa de Java.
 rem Uso: copie só este arquivo para qualquer pasta deste computador e dê dois cliques.
 rem O atalho abre o sistema numa janela própria (Edge ou Chrome em modo aplicativo), com o ícone do Simples PDV, e
 rem imprime o cupom da NFC-e direto na impressora PADRÃO do Windows, sem a janela de impressão (--kiosk-printing).
@@ -26,7 +26,7 @@ $ErrorActionPreference = 'Stop'
 Write-Host ''
 Write-Host '  Simples PDV - atalho para este computador'
 Write-Host '  ------------------------------------------'
-Write-Host '  No computador do servidor, a janela preta do iniciar.bat mostra o endereço (ex.: http://192.168.0.10:9191).'
+Write-Host '  No computador do servidor, a janela preta do servidor.bat mostra o endereço (ex.: http://192.168.0.10:9191).'
 Write-Host ''
 
 $servidor = $env:SERVIDOR
@@ -51,7 +51,7 @@ if ($responde) {
 } else {
   Write-Host ''
   Write-Host ('  Atenção: ' + $url + ' não respondeu agora.')
-  Write-Host '  Confira se o iniciar.bat está aberto no servidor, se o endereço está certo e se o Java foi liberado'
+  Write-Host '  Confira se o servidor.bat está aberto no servidor, se o endereço está certo e se o Java foi liberado'
   Write-Host '  no Firewall do servidor (Redes privadas).'
   $r = Read-Host '  Criar o atalho mesmo assim? (S/N)'
   if ($r -notmatch '^[sS]') { Write-Host '  Nada foi criado.'; return }

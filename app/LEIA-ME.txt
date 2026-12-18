@@ -7,12 +7,13 @@ PRECISA DE
   Baixe em https://adoptium.net (Temurin 21; no Windows, o instalador .msi).
 
 COMO ABRIR
-  Windows .......: dois cliques em  iniciar.bat
+  Windows .......: dois cliques em  servidor.bat
   Linux e macOS .: no terminal, nesta pasta:  ./iniciar.sh
 
   Deixe a janela preta aberta: é o sistema rodando.
-  Windows: abra pelo atalho "Simples PDV" (rode o cliente.bat uma vez neste
-  computador e informe localhost). Ou no navegador: http://localhost:9191
+  Windows: a janela do Simples PDV abre sozinha (o cupom sai direto na
+  impressora padrão) e o atalho "Simples PDV" é criado na área de trabalho:
+  depois, é só abrir por ele.
   Linux e macOS: o navegador abre sozinho em  http://localhost:9191
 
 PRIMEIRO ACESSO
@@ -23,7 +24,8 @@ PRIMEIRO ACESSO
   - Iniciar > Configurações: os dados da sua empresa e os usuários
 
 OUTROS COMPUTADORES, TABLETS E CELULARES DA LOJA
-  Use o endereço que a janela preta mostra ao iniciar
+  No servidor.bat (Bloco de Notas), troque LOCAL=S por LOCAL=N: a janela
+  preta passa a mostrar o endereço para os outros
   (ex.: http://192.168.0.10:9191), no navegador, na mesma rede.
   No Windows, na primeira vez, libere o Java no Firewall (Redes privadas).
 
@@ -40,11 +42,11 @@ BACKUP (faça todo dia)
   Ali ficam o banco (simples.mv.db) e a chave de segurança (jwt.chave).
 
 ATALHO COM ÍCONE (Windows)
-  Botão direito no iniciar.bat > Enviar para > Área de trabalho.
-  No atalho: Propriedades > Alterar ícone > escolha simples-pdv.ico.
+  O servidor.bat cria o atalho "Simples PDV" na primeira vez (LOCAL=S).
+  Com LOCAL=N, rode o cliente.bat neste computador (informe localhost).
 
 TROCAR A PORTA
-  Abra o iniciar.bat (ou o iniciar.sh) no Bloco de Notas e mude a linha
+  Abra o servidor.bat (ou o iniciar.sh) no Bloco de Notas e mude a linha
   PORTA_PADRAO=9191 no começo do arquivo.
 
 AJUDA, NFC-e, PIX AUTOMÁTICO E VERSÃO COMPLETA (IzaPay)
