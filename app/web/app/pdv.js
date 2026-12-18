@@ -3,6 +3,7 @@
 //   F2 Pix · F3 Dinheiro · F4 Débito · F6 Outros · F7 altera a quantidade · Del remove o item · F9 Concluir · Esc limpa a venda
 // Concluída: F8 emite a NFC-e (CPF opcional) e, autorizada, imprime o cupom sozinho; depois o F8 reimprime. Enter/Esc abre a próxima venda. Não abre maximizada: fica centralizada.
 // O preço vem do cadastro (com a promoção), o mesmo cálculo da API; cliente = Balcão
+// Atendente: começa no usuário logado; trocado (o pessoal do balcão), vale para as próximas vendas até trocar de novo
 window.Iza = window.Iza || {}
 
 Iza.pdv = (function () {
@@ -23,6 +24,14 @@ Iza.pdv = (function () {
       return aberta.toFront()
     }
     var itens = Ext.create('Ext.data.Store', { fields: ['produto', 'sku', 'nome', 'unidade', 'preco', 'quantidade', 'total'] })
+    var sessao = Iza.sessao.atual()
+    var logado = sessao && sessao.usuario ? sessao.usuario : {}
+    // quem pode atender: os usuários ativos da loja (começa só com o logado, até a API responder)
+    var atendentes = Ext.create('Ext.data.Store', { fields: ['id', 'nome'], data: logado.id ? [{ id: logado.id, nome: logado.nome }] : [] })
+    Iza.api.get('/usuarios/atendentes').then(function (resposta) {
+      if (resposta.success && resposta.body && resposta.body.length)
+        atendentes.loadData(resposta.body)
+    })
     // a venda em andamento: forma escolhida e, depois de concluir, o retorno da API
     var estado = { meio: null, concluida: null, ocupado: false }
 
@@ -45,10 +54,12 @@ Iza.pdv = (function () {
       janela.down('#nfce').setText(c && c.documento ? '<b>F8</b> &nbsp;Imprimir NFC-e' : '<b>F8</b> &nbsp;Emitir NFC-e')
       janela.down('#nova').setVisible(!!c)
       janela.down('#entrada').setDisabled(!!c)
+      janela.down('#atendente').setDisabled(!!c)
       var situacao = janela.down('#situacao')
       if (c)
         situacao.setHtml('<div class="iza-pdv-ok">Venda <b>' + Iza.fmt.html(c.localizador || ('#' + c.id)) + '</b> concluída</div>'
           + '<div class="iza-pdv-sub">' + Iza.fmt.html(MEIOS[estado.meio].nome) + ' · R$ ' + Iza.fmt.real(c.total) + '</div>'
+          + (c.atendente ? '<div class="iza-pdv-sub">Atendente: ' + Iza.fmt.html(c.atendente) + '</div>' : '')
           + (c.nota ? '<div class="iza-pdv-sub">' + c.nota + '</div>' : '')
           + '<div class="iza-pdv-sub">F8 ' + (c.documento ? 'imprimir NFC-e' : 'NFC-e') + ' · Enter próxima venda</div>')
       else if (estado.meio)
@@ -129,12 +140,15 @@ Iza.pdv = (function () {
       itens.each(function (r) { lista.push({ produto: r.get('produto'), quantidade: r.get('quantidade') }) })
       estado.ocupado = true
       janela.setLoading('Concluindo...')
-      Iza.api.post('/vendas', { nominal: null, itens: lista, pagamentos: [{ meio: estado.meio, valor: t }] }).then(function (resposta) {
+      var campoAtendente = janela.down('#atendente')
+      var atendente = campoAtendente.getValue() || null
+      Iza.api.post('/vendas', { nominal: null, itens: lista, pagamentos: [{ meio: estado.meio, valor: t }], atendente: atendente }).then(function (resposta) {
         estado.ocupado = false
         janela.setLoading(false)
         if (!resposta.success)
           return Iza.api.falha(resposta, 'Erro ao concluir a venda.')
         estado.concluida = resposta.body || {}
+        estado.concluida.atendente = campoAtendente.getRawValue()
         atualizar()
         janela.down('#nova').focus(false, 50)
       })
@@ -317,6 +331,11 @@ Iza.pdv = (function () {
                 }
               },
             },
+          }, {
+            xtype: 'combo', itemId: 'atendente', fieldLabel: 'Atendente', labelWidth: 70, width: 290, margin: '0 0 0 10',
+            store: atendentes, queryMode: 'local', displayField: 'nome', valueField: 'id', value: logado.id || null,
+            editable: true, forceSelection: true, anyMatch: true, typeAhead: true,
+            listeners: { select: function () { focar() } },
           }],
         },
         {

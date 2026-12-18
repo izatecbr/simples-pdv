@@ -10,7 +10,7 @@ Iza.configuracoes = (function () {
       aberta.show()
       return aberta.toFront()
     }
-    var usuarios = Ext.create('Ext.data.Store', { fields: ['id', 'login', 'nome', 'admin', 'inativo'] })
+    var usuarios = Ext.create('Ext.data.Store', { fields: ['id', 'login', 'nome', 'admin', 'inativo', 'meta'] })
     var selecionado = function () { return janela.down('#usuarios').getSelection()[0] }
     var campo = function (id) { return janela.down('#' + id) }
 
@@ -109,6 +109,7 @@ Iza.configuracoes = (function () {
                   renderer: function (v, _m, r) { return r.get('inativo') ? '<span style="color:#999;text-decoration:line-through">' + Iza.fmt.html(v) + '</span>' : Iza.fmt.html(v) },
                 },
                 { text: 'Perfil', dataIndex: 'admin', width: 150, renderer: function (a) { return a ? 'Administrador' : 'Operador do caixa' } },
+                { text: 'Meta/mês', dataIndex: 'meta', width: 110, align: 'right', tooltip: 'Meta de vendas do mês como atendente (Performance › Atendentes)', renderer: function (v) { return v ? Iza.fmt.real(v) : '<span style="color:#999">—</span>' } },
                 { text: 'Situação', dataIndex: 'inativo', width: 90, renderer: function (i) { return i ? '<span style="color:#c0392b">Inativo</span>' : 'Ativo' } },
               ],
               listeners: { itemdblclick: function (_g, r) { usuario(r.getData(), carregarUsuarios) } },
@@ -264,6 +265,8 @@ Iza.configuracoes = (function () {
             { boxLabel: 'Operador do caixa (só o PDV)', name: 'perfil', inputValue: 'O', checked: !u.admin },
           ],
         },
+        { xtype: 'izamoeda', itemId: 'meta', fieldLabel: 'Meta de vendas', value: u.meta || 0, anchor: '60%' },
+        { xtype: 'component', cls: 'iza-dica', margin: '-4 0 8 115', html: 'R$ no mês, como atendente (0 = sem meta): Performance › Atendentes' },
         { xtype: 'checkbox', itemId: 'inativo', boxLabel: 'Inativo (não consegue entrar)', checked: !!u.inativo, hidden: novo },
       ],
       buttons: [
@@ -281,6 +284,7 @@ Iza.configuracoes = (function () {
         nome: v('nome').trim(),
         admin: form.down('#perfil').getValue().perfil === 'A',
         inativo: v('inativo'),
+        meta: v('meta') || 0,
       }
       if (!requisicao.login || !requisicao.nome)
         return Ext.Msg.alert('Atenção', 'Informe o login e o nome.')

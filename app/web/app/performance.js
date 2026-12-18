@@ -1,8 +1,9 @@
-// Financeiro › Performance (Simples PDV): como a loja anda, em duas óticas. Cada painel só consulta a API quando é
+// Financeiro › Performance (Simples PDV): como a loja anda, em três óticas. Cada painel só consulta a API quando é
 // aberto (e no botão Atualizar), para não carregar tudo à toa:
 //   Vendas: os 12 meses do ano (vendas, itens, faturamento, ticket, variação) e o melhor mês
 //   Produtos: Mais vendidos (ranking do período com a curva ABC), Metas do mês, Estoque (por família: o produto de
 //   venda com o fardo dele, e o que fazer) e a Matriz Produto (linha) x Mês (coluna)
+//   Atendentes: o Mês (faturado, projeção e a meta, que dá para mudar na tela para simular) e o Ano (Atendente x Mês)
 window.Iza = window.Iza || {}
 
 Iza.performance = (function () {
@@ -339,6 +340,150 @@ Iza.performance = (function () {
     })
   }
 
+  // ════════════════ ATENDENTES ════════════════
+
+  // a situação do atendente pela meta (R$ no mês): as mesmas regras das metas de produto
+  var situacaoMeta = function (meta, faturado, projecao) {
+    return meta <= 0 ? 'SEM_META' : faturado >= meta ? 'BATIDA' : projecao >= meta ? 'NO_RITMO' : projecao >= meta * 0.7 ? 'ATENCAO' : 'ABAIXO'
+  }
+
+  // ─── Mês: cada atendente com o faturado, a projeção e a meta. A meta vem do cadastro e pode ser mudada aqui (igual
+  // para todos ou na linha de cada um) só para simular: não grava ───
+  function atendentesMes() {
+    var store = Ext.create('Ext.data.Store', { fields: ['usuario', 'nome', 'meta', 'vendas', 'faturamento', 'ticket', 'projecao', 'percentual', 'situacao'] })
+    var hoje = new Date()
+    var meses = []
+    for (var i = 0; i < 12; i++) {
+      var d = Ext.Date.add(new Date(hoje.getFullYear(), hoje.getMonth(), 1), Ext.Date.MONTH, -i)
+      meses.push({ id: (d.getFullYear() % 100) * 100 + d.getMonth() + 1, nome: MESES[d.getMonth()] + '/' + d.getFullYear() + (i === 0 ? ' (atual)' : '') })
+    }
+    // % e situação de uma linha (depois de carregar ou de mudar a meta)
+    var calcular = function (r) {
+      var meta = r.get('meta') || 0
+      r.set({ percentual: meta > 0 ? Math.round(1000 * r.get('faturamento') / meta) / 10 : 0, situacao: situacaoMeta(meta, r.get('faturamento'), r.get('projecao')) }, { commit: true })
+    }
+    var resumir = function (p) {
+      var fat = 0, meta = 0, proj = 0
+      store.each(function (r) { fat += r.get('faturamento'); meta += r.get('meta') || 0; proj += r.get('projecao') })
+      p.down('#resumo').setText('Faturado: <b>' + Iza.fmt.real(fat) + '</b> · Projeção: ' + Iza.fmt.real(proj)
+        + (meta > 0 ? ' · Meta da equipe: ' + Iza.fmt.real(meta) + ' (<b>' + Iza.fmt.quantidade(Math.round(1000 * fat / meta) / 10) + '%</b>)' : ''))
+    }
+    return painel({
+      title: 'Mês',
+      tbar: [
+        {
+          xtype: 'combo', itemId: 'mes', fieldLabel: 'Mês', labelWidth: 30, width: 190, editable: false, queryMode: 'local',
+          displayField: 'nome', valueField: 'id', value: meses[0].id, store: { fields: ['id', 'nome'], data: meses },
+          listeners: { change: function (c) { c.up('[carregar]').carregar() } },
+        },
+        atualizar,
+        '-',
+        { xtype: 'izamoeda', itemId: 'todos', fieldLabel: 'Meta para todos', labelWidth: 100, width: 220, value: 0 },
+        {
+          text: 'Aplicar', tooltip: 'Usa este valor como a meta de todos (só nesta tela: não grava)',
+          handler: function (b) {
+            var p = b.up('[carregar]')
+            var valor = p.down('#todos').getValue() || 0
+            store.each(function (r) { r.set('meta', valor, { commit: true }); calcular(r) })
+            resumir(p)
+          },
+        },
+        '->',
+        { xtype: 'tbtext', itemId: 'resumo', text: '' },
+      ],
+      items: [{
+        xtype: 'grid', store: store, columnLines: true, emptyText: 'Nenhuma venda no mês (nem atendente com meta).',
+        plugins: {
+          ptype: 'cellediting', clicksToEdit: 1,
+          listeners: { edit: function (_e, ctx) { ctx.record.commit(); calcular(ctx.record); resumir(ctx.grid.up('[carregar]')) } },
+        },
+        columns: [
+          { text: 'Atendente', dataIndex: 'nome', flex: 1, minWidth: 200, renderer: function (v, _m, r) { return (r.get('situacao') === 'BATIDA' ? '🏆 ' : '') + Iza.fmt.html(v || ('#' + r.get('usuario'))) } },
+          { text: 'Vendas', dataIndex: 'vendas', width: 75, align: 'right' },
+          { text: 'Ticket médio', dataIndex: 'ticket', width: 100, align: 'right', renderer: Iza.fmt.real },
+          { text: 'Faturado', dataIndex: 'faturamento', width: 110, align: 'right', renderer: function (v) { return '<b>' + Iza.fmt.real(v) + '</b>' } },
+          {
+            text: 'Meta (R$) ✎', dataIndex: 'meta', width: 110, align: 'right', tooltip: 'A do cadastro (Configurações › Usuários). Clique para mudar só aqui',
+            editor: { xtype: 'numberfield', minValue: 0, decimalPrecision: 2, hideTrigger: true },
+            renderer: function (v) { return v ? Iza.fmt.real(v) : vazio },
+          },
+          {
+            text: '% da meta', dataIndex: 'percentual', width: 150,
+            renderer: function (v, _m, r) {
+              if (!r.get('meta')) return ''
+              var cor = (META[r.get('situacao')] || META.SEM_META)[0]
+              return '<div style="display:flex;align-items:center;gap:6px"><div style="flex:1;height:8px;background:#eceff2;border-radius:4px;overflow:hidden">'
+                + '<div style="height:100%;width:' + Math.min(v, 100) + '%;background:' + cor + '"></div></div><span style="width:44px;text-align:right">' + Iza.fmt.quantidade(v) + '%</span></div>'
+            },
+          },
+          { text: 'Projeção', dataIndex: 'projecao', width: 110, align: 'right', tooltip: 'No ritmo atual, quanto vai faturar até o fim do mês', renderer: Iza.fmt.real },
+          { text: 'Situação', dataIndex: 'situacao', width: 110, renderer: function (s) { return etiqueta(META[s] || META.SEM_META) } },
+        ],
+      }],
+    }, function (p) {
+      return Iza.api.get('/performance/atendentes/mes', { periodo: p.down('#mes').getValue() }).then(function (resposta) {
+        if (!resposta.success)
+          return Iza.api.falha(resposta, 'Erro ao carregar os atendentes.')
+        store.loadData(resposta.body || [])
+        store.each(calcular)
+        resumir(p)
+      })
+    })
+  }
+
+  // ─── Ano: Atendente (linha) x Mês (coluna), em faturamento ou vendas; o melhor mês de cada um em destaque ───
+  function atendentesAno() {
+    var store = Ext.create('Ext.data.Store', { fields: ['usuario', 'nome', 'vendas', 'valores', 'total', 'valor'] })
+    var medida = 'valor'
+    var celula = function (mes) {
+      return function (_v, meta, r) {
+        var lista = r.get(medida === 'valor' ? 'valores' : 'vendas') || []
+        var v = lista[mes] || 0
+        if (!v) return '<span style="color:#ccc">·</span>'
+        var maior = Math.max.apply(null, lista)
+        meta.style = 'background:rgba(63,111,154,' + (0.08 + 0.42 * v / maior).toFixed(2) + ')'
+        var texto = medida === 'valor' ? Ext.util.Format.number(v, '0.000/i') : String(v)
+        meta.tdAttr = 'data-qtip="' + (medida === 'valor' ? Iza.fmt.real(v) : v + ' venda(s)') + '"'
+        return v === maior ? '<b>' + texto + '</b>' : texto
+      }
+    }
+    var colunas = [{ text: 'Atendente', dataIndex: 'nome', width: 200, renderer: function (v, _m, r) { return Iza.fmt.html(v || ('#' + r.get('usuario'))) } }]
+    MESES.forEach(function (m, i) { colunas.push({ text: m, flex: 1, minWidth: 60, align: 'right', sortable: false, renderer: celula(i) }) })
+    colunas.push({
+      text: 'Total', width: 110, align: 'right',
+      renderer: function (_v, _m, r) { return '<b>' + (medida === 'valor' ? Iza.fmt.real(r.get('valor')) : r.get('total')) + '</b>' },
+    })
+    return painel({
+      title: 'Ano',
+      tbar: [
+        comboAno('ano'),
+        {
+          xtype: 'segmentedbutton', allowDepress: false,
+          items: [{ text: 'Faturado (R$)', value: 'valor', pressed: true }, { text: 'Vendas', value: 'vendas' }],
+          listeners: { change: function (s, v) { medida = v; s.up('[carregar]').down('grid').getView().refresh() } },
+        },
+        atualizar,
+        '->',
+        { xtype: 'tbtext', html: '<span class="iza-dica">Em negrito: o melhor mês de cada atendente</span>' },
+      ],
+      items: [{ xtype: 'grid', store: store, columnLines: true, emptyText: 'Nenhuma venda no ano.', columns: colunas }],
+    }, function (p) {
+      return Iza.api.get('/performance/atendentes/ano', { ano: p.down('#ano').getValue() }).then(function (resposta) {
+        if (!resposta.success)
+          return Iza.api.falha(resposta, 'Erro ao carregar os atendentes.')
+        store.loadData(resposta.body || [])
+      })
+    })
+  }
+
+  function atendentes() {
+    return Ext.create('Ext.panel.Panel', {
+      title: 'Atendentes',
+      layout: 'fit',
+      items: [abas({ items: [atendentesMes(), atendentesAno()] })],
+    })
+  }
+
   function abrir() {
     if (aberta && !aberta.destroyed) {
       aberta.show()
@@ -350,8 +495,8 @@ Iza.performance = (function () {
       width: 1100,
       height: 600,
       layout: 'fit',
-      // duas óticas; dentro de cada uma, só a aba aberta carrega
-      items: [abas({ cls: 'iza-otica', items: [vendas(), produtos()] })],
+      // três óticas; dentro de cada uma, só a aba aberta carrega
+      items: [abas({ cls: 'iza-otica', items: [vendas(), produtos(), atendentes()] })],
     })
     return aberta
   }

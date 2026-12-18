@@ -21,6 +21,8 @@ public class VendaRequest {
     private Double acrescimo;
     private Double desconto;
     private String observacao;
+    // quem atendeu (usuário da loja); null = o usuário logado
+    private Integer atendente;
 
     @Data
     public static class Item {

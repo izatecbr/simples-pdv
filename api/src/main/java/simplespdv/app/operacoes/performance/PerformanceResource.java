@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.*;
 import simplespdv.infra.response.Response;
 import simplespdv.infra.response.ResponseFactory;
 
-// Performance (só o administrador), em duas óticas: Vendas e Produtos. Cada painel da tela chama a sua consulta, quando
+// Performance (só o administrador), em três óticas: Vendas, Produtos e Atendentes. Cada painel da tela chama a sua consulta, quando
 // é aberto. Períodos em AAMM (ex.: 2612); ano com 4 dígitos (ex.: 2026)
 @RestController
 @RequestMapping("/performance")
@@ -35,6 +35,18 @@ public class PerformanceResource {
     @GetMapping("/produtos/metas")
     public Response metas(@RequestParam(value = "periodo", required = false) Integer periodo) {
         return ResponseFactory.ok(service.metas(periodo));
+    }
+
+    // os atendentes no mês: periodo = AAMM; ausente = o mês atual
+    @GetMapping("/atendentes/mes")
+    public Response atendentesMes(@RequestParam(value = "periodo", required = false) Integer periodo) {
+        return ResponseFactory.ok(service.atendentesMes(periodo));
+    }
+
+    // a matriz Atendente x mês do ano (ausente = o atual)
+    @GetMapping("/atendentes/ano")
+    public Response atendentesAno(@RequestParam(value = "ano", required = false) Integer ano) {
+        return ResponseFactory.ok(service.atendentesAno(ano));
     }
 
     @GetMapping("/produtos/estoque")

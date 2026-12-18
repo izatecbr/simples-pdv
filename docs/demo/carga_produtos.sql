@@ -13,7 +13,8 @@
 --   3. Abra este arquivo e execute como SCRIPT (Alt+X). Depois, DESCONECTE e abra o Simples PDV.
 -- Os nomes vão entre aspas ("simples"."tab_empresa"): funciona mesmo se a URL da conexão ficar sem os parâmetros.
 -- Rode UMA vez, num banco recém-criado (só com a carga inicial). Também funciona no PostgreSQL.
--- Usuários: admin / open (administrador), carlos / open (administrador) e joana / open (operadora do caixa). Todos
+-- Usuários: admin / open (administrador), carlos / open (administrador), joana / open (operadora do caixa) e os
+-- atendentes do balcão marina, pedro e lucas / open (com meta de vendas no mês). Todos
 -- os nomes, CPFs, CNPJs, telefones e endereços são fictícios.
 -- ============================================================================================================
 
@@ -29,6 +30,14 @@ INSERT INTO "simples"."tab_usuario" ("login", "nome", "senha", "admin", "inativo
 SELECT 'joana', 'Joana Ribeiro (Caixa)', '$2a$10$dLCYGVFqKoPGOJqsI44pjecalVbdr4Yvw7uUO.hwrcjzbYnTsVidq', false, false, MIN("id") FROM "simples"."tab_empresa";
 INSERT INTO "simples"."tab_usuario" ("login", "nome", "senha", "admin", "inativo", "empresa_id")
 SELECT 'carlos', 'Carlos Mendes (Gerente)', '$2a$10$dLCYGVFqKoPGOJqsI44pjecalVbdr4Yvw7uUO.hwrcjzbYnTsVidq', true, false, MIN("id") FROM "simples"."tab_empresa";
+-- atendentes do balcão (operadores, com a meta de vendas do mês em R$: Performance › Atendentes)
+INSERT INTO "simples"."tab_usuario" ("login", "nome", "senha", "admin", "inativo", "meta", "empresa_id")
+SELECT 'marina', 'Marina Costa (Balcão)', '$2a$10$dLCYGVFqKoPGOJqsI44pjecalVbdr4Yvw7uUO.hwrcjzbYnTsVidq', false, false, 1300, MIN("id") FROM "simples"."tab_empresa";
+INSERT INTO "simples"."tab_usuario" ("login", "nome", "senha", "admin", "inativo", "meta", "empresa_id")
+SELECT 'pedro', 'Pedro Alves (Balcão)', '$2a$10$dLCYGVFqKoPGOJqsI44pjecalVbdr4Yvw7uUO.hwrcjzbYnTsVidq', false, false, 1200, MIN("id") FROM "simples"."tab_empresa";
+INSERT INTO "simples"."tab_usuario" ("login", "nome", "senha", "admin", "inativo", "meta", "empresa_id")
+SELECT 'lucas', 'Lucas Pereira (Balcão)', '$2a$10$dLCYGVFqKoPGOJqsI44pjecalVbdr4Yvw7uUO.hwrcjzbYnTsVidq', false, false, 900, MIN("id") FROM "simples"."tab_empresa";
+UPDATE "simples"."tab_usuario" SET "meta" = 900 WHERE "login" = 'joana';
 
 -- ─── grupos e subgrupos ───
 INSERT INTO "simples"."tab_grupo" ("nome", "inativo", "subgrupo", "pai_id", "localiza", "empresa_id") VALUES ('Refrigerantes', false, false, NULL, 'REFRIGERANTES', (SELECT MIN("id") FROM "simples"."tab_empresa"));

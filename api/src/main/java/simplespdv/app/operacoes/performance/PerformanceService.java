@@ -2,6 +2,8 @@ package simplespdv.app.operacoes.performance;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import simplespdv.app.acessos.UsuarioEntity;
+import simplespdv.app.acessos.UsuarioRepository;
 import simplespdv.app.cadastros.produto.ProdutoEntity;
 import simplespdv.app.cadastros.produto.ProdutoRepository;
 import simplespdv.app.cadastros.produto.ProdutoTipo;
@@ -15,10 +17,11 @@ import java.time.YearMonth;
 import java.util.*;
 
 /**
- * Performance da loja em duas óticas, cada painel numa consulta (a tela chama só o que abrir):
+ * Performance da loja em três óticas, cada painel numa consulta (a tela chama só o que abrir):
  *   Vendas: o volume por mês do ano e o melhor mês.
  *   Produtos: o ranking do período (com a curva ABC), as metas do mês, o estoque por família (venda + compra pela
  *   conversão) e a matriz Produto x Período.
+ *   Atendentes: o mês de cada um (faturamento, projeção e a meta do cadastro) e a matriz Atendente x mês do ano.
  * Só vendas concluídas e itens não removidos, somados pelo período AAMM do item (índice ix_item_periodo).
  */
 @Service
@@ -27,6 +30,7 @@ public class PerformanceService {
     private final PerformanceRepository repository;
     private final ProdutoRepository produtoRepository;
     private final ProdutoConversaoRepository conversaoRepository;
+    private final UsuarioRepository usuarioRepository;
     private final RequisicaoInfo requisicaoInfo;
 
     // ─── Vendas: os 12 meses do ano (mês sem venda vem zerado) e o melhor mês pelo faturamento ───
@@ -54,6 +58,54 @@ public class PerformanceService {
                     faturamento, quantidade == 0 ? 0 : arredondar(faturamento / quantidade, 2), variacao, melhor > 0 && faturamento >= melhor));
             anterior = faturamento;
         }
+        return lista;
+    }
+
+    // ─── Atendentes: o mês (periodo AAMM; nulo = o atual) de quem vendeu ou tem meta, do que mais faturou ───
+    public List<AtendenteMesResponse> atendentesMes(Integer periodo) {
+        Integer empresa = requisicaoInfo.getEmpresa();
+        YearMonth mes = periodo == null ? YearMonth.now() : YearMonth.of(2000 + periodo / 100, periodo % 100);
+        int numero = periodo(mes.getYear(), mes.getMonthValue());
+        Map<Integer, Object[]> vendas = new HashMap<>();
+        for (Object[] l : repository.vendasPorAtendente(empresa, numero, numero))
+            vendas.put((Integer) l[0], l);
+        // mês corrente: projeta pelo ritmo dos dias já passados; mês fechado: o faturado é o final
+        LocalDate hoje = LocalDate.now();
+        double fator = mes.equals(YearMonth.from(hoje)) ? (double) mes.lengthOfMonth() / hoje.getDayOfMonth() : 1;
+
+        List<AtendenteMesResponse> lista = new ArrayList<>();
+        for (UsuarioEntity u : usuarioRepository.findByEmpresaOrderByNome(empresa)) {
+            Object[] v = vendas.get(u.getId());
+            if (v == null && (u.getMeta() <= 0 || u.isInativo()))
+                continue;
+            long quantidade = v == null ? 0 : ((Number) v[2]).longValue();
+            double faturamento = v == null ? 0 : arredondar(numero(v[3]), 2);
+            lista.add(new AtendenteMesResponse(u.getId(), u.getNome(), u.getMeta(), quantidade, faturamento,
+                    quantidade == 0 ? 0 : arredondar(faturamento / quantidade, 2), arredondar(faturamento * fator, 2)));
+        }
+        lista.sort((x, y) -> Double.compare(y.faturamento(), x.faturamento()));
+        return lista;
+    }
+
+    // ─── Atendentes: a matriz Atendente (linha) x mês do ano (coluna), em vendas e faturamento; do que mais faturou ───
+    public List<AtendenteAnoResponse> atendentesAno(Integer ano) {
+        Integer empresa = requisicaoInfo.getEmpresa();
+        int a = ano == null ? LocalDate.now().getYear() : ano;
+        Map<Integer, String> nomes = new HashMap<>();
+        for (UsuarioEntity u : usuarioRepository.findByEmpresaOrderByNome(empresa))
+            nomes.put(u.getId(), u.getNome());
+        Map<Integer, long[]> quantidades = new LinkedHashMap<>();
+        Map<Integer, double[]> valores = new HashMap<>();
+        for (Object[] l : repository.vendasPorAtendente(empresa, periodo(a, 1), periodo(a, 12))) {
+            Integer atendente = (Integer) l[0];
+            int m = (Integer) l[1] % 100 - 1;
+            quantidades.computeIfAbsent(atendente, k -> new long[12])[m] = ((Number) l[2]).longValue();
+            valores.computeIfAbsent(atendente, k -> new double[12])[m] = arredondar(numero(l[3]), 2);
+        }
+        List<AtendenteAnoResponse> lista = new ArrayList<>();
+        quantidades.forEach((atendente, q) -> lista.add(new AtendenteAnoResponse(atendente, nomes.get(atendente), q, valores.get(atendente),
+                Arrays.stream(q).sum(), arredondar(Arrays.stream(valores.get(atendente)).sum(), 2))));
+        lista.sort((x, y) -> Double.compare(y.valor(), x.valor()));
         return lista;
     }
 

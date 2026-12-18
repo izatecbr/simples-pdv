@@ -41,4 +41,14 @@ public interface PerformanceRepository extends Repository<OperacaoEntity, Intege
                and o.periodo.numero between :de and :ate
              group by o.periodo.numero""")
     List<Object[]> vendasPorPeriodo(@Param("empresa") Integer empresa, @Param("de") int de, @Param("ate") int ate);
+
+    // por atendente e período: [atendente, periodo, vendas, valor] (venda antiga sem atendente: quem registrou)
+    @Query("""
+            select coalesce(o.atendente, o.usuario), o.periodo.numero, count(o), sum(o.valor.atual) from OperacaoEntity o
+             where o.empresa = :empresa
+               and o.tipo = simplespdv.app.operacoes.operacao.OperacaoTipo.V
+               and o.status = simplespdv.app.operacoes.operacao.OperacaoStatus.C
+               and o.periodo.numero between :de and :ate
+             group by coalesce(o.atendente, o.usuario), o.periodo.numero""")
+    List<Object[]> vendasPorAtendente(@Param("empresa") Integer empresa, @Param("de") int de, @Param("ate") int ate);
 }

@@ -19,6 +19,13 @@ public class UsuarioResource {
         return ResponseFactory.ok(service.listar());
     }
 
+    // a escolha do atendente no PDV (todos)
+    @Todos
+    @GetMapping("/atendentes")
+    public Response atendentes() {
+        return ResponseFactory.ok(service.atendentes());
+    }
+
     @PostMapping
     public ResponseEntity<Response> incluir(@RequestBody UsuarioRequest requisicao) {
         return ResponseEntity.status(201).body(ResponseFactory.create(service.incluir(requisicao), "Usuário incluído com sucesso"));

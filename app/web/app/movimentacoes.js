@@ -2,7 +2,7 @@
 // À esquerda as operações do período (pelo dia da operação, sem as canceladas); à direita os pagamentos compensados
 // (pelo dia em que foram pagos), entradas e saídas juntas. Embaixo, o caixa por meio: entrou, saiu e o saldo.
 // Na janela (administrador), Receber e Pagar lançam no caixa na hora (Receita e Despesa já baixadas); a Consulta do
-// PDV usa o mesmo painel sem esses botões
+// PDV usa o mesmo painel sem esses botões. Venda com NFC-e autorizada: o ícone 🧾 abre o cupom e reimprime
 window.Iza = window.Iza || {}
 
 Iza.movimentacoes = (function () {
@@ -43,7 +43,7 @@ Iza.movimentacoes = (function () {
     delete config.lancamentos
     var periodo = function () { return { de: iso(alvo.down('#de').getValue()), ate: iso(alvo.down('#ate').getValue()) } }
     var operacoes = Iza.api.storePaginado('/movimentacoes',
-      ['id', 'localizador', 'data', 'titulo', 'nome', 'valor', 'tipo', 'movimento', 'restante'], periodo, 50)
+      ['id', 'localizador', 'data', 'titulo', 'nome', 'valor', 'tipo', 'movimento', 'restante', 'fiscalTipo', 'fiscalNumero', 'fiscalAutorizada'], periodo, 50)
     var pagamentos = Iza.api.storePaginado('/pagamentos',
       ['id', 'operacao', 'tipo', 'movimento', 'meio', 'nome', 'titulo', 'documento', 'compensacao', 'valor', 'localizador'],
       function () { return Ext.apply({ previsto: false, todos: true }, periodo()) }, 50)
@@ -124,6 +124,18 @@ Iza.movimentacoes = (function () {
             {
               text: 'Descrição', dataIndex: 'titulo', flex: 1,
               renderer: descricao,
+            },
+            {
+              // NFC-e autorizada: o ícone abre o cupom (com Reimprimir)
+              xtype: 'actioncolumn', text: 'NF', width: 42, align: 'center', menuDisabled: true, sortable: false,
+              items: [{
+                getClass: function (_v, meta, r) {
+                  if (!r.get('fiscalAutorizada')) return 'x-hidden'
+                  meta.tdAttr = 'data-qtip="NFC-e nº ' + (r.get('fiscalNumero') || '') + ': ver e reimprimir"'
+                  return 'iza-ico-nfce'
+                },
+                handler: function (_g, _l, _c, _i, _e, r) { if (r.get('fiscalAutorizada')) Iza.danfce.ver(r.get('id'), r.get('fiscalNumero')) },
+              }],
             },
             {
               text: 'Valor', dataIndex: 'valor', width: 130, align: 'right',

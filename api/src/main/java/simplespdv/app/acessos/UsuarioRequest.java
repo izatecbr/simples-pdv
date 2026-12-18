@@ -10,4 +10,6 @@ public class UsuarioRequest {
     private String senha;
     private boolean admin;
     private boolean inativo;
+    // meta de vendas do mês (R$) como atendente; 0 = sem meta
+    private double meta;
 }

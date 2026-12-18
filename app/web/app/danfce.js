@@ -4,6 +4,7 @@
 // Impressão pelo navegador (iframe escondido + window.print). Pelo atalho do Simples PDV (cliente.bat, com
 // --kiosk-printing) sai direto na impressora PADRÃO do Windows, sem a janela de impressão.
 //   Iza.danfce.imprimir(operacao)   operacao = id da venda (o XML autorizado vem de /operacoes/{id}/nfce/xml)
+//   Iza.danfce.ver(operacao, numero) o cupom num modal, com o botão Reimprimir (Movimentações)
 window.Iza = window.Iza || {}
 
 Iza.danfce = (function () {
@@ -115,8 +116,8 @@ Iza.danfce = (function () {
     document.body.appendChild(quadro)
   }
 
-  // baixa o XML autorizado da venda e imprime; devolve uma promessa (true = mandou para a impressora)
-  function imprimir(operacao) {
+  // o XML autorizado da venda (pelo izapay-nfe); promessa com o texto
+  function baixar(operacao) {
     return fetch(Iza.api.BASE + '/operacoes/' + operacao + '/nfce/xml', { headers: Iza.api.cabecalhos() }).then(function (r) {
       if (r.status === 401)
         Iza.sessao.expirou()
@@ -126,6 +127,46 @@ Iza.danfce = (function () {
     }).then(function (xml) {
       if (xml.indexOf('<protNFe') < 0)
         throw new Error('Esta NFC-e ainda não está autorizada')
+      return xml
+    })
+  }
+
+  // o cupom num modal (do tamanho do papel), com Reimprimir
+  function ver(operacao, numero) {
+    var janela = Ext.create('Ext.window.Window', {
+      title: 'NFC-e' + (numero ? ' nº ' + numero : ''),
+      iconCls: 'iza-ico-janela',
+      modal: true,
+      width: 380,
+      height: Math.min(720, Ext.getBody().getViewSize().height - 40),
+      layout: 'fit',
+      items: [{ xtype: 'component', itemId: 'cupom', autoEl: { tag: 'iframe', style: 'border:0;width:100%;height:100%;background:#fff' } }],
+      buttons: [
+        { text: 'Reimprimir', iconCls: 'iza-ico-imprimir', itemId: 'reimprimir', disabled: true, handler: function () { enviar(conteudo) } },
+        { text: 'Fechar', iconCls: 'iza-ico-cancelar', handler: function () { janela.destroy() } },
+      ],
+    })
+    var conteudo = null
+    janela.show()
+    janela.setLoading('Buscando o cupom...')
+    baixar(operacao).then(function (xml) {
+      conteudo = montar(xml)
+      if (janela.destroyed)
+        return
+      janela.setLoading(false)
+      janela.down('#cupom').el.dom.srcdoc = conteudo
+      janela.down('#reimprimir').enable()
+    }).catch(function (e) {
+      if (janela.destroyed)
+        return
+      janela.destroy()
+      Ext.Msg.alert('NFC-e', Iza.fmt.html(e.message || 'Não foi possível buscar o cupom.'))
+    })
+  }
+
+  // baixa o XML autorizado da venda e imprime; devolve uma promessa (true = mandou para a impressora)
+  function imprimir(operacao) {
+    return baixar(operacao).then(function (xml) {
       enviar(montar(xml))
       return true
     }).catch(function (e) {
@@ -134,5 +175,5 @@ Iza.danfce = (function () {
     })
   }
 
-  return { imprimir: imprimir, montar: montar }
+  return { imprimir: imprimir, ver: ver, montar: montar }
 })()

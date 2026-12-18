@@ -412,7 +412,7 @@ ou tirar prints. Você escolhe o que carregar:
 
 | Arquivo | O que traz | Quando usar |
 |---|---|---|
-| [`docs/demo/carga_produtos.sql`](docs/demo/carga_produtos.sql) | a loja, os usuários `joana` (operadora do caixa) e `carlos` (administrador) com a senha `open`, clientes e fornecedores fictícios, refrigerantes, águas, cervejas e conveniência com os produtos de compra (fardo, pacote e caixa) e as conversões, o estoque, os mínimos e as metas | **sempre, primeiro** |
+| [`docs/demo/carga_produtos.sql`](docs/demo/carga_produtos.sql) | a loja, os usuários `joana` (operadora do caixa), `carlos` (administrador) e os atendentes `marina`, `pedro` e `lucas` (com meta de vendas), todos com a senha `open`, clientes e fornecedores fictícios, refrigerantes, águas, cervejas e conveniência com os produtos de compra (fardo, pacote e caixa) e as conversões, o estoque, os mínimos e as metas | **sempre, primeiro** |
 | [`docs/demo/carga_vendas.sql`](docs/demo/carga_vendas.sql) | as compras de anteontem (uma paga, duas a prazo), as transferências de ontem e um dia de vendas **hoje** (Dinheiro, Pix, Débito, Crédito e a prazo) | **depois** da de produtos, se quiser o sistema já com movimento |
 | [`docs/demo/carga_vendas_2026.sql`](docs/demo/carga_vendas_2026.sql) | 1.158 vendas de janeiro a 15 de dezembro de 2026 (datas fixas), com sazonalidade de distribuidora: verão e Carnaval em alta, fim de semana forte, gelo e carvão no calor | **depois** da de produtos (com ou sem a de vendas), para a **Performance**: melhor mês, ranking (curva ABC) e matriz |
 

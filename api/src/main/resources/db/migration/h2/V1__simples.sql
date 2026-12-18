@@ -33,6 +33,8 @@ CREATE TABLE simples.tab_usuario (
     senha                                   varchar(100)                NOT NULL,
     admin                                   bool                        NOT NULL,
     inativo                                 bool                        NOT NULL,
+    -- meta de vendas do mês (R$) como atendente; 0 = sem meta
+    meta                                    numeric(10,2)               NOT NULL DEFAULT 0,
     empresa_id                              int4                        NOT NULL,
     CONSTRAINT pk_usuario                   PRIMARY KEY (id),
     CONSTRAINT uk_usuario_login             UNIQUE (login),
@@ -194,6 +196,8 @@ CREATE TABLE simples.tab_operacao (
     fiscal_id                               int4                            NULL,
     fiscal_numero                           int8                            NULL,
     fiscal_autorizada                       bool                            NULL,
+    -- quem atendeu (venda: o usuário logado ou o escolhido no PDV); usuario_id = quem registrou
+    atendente_id                            int4                            NULL,
     usuario_id                              int4                        NOT NULL,
     empresa_id                              int4                        NOT NULL,
     CONSTRAINT pk_operacao                  PRIMARY KEY (id),
@@ -202,7 +206,8 @@ CREATE TABLE simples.tab_operacao (
     CONSTRAINT fk_operacao_cliente          FOREIGN KEY (nml_cli_id)        REFERENCES simples.tab_cliente(id),
     CONSTRAINT fk_operacao_fornecedor       FOREIGN KEY (nml_for_id)        REFERENCES simples.tab_fornecedor(id),
     CONSTRAINT fk_operacao_usuario          FOREIGN KEY (usuario_id)        REFERENCES simples.tab_usuario(id),
-    CONSTRAINT fk_operacao_cancl_usuario    FOREIGN KEY (cacl_atendente_id) REFERENCES simples.tab_usuario(id)
+    CONSTRAINT fk_operacao_cancl_usuario    FOREIGN KEY (cacl_atendente_id) REFERENCES simples.tab_usuario(id),
+    CONSTRAINT fk_operacao_atendente        FOREIGN KEY (atendente_id)      REFERENCES simples.tab_usuario(id)
 );
 CREATE INDEX ix_operacao_dia ON simples.tab_operacao (empresa_id, dt_dia);
 

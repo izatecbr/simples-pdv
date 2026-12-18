@@ -10,6 +10,7 @@ public class UsuarioResponse {
     private String nome;
     private boolean admin;
     private boolean inativo;
+    private double meta;
 
     static UsuarioResponse de(UsuarioEntity usuario) {
         UsuarioResponse resposta = new UsuarioResponse();
@@ -18,6 +19,7 @@ public class UsuarioResponse {
         resposta.nome = usuario.getNome();
         resposta.admin = usuario.isAdmin();
         resposta.inativo = usuario.isInativo();
+        resposta.meta = usuario.getMeta();
         return resposta;
     }
 }

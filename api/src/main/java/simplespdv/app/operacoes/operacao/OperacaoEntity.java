@@ -66,6 +66,10 @@ public class OperacaoEntity {
     @JoinColumn(name = "operacao_id")
     private List<OperacaoItemEntity> itens = new ArrayList<>();
 
+    // quem atendeu (venda: o logado ou o escolhido no PDV); usuario = quem registrou
+    @Column(name = "atendente_id")
+    private Integer atendente;
+
     @Column(name = "usuario_id")
     private Integer usuario;
 

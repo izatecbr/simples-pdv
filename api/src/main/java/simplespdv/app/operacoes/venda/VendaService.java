@@ -1,5 +1,7 @@
 package simplespdv.app.operacoes.venda;
 
+import simplespdv.app.acessos.UsuarioEntity;
+import simplespdv.app.acessos.UsuarioRepository;
 import simplespdv.app.cadastros.cadastro.NominalService;
 import simplespdv.app.cadastros.produto.ProdutoEntity;
 import simplespdv.app.cadastros.produto.ProdutoRepository;
@@ -53,6 +55,8 @@ public class VendaService {
     @Autowired
     private NominalService nominalService;
     @Autowired
+    private UsuarioRepository usuarioRepository;
+    @Autowired
     private RequisicaoInfo requisicaoInfo;
 
     @Transactional
@@ -102,6 +106,7 @@ public class VendaService {
         operacao.setValor(valor);
         operacao.setEmpresa(empresa);
         operacao.setUsuario(usuario);
+        operacao.setAtendente(atendente(requisicao.getAtendente(), usuario, empresa));
         if (requisicao.getObservacao() != null && !requisicao.getObservacao().isBlank())
             operacao.setObservacao(Textos.ajusta(requisicao.getObservacao().trim(), 2000));
 
@@ -119,6 +124,18 @@ public class VendaService {
         log.info("Venda {} concluída: total {}, troco {}, restante {}{}", operacao.getId(), total, cobranca.troco,
                 cobranca.restante, cobranca.restante > 0 ? " a prazo " + cobranca.vencimento : "");
         return resposta;
+    }
+
+    // quem atendeu: o escolhido no PDV (usuário ativo da loja) ou, sem escolha, o logado
+    private Integer atendente(Integer escolhido, Integer usuario, Integer empresa) {
+        if (escolhido == null || escolhido.equals(usuario))
+            return usuario;
+        UsuarioEntity atendente = usuarioRepository.findById(escolhido)
+                .filter(u -> Objects.equals(u.getEmpresa(), empresa))
+                .orElseThrow(() -> new RegistroNaoLocalizadoException("Atendente", escolhido));
+        if (atendente.isInativo())
+            throw new RegistroIncompativelException("O atendente " + atendente.getNome() + " está inativo");
+        return atendente.getId();
     }
 
     // resultado do checkout: troco (dinheiro), o que ficou a prazo e o pagamento previsto criado (nulo sem restante)

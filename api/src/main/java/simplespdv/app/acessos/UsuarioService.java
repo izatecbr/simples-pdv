@@ -32,6 +32,14 @@ public class UsuarioService {
         return repository.findByEmpresaOrderByNome(requisicaoInfo.getEmpresa()).stream().map(UsuarioResponse::de).toList();
     }
 
+    // quem pode atender no PDV (todos os ativos da loja): só id e nome
+    public List<AtendenteResponse> atendentes() {
+        return repository.findByEmpresaOrderByNome(requisicaoInfo.getEmpresa()).stream()
+                .filter(u -> !u.isInativo())
+                .map(u -> new AtendenteResponse(u.getId(), u.getNome()))
+                .toList();
+    }
+
     @Transactional
     public Integer incluir(UsuarioRequest dados) {
         String login = dados.getLogin() == null ? "" : dados.getLogin().trim().toLowerCase(Locale.ROOT);
@@ -101,6 +109,9 @@ public class UsuarioService {
         usuario.setNome(Textos.ajusta(nome, 70));
         usuario.setAdmin(dados.isAdmin());
         usuario.setInativo(dados.isInativo());
+        if (dados.getMeta() < 0)
+            throw new RegistroIncompativelException("A meta não pode ser negativa");
+        usuario.setMeta(Math.round(dados.getMeta() * 100) / 100.0);
     }
 
     private String hash(String senha) {
