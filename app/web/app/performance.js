@@ -447,10 +447,10 @@ Iza.performance = (function () {
         return v === maior ? '<b>' + texto + '</b>' : texto
       }
     }
-    var colunas = [{ text: 'Atendente', dataIndex: 'nome', width: 200, renderer: function (v, _m, r) { return Iza.fmt.html(v || ('#' + r.get('usuario'))) } }]
+    var colunas = [{ text: 'Atendente', dataIndex: 'nome', width: 170, renderer: function (v, _m, r) { return Iza.fmt.html(v || ('#' + r.get('usuario'))) } }]
     MESES.forEach(function (m, i) { colunas.push({ text: m, flex: 1, minWidth: 60, align: 'right', sortable: false, renderer: celula(i) }) })
     colunas.push({
-      text: 'Total', width: 110, align: 'right',
+      text: 'Total', width: 100, align: 'right',
       renderer: function (_v, _m, r) { return '<b>' + (medida === 'valor' ? Iza.fmt.real(r.get('valor')) : r.get('total')) + '</b>' },
     })
     return painel({
