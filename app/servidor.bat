@@ -132,7 +132,9 @@ if (-not (Test-Path $atalho)) {
   $s.TargetPath = $env:SPDV_BAT
   $s.WorkingDirectory = $env:SPDV_PASTA
   $s.Description = 'Simples PDV (sobe o sistema e abre a janela)'
-  $icone = Join-Path $env:SPDV_PASTA 'simples-pdv.ico'
+  # o mesmo ícone do Simples PDV com a tela abóbora: este atalho liga o sistema (o do cliente.bat, verde, só abre a tela)
+  $icone = Join-Path $env:SPDV_PASTA 'simples-pdv-servidor.ico'
+  if (-not (Test-Path $icone)) { $icone = Join-Path $env:SPDV_PASTA 'simples-pdv.ico' }
   if (Test-Path $icone) { $s.IconLocation = $icone }
   $s.Save()
 }
