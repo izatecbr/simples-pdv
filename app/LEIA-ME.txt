@@ -1,0 +1,56 @@
+﻿SIMPLES PDV - PDV e controle de estoque gratuito e de código aberto
+Projeto open source desenvolvido pela IzaTec (www.izapay.com.br)
+======================================================================
+
+PRECISA DE
+  Java 21 (ou mais novo) instalado neste computador.
+  Baixe em https://adoptium.net (Temurin 21; no Windows, o instalador .msi).
+
+COMO ABRIR
+  Windows .......: dois cliques em  iniciar.bat
+  Linux e macOS .: no terminal, nesta pasta:  ./iniciar.sh
+
+  Deixe a janela preta aberta: é o sistema rodando.
+  Windows: abra pelo atalho "Simples PDV" (rode o cliente.bat uma vez neste
+  computador e informe localhost). Ou no navegador: http://localhost:9191
+  Linux e macOS: o navegador abre sozinho em  http://localhost:9191
+
+PRIMEIRO ACESSO
+  Usuário: admin
+  Senha:   open
+  Depois de entrar:
+  - Iniciar > Trocar minha senha (troque a senha open)
+  - Iniciar > Configurações: os dados da sua empresa e os usuários
+
+OUTROS COMPUTADORES, TABLETS E CELULARES DA LOJA
+  Use o endereço que a janela preta mostra ao iniciar
+  (ex.: http://192.168.0.10:9191), no navegador, na mesma rede.
+  No Windows, na primeira vez, libere o Java no Firewall (Redes privadas).
+
+  Atalho nos outros computadores Windows: copie o arquivo cliente.bat para
+  qualquer pasta do outro computador e dê dois cliques. Ele pergunta o
+  endereço do servidor (ex.: 192.168.0.10) e cria o ícone "Simples PDV" na
+  área de trabalho. Não precisa de Java nesses computadores.
+
+COMO FECHAR
+  Feche a janela preta.
+
+BACKUP (faça todo dia)
+  Com o sistema fechado, copie a pasta  dados  para um pendrive ou nuvem.
+  Ali ficam o banco (simples.mv.db) e a chave de segurança (jwt.chave).
+
+ATALHO COM ÍCONE (Windows)
+  Botão direito no iniciar.bat > Enviar para > Área de trabalho.
+  No atalho: Propriedades > Alterar ícone > escolha simples-pdv.ico.
+
+TROCAR A PORTA
+  Abra o iniciar.bat (ou o iniciar.sh) no Bloco de Notas e mude a linha
+  PORTA_PADRAO=9191 no começo do arquivo.
+
+AJUDA, NFC-e, PIX AUTOMÁTICO E VERSÃO COMPLETA (IzaPay)
+  Site ......: www.izapay.com.br
+  E-mail ....: equipe@iza.tec.br
+  WhatsApp ..: (11) 95894-0362
+
+Software livre sob a GNU GPL v3 (veja o arquivo LICENSE do projeto).
+Copyright (C) 2026 IzaTec.

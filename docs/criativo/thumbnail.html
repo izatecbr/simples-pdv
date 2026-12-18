@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Simples PDV · thumbnail do YouTube</title>
+<!--
+  Thumbnail do vídeo no YouTube, 1280x720. Exportar em PNG (2560x1440, abaixo do limite de 2 MB do YouTube):
+    chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1280,720
+           --screenshot=thumbnail.png thumbnail.html
+  O canto inferior direito fica livre: o YouTube põe a duração do vídeo ali.
+-->
+<link rel="stylesheet" href="criativo.css">
+<style>
+  html, body, .tela { width: 1280px; height: 720px; }
+
+  /* ─── telas reais do sistema (prints da pasta docs) ─── */
+  .print { position: absolute; border: 1px solid #99bbe8; border-radius: 6px; overflow: hidden;
+    background: #dfe8f6 no-repeat top left / 100% auto; box-shadow: 0 18px 50px rgba(0,10,40,.55); }
+  .print.produtos { left: 735px; top: 70px; width: 520px; height: 240px; background-image: url(../4.png); filter: saturate(.85) brightness(.96); }
+  .print.pdv { left: 620px; top: 215px; width: 640px; height: 300px; background-image: url(../6.png); z-index: 2; }
+
+  /* ─── a chamada ─── */
+  .texto { position: absolute; left: 64px; top: 105px; width: 560px; z-index: 3; color: #fff; }
+  .texto .marca { gap: 14px; }
+  .texto .marca .logo { width: 58px; height: 58px; font-size: 34px; }
+  .texto .marca div { color: #fff; font-size: 44px; text-shadow: 1px 2px 4px rgba(0,0,0,.45); }
+  .titulo { margin-top: 34px; font: 800 104px/0.98 "Segoe UI", "Trebuchet MS", Tahoma, sans-serif; letter-spacing: -3px;
+    text-shadow: 2px 4px 10px rgba(0,10,40,.5); }
+  .titulo2 { margin-top: 14px; font: 700 50px/1.1 "Segoe UI", "Trebuchet MS", Tahoma, sans-serif; letter-spacing: -1px;
+    text-shadow: 2px 3px 8px rgba(0,10,40,.5); }
+  /* o verde da peça: o mesmo do botão Começar, contido num marca-texto */
+  .titulo2 span { padding: 0 10px; border-radius: 6px; background: #e7f4e6; color: #2f7d2c; text-shadow: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+  .selos { margin-top: 34px; display: flex; gap: 10px; }
+  .selo { height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 20px;
+    font: 600 19px "Segoe UI", Tahoma, sans-serif; color: #fff; background: rgba(10,30,80,.45); border: 1px solid rgba(255,255,255,.35); }
+  .selo svg { width: 20px; height: 20px; }
+
+  .barra { height: 44px; }
+  .iniciar { height: 44px; font-size: 20px; }
+  .barra .bandeja { height: 44px; }
+</style>
+</head>
+<body>
+<div class="tela">
+
+  <div class="print produtos"></div>
+  <div class="print pdv"></div>
+
+  <div class="texto">
+    <div class="marca"><span class="logo">S</span><div><b>Simples</b> PDV</div></div>
+    <div class="titulo">PDV grátis</div>
+    <div class="titulo2">e de <span>código aberto</span></div>
+    <div class="selos">
+      <span class="selo"><svg viewBox="0 0 16 16"><path fill="#fff" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</span>
+      <span class="selo">Java 21</span>
+      <span class="selo">Sem instalar banco</span>
+    </div>
+  </div>
+
+  <div class="barra">
+    <div class="iniciar"><span class="logo">S</span>Iniciar</div>
+    <div class="tarefas">
+      <div class="tarefa"><span class="ico"></span>Produtos</div>
+      <div class="tarefa ativa"><span class="ico"></span>PDV · Venda de balcão</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

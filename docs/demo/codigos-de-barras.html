@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Simples PDV · códigos de barras para demonstração</title>
+<!--
+  Folha A4 (3x3) com os 9 produtos de venda que têm código de barras na carga de demonstração (docs/demo/carga_produtos.sql),
+  com o nome, o preço que o PDV cobra (com a promoção do produto, se houver) e o código EAN-13, para bipar no PDV.
+  Os códigos são desenhados aqui mesmo (SVG), sem biblioteca, e validados pelo dígito verificador.
+  Imprima em 100% (sem "ajustar à página") para as barras saírem no tamanho certo. PDF:
+    chrome --headless=new --no-pdf-header-footer --print-to-pdf=codigos-de-barras.pdf codigos-de-barras.html
+  Mudou um produto na carga? Atualize a lista PRODUTOS abaixo (código, nome, preço, desconto %).
+-->
+<style>
+  @page { size: A4; margin: 10mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Tahoma, sans-serif; color: #222; }
+  .folha { width: 190mm; }
+  header { display: flex; align-items: center; gap: 3mm; margin-bottom: 5mm; }
+  .logo { width: 9mm; height: 9mm; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 35% 30%, #ffd27a, #f08a1c 70%); color: #fff; font: italic bold 5.5mm "Trebuchet MS", sans-serif; }
+  header h1 { font: 6mm "Trebuchet MS", Tahoma, sans-serif; letter-spacing: -.2mm; color: #15325e; }
+  header h1 b { font-weight: bold; }
+  header p { margin-left: auto; font-size: 3mm; color: #666; text-align: right; }
+  .grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .cartao { position: relative; height: 82mm; border: .3mm dashed #b5bcc6; border-radius: 2mm; padding: 4mm 3mm 3mm;
+    display: flex; flex-direction: column; align-items: center; text-align: center; break-inside: avoid; }
+  .nome { font-size: 4mm; font-weight: 600; line-height: 1.25; min-height: 10mm; display: flex; align-items: center; }
+  .preco { margin: 1.5mm 0 3mm; font-size: 5.5mm; font-weight: 700; color: #15325e; }
+  .de { display: block; font-size: 3.2mm; font-weight: 400; color: #888; text-decoration: line-through; }
+  .promo { position: absolute; top: 2mm; right: 2mm; padding: .5mm 1.5mm; border-radius: 1mm; font-size: 2.8mm; font-weight: 700;
+    color: #2f7d2c; background: #e7f4e6; border: .2mm solid #8cc98a; }
+  .barras { width: 52mm; height: auto; margin-top: auto; }
+  .barras text { font: 11px "Consolas", "Courier New", monospace; }
+  .dica { margin-top: 5mm; font-size: 3mm; color: #666; text-align: center; }
+</style>
+</head>
+<body>
+<div class="folha">
+  <header>
+    <span class="logo">S</span>
+    <h1><b>Simples</b> PDV · produtos para bipar</h1>
+    <p>Demonstração · Depósito Bom Gole<br>(docs/demo/carga_produtos.sql)</p>
+  </header>
+  <div class="grade" id="grade"></div>
+  <p class="dica">No PDV, bipe o código (ou digite os números e Enter). Para várias unidades: digite <b>3x</b> e bipe.</p>
+</div>
+<script>
+  // os 9 produtos de venda com código de barras da carga de demonstração: código, nome, preço, desconto da promoção (%)
+  var PRODUTOS = [
+    ['7891149103102', 'Cerveja Brahma Lata 350ml', 4.99, 10],
+    ['7896045504862', 'Cerveja Heineken Long Neck 330ml', 8.90, 0],
+    ['7891991010924', 'Cerveja Original Lata 350ml', 5.79, 0],
+    ['7894900011517', 'Coca-Cola Lata 350ml', 6.50, 0],
+    ['7894900027013', 'Coca-Cola 2 Litros', 13.90, 0],
+    ['7891991000833', 'Guaraná Antarctica Lata 350ml', 5.50, 0],
+    ['7894900530001', 'H2OH! Limão 500ml', 5.90, 0],
+    ['7896065200010', 'Água Mineral sem Gás 500ml', 3.00, 0],
+    ['7896065200027', 'Água Mineral com Gás 500ml', 3.50, 0],
+  ]
+
+  // ─── EAN-13: o 1º dígito escolhe a paridade (L/G) dos 6 da esquerda; os 6 da direita são R ───
+  var L = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011']
+  var R = L.map(function (c) { return c.replace(/./g, function (b) { return b === '0' ? '1' : '0' }) })
+  var G = R.map(function (c) { return c.split('').reverse().join('') })
+  var PARIDADE = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL']
+
+  function digitoVerificador(doze) {
+    var soma = 0
+    for (var i = 0; i < 12; i++) soma += Number(doze[i]) * (i % 2 ? 3 : 1)
+    return (10 - soma % 10) % 10
+  }
+
+  // SVG em "módulos" (1 módulo = 1 unidade): 11 de margem à esquerda, 95 do código, 7 à direita
+  function ean13(codigo) {
+    if (!/^\d{13}$/.test(codigo) || digitoVerificador(codigo) !== Number(codigo[12]))
+      throw new Error('EAN-13 inválido: ' + codigo)
+    var p = PARIDADE[Number(codigo[0])]
+    var bits = '101'
+    for (var i = 1; i <= 6; i++) bits += (p[i - 1] === 'L' ? L : G)[Number(codigo[i])]
+    bits += '01010'
+    for (i = 7; i <= 12; i++) bits += R[Number(codigo[i])]
+    bits += '101'
+    var x0 = 11, altura = 60, guarda = 66
+    // as barras de guarda (início, centro e fim) descem mais
+    var eGuarda = function (k) { return k < 3 || (k >= 45 && k < 50) || k >= 92 }
+    var rects = ''
+    for (var k = 0; k < bits.length; k++)
+      if (bits[k] === '1')
+        rects += '<rect x="' + (x0 + k) + '" y="0" width="1" height="' + (eGuarda(k) ? guarda : altura) + '"/>'
+    var texto = '<text x="5" y="74" text-anchor="middle">' + codigo[0] + '</text>'
+      + '<text x="' + (x0 + 24) + '" y="74" text-anchor="middle" textLength="38">' + codigo.slice(1, 7) + '</text>'
+      + '<text x="' + (x0 + 71) + '" y="74" text-anchor="middle" textLength="38">' + codigo.slice(7) + '</text>'
+    return '<svg class="barras" viewBox="0 0 113 76" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">'
+      + '<rect width="113" height="76" fill="#fff"/><g fill="#000">' + rects + '</g>' + texto + '</svg>'
+  }
+
+  var real = function (v) { return 'R$ ' + v.toFixed(2).replace('.', ',') }
+  // o preço que o PDV cobra: preço - preço x desconto / 100, em centavos (como a API)
+  var precoFinal = function (preco, desconto) { return Math.round(preco * (1 - desconto / 100) * 100) / 100 }
+  document.getElementById('grade').innerHTML = PRODUTOS.map(function (p) {
+    var final = precoFinal(p[2], p[3])
+    var preco = p[3] ? '<span class="de">de ' + real(p[2]) + '</span>por ' + real(final) : real(final)
+    return '<div class="cartao">' + (p[3] ? '<span class="promo">-' + p[3] + '%</span>' : '')
+      + '<div class="nome">' + p[1] + '</div><div class="preco">' + preco + '</div>' + ean13(p[0]) + '</div>'
+  }).join('')
+</script>
+</body>
+</html>

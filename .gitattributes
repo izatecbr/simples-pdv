@@ -1,0 +1,4 @@
+# scripts com o fim de linha de cada sistema (o .bat precisa de CRLF; o .sh, de LF)
+*.bat text eol=crlf
+*.sh text eol=lf
+*.txt text eol=crlf

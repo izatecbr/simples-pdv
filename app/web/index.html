@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Simples PDV</title>
+  <link rel="icon" href="favicon.ico">
+  <!--
+    Simples PDV (GPL-3.0): área de trabalho no estilo dos desktops clássicos (ícones, menu Iniciar, barra de tarefas e
+    janelas) com Ext JS 6.2.0 GPL (toolkit classic), carregado do cdnjs. Consome a API do IzaPay (/api). Sem build:
+    abrir pelo servidor.js (dev) ou servir estático.
+    Tema: classic (azul) ou gray (cinza), escolhido no menu Iniciar e guardado no navegador (troca recarrega a página).
+  -->
+  <script>
+    (function () {
+      var TEMAS = { azul: 'classic', cinza: 'gray' }
+      var escolhido = null
+      try { escolhido = localStorage.getItem('simples-pdv-tema') } catch (e) { /* sem armazenamento */ }
+      var tema = TEMAS[escolhido] ? escolhido : 'azul'
+      var pasta = 'https://cdnjs.cloudflare.com/ajax/libs/extjs/6.2.0/classic/theme-' + TEMAS[tema]
+      window.SIMPLES_TEMA = tema
+      document.documentElement.className = 'tema-' + tema
+      document.write('<link rel="stylesheet" href="' + pasta + '/resources/theme-' + TEMAS[tema] + '-all.css">')
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/extjs/6.2.0/ext-all.js"><\/script>')
+      document.write('<script src="' + pasta + '/theme-' + TEMAS[tema] + '.js"><\/script>')
+    })()
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/extjs/6.2.0/classic/locale/locale-pt_BR.js"></script>
+  <link rel="stylesheet" href="app.css">
+  <script src="app/formatos.js"></script>
+  <script src="app/campos.js"></script>
+  <script src="app/sessao.js"></script>
+  <script src="app/api.js"></script>
+  <script src="app/login.js"></script>
+  <script src="app/desktop.js"></script>
+  <script src="app/grupos.js"></script>
+  <script src="app/produtos.js"></script>
+  <script src="app/clientes.js"></script>
+  <script src="app/fornecedores.js"></script>
+  <script src="app/transferencias.js"></script>
+  <script src="app/lotes.js"></script>
+  <script src="app/notas.js"></script>
+  <script src="app/avulsas.js"></script>
+  <script src="app/movimentacoes.js"></script>
+  <script src="app/performance.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="app/danfce.js"></script>
+  <script src="app/pdv.js"></script>
+  <script src="app/configuracoes.js"></script>
+  <script>
+    // tudo pronto: com sessão válida abre a área de trabalho; senão, a tela de boas-vindas
+    Ext.onReady(function () {
+      Ext.tip.QuickTipManager.init()
+      if (Iza.sessao.atual())
+        Iza.desktop.abrir()
+      else
+        Iza.login.abrir()
+    })
+  </script>
+</head>
+<body></body>
+</html>

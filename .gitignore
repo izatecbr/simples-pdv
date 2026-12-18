@@ -1,0 +1,15 @@
+node_modules/
+.env
+*.log
+.DS_Store
+.idea/
+.vscode/
+target/
+
+# app: o jar sai do build (vai no zip do Releases) e os dados ficam na máquina de cada loja
+app/*.jar
+app/dados/
+docs/demo/Simples PDV.lnk
+
+# cargas de clientes (dados reais)
+docs/privado/

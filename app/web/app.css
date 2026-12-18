@@ -1,0 +1,232 @@
+/* Simples PDV: a tela de boas-vindas, a área de trabalho (papel de parede, ícones), a barra de tarefas, o menu Iniciar
+   e os ícones das toolbars (SVG embutido: nenhum arquivo de imagem). Dois temas, pela classe no <html>:
+   tema-azul (Ext JS classic, faixas azuis e Iniciar verde) e tema-cinza (Ext JS gray: tons claros das janelas e o destaque azul-aço) */
+
+html, body { height: 100%; margin: 0; }
+:root {
+  --bv-faixa: #00309c; --bv-meio: #5a7edc; --bv-meio-claro: #7b9be6; --bv-texto: #fff;
+  --dk-papel: radial-gradient(circle at 80% 20%, rgba(255,255,255,.18), transparent 45%), linear-gradient(160deg, #3a78d8 0%, #2459b8 55%, #173f8a 100%);
+  --dk-barra: linear-gradient(#3c81f3 0%, #2a62d9 12%, #245edb 50%, #1e52c8 92%, #1941a5 100%);
+  --dk-iniciar: linear-gradient(#5fb55a 0%, #3c9a38 45%, #2f8a2d 100%);
+  --dk-bandeja: transparent;
+  --dk-tarefa: linear-gradient(#5c97f7, #3b77e8); --dk-tarefa-ativa: linear-gradient(#1e4fb8, #2457c9);
+  --dk-menu-topo: linear-gradient(#1c63d9, #3d86f1 40%, #1d5fcf); --dk-menu-esq: #fff; --dk-menu-dir: #d3e5fa;
+  --dk-menu-base: linear-gradient(#3d86f1, #1d5fcf); --dk-rotulo-sombra: 1px 1px 2px #000;
+}
+/* cinza: os mesmos tons claros das janelas do Ext JS gray (cabeçalho #e8e8e8, borda #a9a9a9, texto #333) e um só
+   destaque azul-aço (--cz-destaque) no Iniciar, na janela ativa, na seleção e no menu, para não ficar monótono */
+.tema-cinza {
+  --cz-destaque: #3f6f9a; --cz-destaque-escuro: #2f5677; --cz-destaque-claro: #dbe6f0; --cz-borda: #a9a9a9;
+  --bv-faixa: #2f4a63; --bv-meio: #5f7d98; --bv-meio-claro: #86a1b9; --bv-texto: #fff;
+  --dk-papel: radial-gradient(circle at 78% 18%, rgba(255,255,255,.55), transparent 50%), linear-gradient(160deg, #e9ecef 0%, #c9d1d9 60%, #aebbc8 100%);
+  --dk-barra: linear-gradient(#f0f0f0, #d6d6d6); --dk-iniciar: linear-gradient(#5a8ab4, #3f6f9a 55%, #2f5677);
+  --dk-bandeja: transparent;
+  --dk-tarefa: linear-gradient(#fafafa, #e3e3e3); --dk-tarefa-ativa: linear-gradient(#e6eef6, #cddcea);
+  --dk-menu-topo: linear-gradient(#5a8ab4, #3f6f9a 55%, #2f5677); --dk-menu-esq: #fff; --dk-menu-dir: #f1f1f1;
+  --dk-menu-base: linear-gradient(#eeeeee, #d9d9d9); --dk-rotulo-sombra: none;
+}
+
+/* ─── tela de boas-vindas ─── */
+.bv { position: fixed; inset: 0; z-index: 30000; display: flex; flex-direction: column; background: var(--bv-meio);
+  font: 14px tahoma, verdana, arial, sans-serif; color: var(--bv-texto); transition: opacity .35s; }
+.bv.bv-saindo { opacity: 0; }
+.bv-topo { height: 78px; background: var(--bv-faixa); border-bottom: 2px solid #e8a35a; }
+.tema-cinza .bv-topo { border-bottom-color: #c9d6e2; }
+.bv-base { height: 78px; background: var(--bv-faixa); border-top: 2px solid #e8a35a; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 28px; font-size: 13px; }
+.tema-cinza .bv-base { border-top-color: #c9d6e2; }
+.bv-base a { color: #cfe0ff; text-decoration: none; }
+.bv-base a.ativo { color: #fff; font-weight: bold; text-decoration: underline; }
+.bv-rodape { opacity: .75; }
+.bv-meio { flex: 1; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 20% 20%, var(--bv-meio-claro), var(--bv-meio) 60%); }
+.bv-esquerda { width: 380px; text-align: right; padding-right: 36px; }
+.bv-marca { display: inline-flex; align-items: center; gap: 12px; font: 40px "Trebuchet MS", tahoma, sans-serif; letter-spacing: -1px; }
+.bv-marca b { font-weight: bold; }
+.bv-marca small { display: block; font-size: 13px; letter-spacing: 0; text-align: right; opacity: .8; margin-top: -4px; }
+.bv-logo { width: 46px; height: 46px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffd27a, #f08a1c 70%); box-shadow: 0 2px 6px rgba(0,0,0,.35);
+  font: italic bold 28px "Trebuchet MS", sans-serif; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,.4); }
+.bv-logo::after { content: "S"; }
+.tema-cinza .bv-logo { background: radial-gradient(circle at 35% 30%, #a9c6e0, #3f6f9a 70%); }
+.bv-dica { margin: 26px 0 0; font-size: 18px; }
+.bv-divisa { width: 2px; align-self: stretch; margin: 60px 0;
+  background: linear-gradient(transparent, rgba(255,255,255,.8) 30%, rgba(255,255,255,.8) 70%, transparent); }
+.bv-direita { width: 420px; padding-left: 36px; }
+.bv-cartao { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 8px; border: 0; width: 100%;
+  box-sizing: border-box; background: linear-gradient(90deg, rgba(0,40,140,.55), rgba(0,40,140,0)); color: inherit; font: inherit; }
+.tema-cinza .bv-cartao { background: linear-gradient(90deg, rgba(20,45,70,.45), rgba(20,45,70,0)); }
+.bv-avatar { width: 64px; height: 64px; flex: none; border: 3px solid #fff; border-radius: 8px; overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,.35); background: #fff; }
+.bv-avatar svg { width: 100%; height: 100%; display: block; }
+.bv-campos { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.bv-campos input { height: 28px; border: 1px solid #1c3f94; border-radius: 3px; padding: 0 8px; font: 14px tahoma, sans-serif; width: 100%; box-sizing: border-box; }
+.bv-linha { display: flex; gap: 6px; }
+.bv-ir { width: 30px; height: 30px; flex: none; border: 1px solid #fff; border-radius: 5px; cursor: pointer;
+  background: linear-gradient(#69c35a, #2f9a2a) center / cover; position: relative; }
+.bv-ir::after { content: ''; position: absolute; left: 9px; top: 8px; border: 7px solid transparent; border-left: 11px solid #fff; border-right: 0; }
+.bv-ir:hover { filter: brightness(1.12); }
+.bv-carregando { opacity: .7; pointer-events: none; }
+.bv-erro { min-height: 18px; font-size: 13px; color: #ffe28a; }
+.bv-lista { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
+.bv-empresa { cursor: pointer; text-align: left; background: transparent; }
+.bv-empresa:hover, .bv-empresa:focus { outline: none; background: linear-gradient(90deg, rgba(0,40,140,.7), rgba(0,40,140,0)); }
+.tema-cinza .bv-empresa:hover, .tema-cinza .bv-empresa:focus { background: linear-gradient(90deg, rgba(20,45,70,.6), rgba(20,45,70,0)); }
+.bv-nome { font-size: 18px; }
+.bv-nome small { display: block; font-size: 12px; opacity: .75; }
+.bv-voltar { display: inline-block; margin-top: 14px; color: #fff; font-size: 13px; }
+@media (max-width: 860px) {
+  .bv-meio { flex-direction: column; gap: 18px; }
+  .bv-esquerda { width: auto; text-align: center; padding: 0; }
+  .bv-divisa { display: none; }
+  .bv-direita { width: min(420px, 92vw); padding: 0; }
+}
+
+/* ─── área de trabalho ─── */
+.dk-papel { background: var(--dk-papel) !important; }
+.dk-icones { position: absolute; top: 10px; left: 8px; display: flex; flex-direction: column; flex-wrap: wrap; gap: 6px; max-height: calc(100% - 20px); }
+.dk-icone { width: 86px; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none;
+  border: 1px dotted transparent; border-radius: 2px; outline: none; }
+.dk-figura svg { width: 42px; height: 42px; display: block; filter: drop-shadow(1px 2px 1px rgba(0,0,0,.35)); }
+.dk-rotulo { color: #fff; font: 11px tahoma, verdana, sans-serif; text-align: center; text-shadow: var(--dk-rotulo-sombra); padding: 1px 3px; line-height: 1.25; }
+.dk-icone.dk-sel { border-color: rgba(255,255,255,.7); }
+.dk-icone.dk-sel .dk-rotulo { background: #316ac5; text-shadow: none; }
+.dk-icone.dk-sel .dk-figura svg { filter: drop-shadow(1px 2px 1px rgba(0,0,0,.35)) brightness(.8) sepia(.4) hue-rotate(180deg); }
+
+/* ─── barra de tarefas ─── */
+.dk-barra.x-toolbar { background: var(--dk-barra) !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,.35) !important; }
+.dk-iniciar.x-btn { height: 36px !important; padding: 0 22px 0 14px !important; border: 0 !important; border-radius: 0 14px 14px 0 !important;
+  background: var(--dk-iniciar) !important; box-shadow: inset -2px 0 4px rgba(0,0,0,.25); }
+.dk-iniciar .x-btn-inner { color: #fff !important; font: italic bold 17px "Trebuchet MS", tahoma, sans-serif !important; text-shadow: 1px 1px 2px rgba(0,0,0,.6); }
+.dk-iniciar .x-btn-inner::before { content: "S"; display: inline-block; width: 18px; height: 18px; margin-right: 7px; border-radius: 50%; text-align: center;
+  line-height: 18px; font-size: 12px; background: radial-gradient(circle at 35% 30%, #ffd27a, #f08a1c 70%); }
+.tema-cinza .dk-iniciar .x-btn-inner::before { background: #fff; color: var(--cz-destaque); text-shadow: none; }
+.dk-iniciar.x-btn:hover, .dk-iniciar-aberto.x-btn { filter: brightness(1.1); }
+.dk-janelas { margin-left: 8px; }
+.dk-tarefa.x-btn { height: 26px; border-radius: 3px !important; border: 1px solid rgba(0,0,0,.25) !important; background: var(--dk-tarefa) !important; }
+.dk-tarefa .x-btn-inner { color: #fff !important; font: 11px tahoma, sans-serif !important; text-align: left; }
+.dk-tarefa.x-btn-pressed { background: var(--dk-tarefa-ativa) !important; box-shadow: inset 1px 1px 3px rgba(0,0,0,.45); }
+.tema-cinza .dk-tarefa .x-btn-inner { color: #333 !important; }
+.tema-cinza .dk-tarefa.x-btn { border-color: var(--cz-borda) !important; }
+.tema-cinza .dk-tarefa.x-btn-pressed { border-color: var(--cz-destaque) !important; box-shadow: inset 0 -2px 0 var(--cz-destaque); }
+.tema-cinza .dk-tarefa.x-btn-pressed .x-btn-inner { color: var(--cz-destaque-escuro) !important; font-weight: bold !important; }
+.tema-cinza .dk-barra.x-toolbar { border-top: 1px solid var(--cz-borda) !important; }
+.tema-cinza .dk-bandeja { border-left-color: var(--cz-borda); }
+.dk-bandeja { height: 36px; padding: 0 14px; background: var(--dk-bandeja); border-left: 1px solid rgba(255,255,255,.25); }
+.dk-bandeja .x-toolbar-text { color: #fff; font: 11px tahoma, sans-serif; }
+.tema-cinza .dk-bandeja .x-toolbar-text { color: #333; }
+.dk-bandeja-empresa { margin-right: 14px; opacity: .9; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-relogio { font-weight: bold !important; }
+
+/* ─── menu Iniciar ─── */
+.dk-menu { border-radius: 8px 8px 0 0; overflow: hidden; box-shadow: 2px -2px 10px rgba(0,0,0,.45); font: 11px tahoma, sans-serif; background: #fff;
+  border: 1px solid #1d5fcf; }
+.tema-cinza .dk-menu { border-color: var(--cz-borda); }
+.tema-cinza .dk-sair { color: #333; }
+.dk-menu-topo { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--dk-menu-topo); color: #fff;
+  font: bold 15px "Trebuchet MS", tahoma, sans-serif; text-shadow: 1px 1px 2px rgba(0,0,0,.5); }
+.dk-menu-avatar { width: 44px; height: 44px; border: 2px solid #fff; border-radius: 5px; overflow: hidden; }
+.dk-menu-avatar svg { width: 100%; height: 100%; display: block; }
+.dk-menu-corpo { display: flex; min-height: 230px; }
+.dk-menu-esq { flex: 1; background: var(--dk-menu-esq); padding: 6px 4px; }
+.dk-menu-dir { width: 175px; background: var(--dk-menu-dir); padding: 6px 4px; border-left: 1px solid #95bdee; }
+.tema-cinza .dk-menu-dir { border-left-color: #dcdcdc; }
+.dk-menu-titulo { margin: 6px 6px 2px; font-weight: bold; color: #0a246a; border-bottom: 1px solid rgba(10,36,106,.2); }
+.tema-cinza .dk-menu-titulo { color: var(--cz-destaque); border-bottom-color: #dcdcdc; }
+.dk-menu-empresa { margin: 2px 6px 6px; color: #333; font-weight: bold; text-transform: uppercase; }
+.dk-mi { display: flex; align-items: center; gap: 8px; padding: 4px 6px; color: #000; text-decoration: none; border-radius: 2px; }
+.dk-mi b { display: block; font-weight: bold; }
+.dk-mi small { display: block; color: #666; }
+.dk-mi:hover { background: #316ac5; color: #fff; }
+.dk-mi:hover small { color: #dde8fb; }
+.tema-cinza .dk-mi:hover { background: var(--cz-destaque); }
+/* ícones da área de trabalho: no papel claro, rótulo escuro (sem sombra) e a seleção no destaque */
+.tema-cinza .dk-rotulo { color: #2b2b2b; }
+.tema-cinza .dk-icone.dk-sel { border-color: var(--cz-destaque); }
+.tema-cinza .dk-icone.dk-sel .dk-rotulo { background: var(--cz-destaque); color: #fff; }
+.dk-mi-ico svg { width: 30px; height: 30px; display: block; }
+/* programas no menu: uma linha cada, agrupados */
+.dk-mi-prog { padding: 3px 8px; }
+.dk-mi-prog .dk-mi-ico svg { width: 24px; height: 24px; }
+.dk-mi-prog b { font-weight: normal; font-size: 12px; }
+.dk-menu-esq .dk-menu-titulo:first-child { margin-top: 2px; }
+.dk-menu-dir .dk-mi-ico svg { width: 22px; height: 22px; }
+.dk-menu-base { display: flex; justify-content: flex-end; padding: 6px 10px; background: var(--dk-menu-base); }
+.dk-sair { display: flex; align-items: center; gap: 6px; color: #fff; text-decoration: none; font: 12px tahoma, sans-serif; }
+.dk-sair .dk-mi-ico svg { width: 22px; height: 22px; }
+.dk-sair:hover { text-decoration: underline; }
+
+/* ─── Sobre ─── */
+.dk-sobre { display: flex; gap: 16px; font: 12px tahoma, sans-serif; line-height: 1.4; }
+.dk-sobre-ico svg { width: 48px; height: 48px; }
+
+/* ─── listagens e cadastros (os mesmos do izapay-ext) ─── */
+.iza-filtro { background: #f5f6f7; }
+.iza-zap { color: #2a9d4b; font-size: 10px; }
+.iza-dica { color: #666; font: 11px tahoma, arial, sans-serif; }
+/* nota de entrada: item que vira produto novo na importação */
+.iza-novo { color: #b26a00; background: #fff8e6; }
+
+/* ─── login ─── */
+.iza-login-marca { font: bold 22px arial, sans-serif; color: #2f4f6f; text-align: center; }
+.iza-login-marca span { font: italic 14px arial, sans-serif; color: #5b6b7b; }
+
+/* ─── ícones 16x16 (SVG embutido) ─── */
+.iza-ico-janela, .iza-ico-novo, .iza-ico-alterar, .iza-ico-detalhar, .iza-ico-nota, .iza-ico-buscar, .iza-ico-gravar, .iza-ico-cancelar, .iza-ico-receber, .iza-ico-pagar {
+  background-repeat: no-repeat; background-position: center; background-size: 16px 16px;
+}
+.iza-ico-janela { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='2.5' width='13' height='11' rx='1' fill='%23fff' stroke='%232f6fb0'/%3E%3Crect x='1.5' y='2.5' width='13' height='3' fill='%232f6fb0'/%3E%3C/svg%3E"); }
+.iza-ico-novo { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 1.5h6l3 3v10h-9z' fill='%23fff' stroke='%23667'/%3E%3Ccircle cx='12' cy='12' r='3.5' fill='%232e9e46'/%3E%3Cpath d='M12 10v4M10 12h4' stroke='%23fff' stroke-width='1.4'/%3E%3C/svg%3E"); }
+.iza-ico-alterar { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 1.5h6l3 3v10H3z' fill='%23fff' stroke='%23667'/%3E%3Cpath d='M6 13l1-3 6-6 2 2-6 6z' fill='%23e8a317' stroke='%23946405'/%3E%3C/svg%3E"); }
+.iza-ico-detalhar { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 1.5h7l3 3v10H3z' fill='%23fff' stroke='%23667'/%3E%3Cpath d='M5 6h6M5 8.5h6M5 11h4' stroke='%232f6fb0'/%3E%3C/svg%3E"); }
+.iza-ico-nota { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 2.5h11v8l-3 3h-8z' fill='%23fff3b0' stroke='%23b08d1a'/%3E%3Cpath d='M10.5 13.5v-3h3' fill='%23f2d65c' stroke='%23b08d1a'/%3E%3Cpath d='M5 6h6M5 8.5h4' stroke='%23b08d1a'/%3E%3C/svg%3E"); }
+.iza-ico-buscar { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6.5' cy='6.5' r='4.5' fill='%23e6f0fb' stroke='%232f6fb0' stroke-width='1.6'/%3E%3Cpath d='M10 10l4.5 4.5' stroke='%23556' stroke-width='2'/%3E%3C/svg%3E"); }
+.iza-ico-gravar { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='1.5' width='13' height='13' rx='1' fill='%232f6fb0'/%3E%3Crect x='4' y='2' width='8' height='4.5' fill='%23fff'/%3E%3Crect x='4' y='9' width='8' height='5' fill='%23dfe8f2'/%3E%3C/svg%3E"); }
+.iza-ico-cancelar { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='%23d9534f' stroke='%23a93a36'/%3E%3Cpath d='M5.5 5.5l5 5M10.5 5.5l-5 5' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.iza-ico-receber { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='%232e9e46' stroke='%23237a36'/%3E%3Cpath d='M8 4.5v7M5 8.5l3 3 3-3' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.iza-ico-pagar { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='%23d9534f' stroke='%23a93a36'/%3E%3Cpath d='M8 11.5v-7M5 7.5l3-3 3 3' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); }
+
+/* ─── PDV e Movimentações (os mesmos do izapay-ext) ─── */
+
+/* ─── PDV: total grande, forma de pagamento e os botões das teclas ─── */
+.iza-pdv-entrada input { font-size: 16px !important; height: 30px !important; }
+.iza-pdv-total { background: #2f4f6f; color: #fff; border-radius: 3px; padding: 10px 12px; text-align: right; }
+.iza-pdv-rotulo { font: bold 11px tahoma, arial, sans-serif; letter-spacing: 1px; opacity: .8; }
+.iza-pdv-valor { font: bold 32px arial, sans-serif; line-height: 1.2; }
+.iza-pdv-sub { font: 11px tahoma, arial, sans-serif; color: inherit; opacity: .85; }
+.iza-pdv-situacao { min-height: 64px; padding: 8px; background: #f5f6f7; border: 1px solid #d5d9de; border-radius: 3px; color: #444; }
+.iza-pdv-meio { font: bold 20px arial, sans-serif; color: #2f4f6f; }
+.iza-pdv-ok { font: 14px arial, sans-serif; color: #2a7d3b; }
+.iza-pdv-botao, .iza-pdv-concluir { margin-top: 6px; }
+.iza-pdv-botao .x-btn-inner { white-space: nowrap; }
+.iza-pdv-qrcode { display: flex; align-items: center; justify-content: center; }
+.iza-pdv-botao .x-btn-inner { font-size: 14px !important; text-align: left; }
+.iza-pdv-concluir .x-btn-inner { font-size: 15px !important; font-weight: bold; }
+.iza-pdv-botao.x-btn-pressed { background: #2e9e46 !important; border-color: #237a36 !important; }
+.iza-pdv-botao.x-btn-pressed .x-btn-inner { color: #fff !important; }
+
+/* ─── Movimentações: o caixa por meio ─── */
+.iza-caixa { width: 100%; border-collapse: collapse; font: 12px tahoma, arial, sans-serif; }
+.iza-caixa th, .iza-caixa td { padding: 3px 6px; text-align: right; border-bottom: 1px solid #e3e6ea; }
+.iza-caixa th:first-child, .iza-caixa td:first-child { text-align: left; }
+.iza-caixa th { color: #666; font-weight: normal; }
+.iza-caixa-total td { border-top: 1px solid #99a3ad; font-weight: bold; }
+
+/* PDV: itens maiores, para ler de longe no balcão */
+.iza-pdv-itens .x-grid-cell-inner { font-size: 15px; line-height: 22px; }
+.iza-pdv-itens .x-column-header-text { font-size: 13px; }
+.iza-pdv-itens .x-grid-editor input { font-size: 15px; }
+
+
+/* ─── Configurações › Aparência: os cartões dos temas ─── */
+.cfg-temas { display: flex; gap: 18px; }
+.cfg-tema { width: 200px; padding: 10px; border: 2px solid #d5d9de; border-radius: 6px; text-decoration: none; color: #222;
+  font: 12px tahoma, arial, sans-serif; display: flex; flex-direction: column; gap: 4px; }
+.cfg-tema:hover { border-color: #7a9fd6; }
+.cfg-tema-atual { border-color: #2f6fd0; background: #f0f5fc; }
+.tema-cinza .cfg-tema:hover { border-color: #86a1b9; }
+.tema-cinza .cfg-tema-atual { border-color: var(--cz-destaque); background: var(--cz-destaque-claro); }
+.cfg-tema-amostra { height: 110px; border-radius: 4px; position: relative; overflow: hidden; margin-bottom: 4px; }
+.cfg-tema-amostra span { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; }
+.cfg-tema b { font-size: 13px; }
+.cfg-tema small { color: #777; }

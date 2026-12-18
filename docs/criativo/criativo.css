@@ -1,0 +1,102 @@
+/* Simples PDV · criativo: o visual do tema azul (área de trabalho, janelas do Ext, menu Iniciar e barra de tarefas).
+   Compartilhado pelo criativo.html (quadrado, 1080x1080) e pelo criativo-stories.html (1080x1920) */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: var(--altura, 1080px); overflow: hidden; }
+  body { font-family: Tahoma, Verdana, sans-serif; color: #222; }
+
+  /* ─── área de trabalho ─── */
+  .tela { position: relative; width: 1080px; height: var(--altura, 1080px); overflow: hidden;
+    background: radial-gradient(circle at 80% 18%, rgba(255,255,255,.20), transparent 45%),
+                linear-gradient(160deg, #3a78d8 0%, #2459b8 55%, #173f8a 100%); }
+  .icones { position: absolute; left: 18px; top: 22px; display: flex; flex-direction: column; gap: 22px; }
+  .icone { width: 104px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .icone svg { width: 56px; height: 56px; filter: drop-shadow(1px 2px 1px rgba(0,0,0,.35)); }
+  .icone span { color: #fff; font-size: 15px; text-shadow: 1px 1px 2px #000; }
+
+  /* ─── janela do Ext (tema classic azul) ─── */
+  .janela { position: absolute; background: #dfe8f6; border: 1px solid #99bbe8; border-radius: 5px; padding: 0 5px 5px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .janela-topo { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 4px;
+    color: #15428b; font: bold 15px Tahoma, sans-serif; }
+  .janela-topo .ico { width: 18px; height: 14px; border: 2px solid #2f6fb0; border-top-width: 5px; border-radius: 2px; background: #fff; }
+  .janela-topo .botoes { margin-left: auto; display: flex; gap: 4px; }
+  .janela-topo .botoes i { width: 18px; height: 18px; border: 1px solid #99bbe8; border-radius: 3px; font-style: normal;
+    background: linear-gradient(#fff, #dfe8f6); display: flex; align-items: center; justify-content: center;
+    font: bold 11px/1 Tahoma, sans-serif; color: #15428b; }
+  .janela-corpo { background: #fff; border: 1px solid #99bbe8; height: calc(100% - 34px); overflow: hidden; }
+  .atras { filter: saturate(.9); }
+
+  /* grade (grid do Ext) */
+  table.grade { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .grade th { text-align: left; font-weight: normal; color: #333; padding: 6px 8px;
+    background: linear-gradient(#f9f9f9, #e3e4e6); border-bottom: 1px solid #d0d0d0; border-right: 1px solid #e0e0e0; }
+  .grade td { padding: 6px 8px; border-bottom: 1px solid #ededed; white-space: nowrap; }
+  .grade tr:nth-child(even) td { background: #fafafa; }
+  .grade .n { text-align: right; }
+  .compra { color: #b26a00; }
+  .barra-ferr { display: flex; gap: 16px; padding: 7px 10px; font-size: 13px; color: #15428b;
+    background: linear-gradient(#f4f8fd, #dfe8f6); border-bottom: 1px solid #99bbe8; }
+  .titulo-painel { padding: 6px 10px; font: bold 13px Tahoma; color: #15428b; background: linear-gradient(#e9f1fb, #d4e3f6);
+    border-bottom: 1px solid #99bbe8; }
+  .caixa td.b { font-weight: bold; }
+  .total td { border-top: 1px solid #99a3ad; font-weight: bold; background: #fff !important; }
+
+  /* ─── menu Iniciar ─── */
+  .menu { position: absolute; left: 0; bottom: 52px; width: 360px; border-radius: 9px 9px 0 0; overflow: hidden;
+    border: 1px solid #1d5fcf; box-shadow: 3px -3px 14px rgba(0,0,0,.45); background: #fff; }
+  .menu-topo { display: flex; align-items: center; gap: 12px; padding: 10px 12px; color: #fff;
+    font: bold 18px "Trebuchet MS", Tahoma, sans-serif; text-shadow: 1px 1px 2px rgba(0,0,0,.5);
+    background: linear-gradient(#1c63d9, #3d86f1 40%, #1d5fcf); }
+  .menu-topo .avatar { width: 48px; height: 48px; border: 2px solid #fff; border-radius: 6px; overflow: hidden; background: #fff; }
+  .menu-corpo { display: flex; }
+  .menu-esq { flex: 1; padding: 6px; }
+  .menu-dir { width: 150px; background: #d3e5fa; border-left: 1px solid #95bdee; padding: 8px; font-size: 12px; }
+  .menu-grupo { margin: 6px 6px 2px; font: bold 12px Tahoma; color: #0a246a; border-bottom: 1px solid rgba(10,36,106,.2); }
+  .menu-item { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-size: 14px; }
+  .menu-item svg { width: 24px; height: 24px; }
+  .menu-item.sel { background: #316ac5; color: #fff; border-radius: 2px; }
+  .menu-dir b { display: block; color: #0a246a; margin-bottom: 3px; }
+  .menu-dir p { margin-bottom: 10px; color: #333; }
+  .menu-base { height: 30px; background: linear-gradient(#3d86f1, #1d5fcf); }
+
+  /* ─── barra de tarefas ─── */
+  .barra { position: absolute; left: 0; right: 0; bottom: 0; height: 52px; display: flex; align-items: center;
+    background: linear-gradient(#3c81f3 0%, #2a62d9 12%, #245edb 50%, #1e52c8 92%, #1941a5 100%);
+    border-top: 1px solid rgba(255,255,255,.35); }
+  /* o Iniciar em azul-escuro (sem a ênfase do verde) */
+  .iniciar { height: 52px; display: flex; align-items: center; gap: 9px; padding: 0 28px 0 16px; border-radius: 0 18px 18px 0;
+    background: linear-gradient(#2f5fbf, #1d3f8f 55%, #163274); box-shadow: inset -2px 0 5px rgba(0,0,0,.3);
+    color: #fff; font: italic bold 23px "Trebuchet MS", Tahoma, sans-serif; text-shadow: 1px 1px 2px rgba(0,0,0,.6); }
+  .logo { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff;
+    font: italic bold 15px "Trebuchet MS", sans-serif; text-shadow: 1px 1px 2px rgba(0,0,0,.35);
+    background: radial-gradient(circle at 35% 30%, #ffd27a, #f08a1c 70%); width: 26px; height: 26px; }
+  .tarefas { display: flex; gap: 6px; margin-left: 12px; }
+  .tarefa { width: 190px; height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 4px;
+    border: 1px solid rgba(0,0,0,.25); color: #fff; font-size: 14px; background: linear-gradient(#5c97f7, #3b77e8); }
+  .tarefa.ativa { background: linear-gradient(#1e4fb8, #2457c9); box-shadow: inset 1px 1px 4px rgba(0,0,0,.45); }
+  .tarefa .ico { width: 16px; height: 12px; border: 2px solid #fff; border-top-width: 4px; border-radius: 2px; }
+  .bandeja { margin-left: auto; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 18px;
+    border-left: 1px solid rgba(255,255,255,.25); color: #fff; font-size: 15px; }
+
+  /* ─── a janela central (a chamada) ─── */
+  /* a janela da chamada, discreta: fontes contidas e respiro */
+  .destaque { width: 560px; height: auto; z-index: 5; box-shadow: 0 18px 50px rgba(0,10,40,.5); }
+  .destaque .janela-corpo { height: auto; padding: 30px 38px 0; display: flex; flex-direction: column; }
+  .marca { display: flex; align-items: center; gap: 12px; }
+  .marca .logo { width: 46px; height: 46px; font-size: 27px; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  .marca div { font: 34px "Trebuchet MS", Tahoma, sans-serif; letter-spacing: -1px; color: #15325e; }
+  .marca b { font-weight: bold; }
+  .chamada { margin-top: 22px; font: 600 30px/1.2 "Segoe UI", "Trebuchet MS", Tahoma, sans-serif; color: #15325e; letter-spacing: -.3px; }
+  .sub { margin-top: 10px; font: italic 19px "Segoe UI", Tahoma, sans-serif; color: #5b6f8c; }
+  .enderecos { margin: 24px 0 26px; padding-top: 18px; border-top: 1px solid #e3eaf4; display: flex; flex-direction: column; gap: 10px;
+    font: 16px "Segoe UI", Tahoma, sans-serif; color: #2b4468; }
+  .enderecos div { display: flex; align-items: center; gap: 10px; }
+  .enderecos svg { width: 20px; height: 20px; flex: none; }
+  .rodape { margin: 0 -38px; padding: 12px 16px; display: flex; justify-content: flex-end; align-items: center; gap: 10px;
+    background: #dfe8f6; border-top: 1px solid #99bbe8; }
+  .rodape .por { margin-right: auto; padding-left: 22px; font-size: 13px; color: #5b6f8c; }
+  .botao { height: 32px; display: inline-flex; align-items: center; gap: 7px; padding: 0 14px; border-radius: 4px;
+    font: 14px Tahoma, sans-serif; color: #15325e; border: 1px solid #99bbe8; background: linear-gradient(#fff, #dfe8f6); }
+  .botao svg { width: 16px; height: 16px; }
+  /* o único verde da peça, contido */
+  .botao.comecar { color: #2f7d2c; font-weight: bold; border-color: #8cc98a; background: linear-gradient(#fbfffa, #e7f4e6); }
