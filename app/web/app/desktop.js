@@ -30,18 +30,9 @@ Iza.desktop = (function () {
 
   // os programas no menu Iniciar, por grupo (na ordem). atalho = também na área de trabalho; operador = o não admin vê
   var PROGRAMAS = [
-    { id: 'pdv', grupo: 'Vendas', titulo: 'PDV', icone: 'pdv', dica: 'Nova venda e consulta', atalho: true, operador: true },
-    { id: 'clientes', grupo: 'Cadastros', titulo: 'Clientes', icone: 'clientes', dica: 'Cadastro de clientes', atalho: true },
-    { id: 'fornecedores', grupo: 'Cadastros', titulo: 'Fornecedores', icone: 'fornecedores', dica: 'Cadastro de fornecedores' },
-    { id: 'produtos', grupo: 'Cadastros', titulo: 'Produtos', icone: 'produtos', dica: 'Produtos e serviços', atalho: true },
-    { id: 'grupos', grupo: 'Cadastros', titulo: 'Grupos de Produtos', icone: 'grupos', dica: 'Grupos e subgrupos' },
-    { id: 'notas', grupo: 'Entradas', titulo: 'Compras', icone: 'notas', dica: 'Notas de compra (importa o XML)', indisponivel: 'A importação da nota de compra (XML)' },
-    { id: 'avulsas', grupo: 'Entradas', titulo: 'Avulsas', icone: 'avulsas', dica: 'Entrada de estoque sem nota' },
-    { id: 'transferencias', grupo: 'Entradas', titulo: 'Transferências', icone: 'transferencias', dica: 'Compra para venda (conversão)' },
-    { id: 'lotes', grupo: 'Entradas', titulo: 'Lotes e validades', icone: 'lotes', dica: 'Validade por lote e o que está vencendo' },
-    { id: 'performance', grupo: 'Financeiro', titulo: 'Performance', icone: 'performance', dica: 'Metas de venda, estoque e vendas por mês' },
-    { id: 'movimentacoes', grupo: 'Financeiro', titulo: 'Movimentações', icone: 'movimentacoes', dica: 'Caixa por meio de pagamento', atalho: true },
-    { id: 'configuracoes', grupo: 'Sistema', titulo: 'Configurações', icone: 'configuracoes', dica: 'Empresa, usuários e aparência' },
+    { id: 'compras', grupo: 'Aquisição', titulo: 'Notas de compra', icone: 'notas', dica: 'Importa o XML, confere e conclui (atualiza o estoque)', atalho: true },
+    { id: 'mercadorias', grupo: 'Aquisição', titulo: 'Mercadorias', icone: 'produtos', dica: 'O item como o fornecedor vende, o estoque e o vínculo com o produto', atalho: true },
+    { id: 'empresa', grupo: 'Sistema', titulo: 'Empresa', icone: 'empresa', dica: 'Os dados da empresa (o destinatário das notas)', atalho: true },
     { id: 'sobre', grupo: 'Sistema', titulo: 'Sobre o Simples PDV', icone: 'sobre', dica: 'Versão e licença', operador: true },
   ]
   var admin = false
@@ -157,8 +148,6 @@ Iza.desktop = (function () {
       + '<div class="dk-menu-titulo">Empresa</div>'
       + '<div class="dk-menu-empresa">' + html(s.empresa ? s.empresa.nome : '') + '</div>'
       + outras.map(function (e) { return item('empresa:' + e.id, 'empresa', e.nome, 'Trocar para esta') }).join('')
-      + '<div class="dk-menu-titulo">Acesso</div>'
-      + item('senha', 'senha', 'Trocar minha senha', s.usuario ? s.usuario.nome : '')
       + '<div class="dk-menu-titulo">Tema</div>'
       + item('tema:azul', 'tema', 'Azul' + (window.SIMPLES_TEMA === 'azul' ? ' ✓' : ''), 'Ext JS classic')
       + item('tema:cinza', 'tema', 'Cinza' + (window.SIMPLES_TEMA === 'cinza' ? ' ✓' : ''), 'Ext JS gray')
@@ -189,10 +178,6 @@ Iza.desktop = (function () {
               trocarTema(acao[1])
             else if (acao[0] === 'empresa')
               trocarEmpresa(Number(acao[1]))
-            else if (acao[0] === 'senha') {
-              esconderMenu()
-              Iza.configuracoes.trocarSenha()
-            }
             else if (acao[0] === 'sair')
               Ext.Msg.confirm('Sair', 'Encerrar a sessão do Simples PDV?', function (b) { if (b === 'yes') Iza.sessao.sair() })
           })
