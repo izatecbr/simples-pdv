@@ -23,6 +23,8 @@ public class AquisicaoItemEntity {
     @JoinColumn(name = "mercadoria_id")
     private MercadoriaEntity mercadoria;
     private double quantidade;
+    // o que desta compra ainda está no depósito (sobe na conclusão; a reposição do produto baixa)
+    private double saldo;
     private double preco;
     private double total;
     @Column(name = "per_numero")

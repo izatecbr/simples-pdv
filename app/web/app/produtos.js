@@ -1,5 +1,6 @@
 // Comercialização › Produtos (núcleo novo): o que a loja vende. O SKU (código de barras da unidade) é único. A lista
-// mostra o que já está pronto para vender e o que falta (preço, SKU, NCM).
+// mostra o que já está pronto para vender e o que falta (preço, SKU, NCM). Repor estoque traz do depósito: das compras das
+// mercadorias vinculadas para o saldo do produto.
 // A ficha (abas Dados e Fiscal) é a mesma do vínculo da mercadoria: Iza.produtos.ficha() / preencher() / ler() / travar()
 window.Iza = window.Iza || {}
 
@@ -139,6 +140,15 @@ Iza.produtos = (function () {
                 formulario(r.getData(), carregar)
               },
             },
+            '-',
+            {
+              text: 'Repor estoque', iconCls: 'iza-ico-receber', tooltip: 'Traz do depósito para a loja', handler: function () {
+                var r = janela.down('grid').getSelection()[0]
+                if (!r)
+                  return Ext.Msg.alert('Atenção', 'Selecione um produto na lista.')
+                repor(r.getData(), carregar)
+              },
+            },
           ],
           columns: [
             { text: 'SKU', dataIndex: 'sku', width: 130, renderer: Iza.fmt.html },
@@ -162,6 +172,104 @@ Iza.produtos = (function () {
     aberta = janela
     carregar()
     return janela
+  }
+
+  // repor: uma linha por compra com saldo no depósito, da mais antiga. Digita na unidade de lá (1 CX) e vê quanto entra (27 UN)
+  function repor(p, depois) {
+    var produto = null
+    var store = Ext.create('Ext.data.Store', { fields: ['item', 'nota', 'emissao', 'fornecedor', 'mercadoria', 'unidade', 'fracionada', 'preco', 'saldo', 'fator', { name: 'quantidade', defaultValue: null }] })
+    var qtd = Iza.fmt.quantidade
+    var un = function (u) { return ' <span style="color:#777">' + Iza.fmt.html(u) + '</span>' }
+    var tela = Ext.getBody().getViewSize()
+    var janela = Ext.create('Ext.window.Window', {
+      title: 'Repor estoque', iconCls: 'iza-ico-janela', modal: true, constrain: true, layout: 'border',
+      width: Math.min(740, tela.width - 20), height: Math.min(340, tela.height - 50),
+      items: [
+        { region: 'north', xtype: 'component', itemId: 'cabecalho', padding: '6 10', style: 'background:#f3f6fa;border-bottom:1px solid #d5dde8' },
+        {
+          region: 'center', xtype: 'grid', store: store, columnLines: true, sortableColumns: false,
+          plugins: { ptype: 'cellediting', clicksToEdit: 1 },
+          viewConfig: { markDirty: false },
+          columns: [
+            { text: 'Compra', dataIndex: 'emissao', width: 85, renderer: Iza.fmt.data },
+            {
+              text: 'Fornecedor', dataIndex: 'fornecedor', flex: 1, minWidth: 150,
+              renderer: function (v, meta, r) {
+                meta.tdAttr = 'data-qtip="' + Ext.String.htmlEncode(Iza.fmt.html(r.get('mercadoria')) + '<br>nota nº ' + r.get('nota')) + '"'
+                return Iza.fmt.html(v)
+              },
+            },
+            { text: 'Preço', dataIndex: 'preco', width: 70, align: 'right', renderer: Iza.fmt.real },
+            { text: 'No depósito', dataIndex: 'saldo', width: 95, align: 'right', renderer: function (v, _m, r) { return qtd(v) + un(r.get('unidade')) } },
+            {
+              text: 'Transferir ✎', dataIndex: 'quantidade', width: 100, align: 'right',
+              editor: { xtype: 'numberfield', minValue: 0, hideTrigger: true, selectOnFocus: true },
+              renderer: function (v, meta, r) {
+                meta.style = 'background:#fffbe6'
+                return v ? '<b>' + qtd(v) + '</b>' + un(r.get('unidade')) : ''
+              },
+            },
+            {
+              text: 'Entra na loja', width: 105, align: 'right',
+              renderer: function (_v, _m, r) { return r.get('quantidade') ? '<b style="color:#2a7d3b">+ ' + qtd(r.get('quantidade') * r.get('fator')) + '</b>' + un(produto.unidade) : '' },
+            },
+          ],
+          listeners: {
+            // o campo aceita até o saldo da compra; caixa e unidade, só inteiras
+            beforeedit: function (editor, ctx) {
+              var campo = ctx.column.getEditor(ctx.record)
+              campo.setMaxValue(ctx.record.get('saldo'))
+              campo.decimalPrecision = ctx.record.get('fracionada') ? 3 : 0
+              campo.allowDecimals = !!ctx.record.get('fracionada')
+            },
+            edit: function (_e, ctx) {
+              ctx.view.refreshNode(ctx.record)
+              somar()
+            },
+          },
+        },
+      ],
+      buttons: [
+        { xtype: 'component', itemId: 'resultado', flex: 1 },
+        { text: 'Transferir', itemId: 'transferir', iconCls: 'iza-ico-gravar', disabled: true, handler: function () { transferir() } },
+        { text: 'Cancelar', iconCls: 'iza-ico-cancelar', handler: function () { janela.destroy() } },
+      ],
+    })
+
+    function somar() {
+      var entra = 0
+      store.each(function (r) { entra += (r.get('quantidade') || 0) * r.get('fator') })
+      janela.down('#transferir').setDisabled(!(entra > 0))
+      janela.down('#resultado').setHtml(entra > 0 ? 'Na loja: ' + qtd(produto.saldo) + ' + ' + qtd(entra) + ' = <b>' + qtd(produto.saldo + entra) + ' ' + Iza.fmt.html(produto.unidade) + '</b>' : '')
+    }
+
+    function transferir() {
+      var itens = []
+      store.each(function (r) { if (r.get('quantidade') > 0) itens.push({ item: r.get('item'), quantidade: r.get('quantidade') }) })
+      janela.setLoading('Transferindo...')
+      Iza.api.post('/produtos/' + p.id + '/reposicao', { itens: itens }).then(function (resposta) {
+        if (janela.destroyed) return
+        janela.setLoading(false)
+        if (!resposta.success)
+          return Iza.api.falha(resposta, 'Erro ao repor o estoque.')
+        janela.destroy()
+        Ext.toast('Estoque reposto: ' + qtd(resposta.body.saldo) + ' ' + Iza.fmt.html(resposta.body.unidade) + ' na loja', null, 'br')
+        if (depois) depois()
+      })
+    }
+
+    Iza.api.get('/produtos/' + p.id + '/reposicao').then(function (resposta) {
+      if (!resposta.success)
+        return Iza.api.falha(resposta, 'Erro ao consultar o depósito.')
+      if (!resposta.body.lotes.length)
+        return Ext.Msg.alert('Repor estoque', Iza.fmt.html(resposta.body.aviso) + '.')
+      produto = resposta.body.produto
+      janela.show()
+      janela.down('#cabecalho').setHtml('<b>' + Iza.fmt.html(produto.nome) + '</b> · na loja: <b>' + qtd(produto.saldo) + ' ' + Iza.fmt.html(produto.unidade) + '</b>')
+      store.loadData(resposta.body.lotes)
+      // já abre na quantidade da compra mais antiga
+      Ext.defer(function () { if (!janela.destroyed) janela.down('grid').getPlugins()[0].startEdit(0, 4) }, 200)
+    })
   }
 
   function formulario(p, depois) {

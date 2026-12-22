@@ -156,6 +156,7 @@ public class AquisicaoService {
             m.setSaldo(Math.round((m.getSaldo() + i.getQuantidade()) * 1000) / 1000.0);
             m.setCusto(i.getPreco());
             mercadoriaRepository.save(m);
+            i.setSaldo(Math.round(i.getQuantidade() * 1000) / 1000.0);
         }
         a.setSituacao(AquisicaoEntity.CONCLUIDA);
         repository.save(a);
