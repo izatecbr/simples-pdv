@@ -29,8 +29,8 @@ public class UsuarioService {
     private final RequisicaoInfo requisicaoInfo;
     private final PasswordEncoder passwordEncoder;
 
-    // senha: só na inclusão (depois, pela rota da senha)
-    public record UsuarioRequest(String login, String nome, String senha, boolean admin, boolean inativo) {
+    // senha: só na inclusão (depois, pela rota da senha). admin e inativo ausentes = não
+    public record UsuarioRequest(String login, String nome, String senha, Boolean admin, Boolean inativo) {
     }
 
     public record SenhaRequest(String nova) {
@@ -63,7 +63,7 @@ public class UsuarioService {
     @Transactional
     public UsuarioResponse alterar(Integer id, UsuarioRequest dados) {
         UsuarioEntity u = buscar(id);
-        if (u.getId().equals(requisicaoInfo.getUsuario()) && (dados.inativo() || !dados.admin()))
+        if (u.getId().equals(requisicaoInfo.getUsuario()) && (sim(dados.inativo()) || !sim(dados.admin())))
             throw new RegistroIncompativelException("Você não pode inativar nem tirar o próprio acesso de administrador");
         preencher(u, dados);
         repository.save(u);
@@ -90,8 +90,8 @@ public class UsuarioService {
         if (dados.nome() == null || dados.nome().isBlank())
             throw new RegistroIncompativelException("Informe o nome");
         u.setNome(Textos.ajusta(dados.nome().trim(), 70));
-        u.setAdmin(dados.admin());
-        u.setInativo(dados.inativo());
+        u.setAdmin(sim(dados.admin()));
+        u.setInativo(sim(dados.inativo()));
     }
 
     private String hash(String senha) {
@@ -101,6 +101,10 @@ public class UsuarioService {
         if (senha.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)
             throw new RegistroIncompativelException("A senha é longa demais");
         return passwordEncoder.encode(senha);
+    }
+
+    private static boolean sim(Boolean valor) {
+        return Boolean.TRUE.equals(valor);
     }
 
     private static UsuarioResponse resposta(UsuarioEntity u) {
