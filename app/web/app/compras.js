@@ -3,7 +3,8 @@
 //   Importada (I): o fornecedor e as mercadorias foram encontrados ou criados; o saldo ainda não mexe.
 //   Concluída (C): o conferente bateu a nota com o que chegou e concluiu: o saldo das mercadorias subiu e o custo
 //   passou a ser o da nota.
-// Na conferência, cada item mostra a mercadoria e o vínculo com o produto (o Vincular acha o produto ou cria o novo ali mesmo).
+// São dois modais, um para cada tarefa: Conferir (o que chegou: quantidade e valor, e o Concluir) e Vínculos (qual produto
+// da loja é cada mercadoria), que pode ser depois.
 window.Iza = window.Iza || {}
 
 Iza.compras = (function () {
@@ -24,7 +25,14 @@ Iza.compras = (function () {
       return aberta.toFront()
     }
     var store = Ext.create('Ext.data.Store', { fields: ['id', 'chave', 'numero', 'serie', 'emissao', 'fornecedor', 'fornecedorCnpj', 'total', 'itens', 'semVinculo', 'situacao'] })
-    var selecionada = function () { return janela.down('grid').getSelection()[0] }
+    var comNota = function (acao) {
+      return function () {
+        var r = janela.down('grid').getSelection()[0]
+        if (!r)
+          return Ext.Msg.alert('Atenção', 'Selecione uma nota na lista.')
+        acao(r.get('id'), carregar)
+      }
+    }
     function carregar() {
       janela.setLoading('Carregando...')
       Iza.api.get('/aquisicoes').then(function (resposta) {
@@ -120,14 +128,8 @@ Iza.compras = (function () {
           { text: 'Buscar pela chave', iconCls: 'iza-ico-buscar', tooltip: 'Traz a nota da SEFAZ pela chave de acesso (44 números do DANFE)', handler: porChave },
           { text: 'Importar XML', iconCls: 'iza-ico-novo', tooltip: 'Um ou vários arquivos XML de NF-e', handler: importar },
           '-',
-          {
-            text: 'Conferir', iconCls: 'iza-ico-detalhar', handler: function () {
-              var r = selecionada()
-              if (!r)
-                return Ext.Msg.alert('Atenção', 'Selecione uma nota na lista.')
-              conferir(r.get('id'), carregar)
-            },
-          },
+          { text: 'Conferir', iconCls: 'iza-ico-detalhar', tooltip: 'Bate a nota com o que chegou e atualiza o estoque', handler: comNota(conferir) },
+          { text: 'Vínculos', iconCls: 'iza-ico-alterar', tooltip: 'Liga as mercadorias desta nota aos produtos da loja', handler: comNota(vinculos) },
           '->',
           { text: 'Atualizar', iconCls: 'iza-ico-buscar', handler: carregar },
         ],
@@ -136,7 +138,6 @@ Iza.compras = (function () {
           { text: 'Nº / Série', dataIndex: 'numero', width: 95, renderer: function (v, _m, r) { return v + ' / ' + Iza.fmt.html(r.get('serie')) } },
           { text: 'Fornecedor', dataIndex: 'fornecedor', flex: 1, minWidth: 220, renderer: function (v, _m, r) { return Iza.fmt.html(v) + ' <span style="color:#888">' + Iza.fmt.cpfCnpj(r.get('fornecedorCnpj')) + '</span>' } },
           { text: 'Itens', dataIndex: 'itens', width: 60, align: 'right' },
-          { text: 'Sem vínculo', dataIndex: 'semVinculo', width: 95, align: 'right', renderer: function (v) { return v ? '<span style="color:#b26a00">' + v + '</span>' : '<span style="color:#999">—</span>' } },
           { text: 'Total', dataIndex: 'total', width: 110, align: 'right', renderer: function (v) { return '<b>' + Iza.fmt.real(v) + '</b>' } },
           { text: 'Situação', dataIndex: 'situacao', width: 105, renderer: etiqueta },
         ],
@@ -149,45 +150,47 @@ Iza.compras = (function () {
     return janela
   }
 
-  // a conferência: os itens da nota com a mercadoria e o vínculo; Concluir soma no estoque (só na importada)
+  // o modal dos dois: o cabeçalho da nota e a grade. Cabe em monitor pequeno (1024 x 768)
+  function modal(titulo, colunas, extra) {
+    var tela = Ext.getBody().getViewSize()
+    return Ext.create('Ext.window.Window', Ext.apply({
+      title: titulo, iconCls: 'iza-ico-janela', modal: true, constrain: true, layout: 'border',
+      width: Math.min(700, tela.width - 20), height: Math.min(400, tela.height - 50),
+      items: [
+        { region: 'north', xtype: 'component', itemId: 'cabecalho', padding: '6 10', style: 'background:#f3f6fa;border-bottom:1px solid #d5dde8' },
+        Ext.apply({ region: 'center', xtype: 'grid', columnLines: true, columns: colunas }, extra.grade),
+      ],
+    }, extra.janela))
+  }
+
+  // valores = o total e a situação (só a conferência)
+  function cabecalho(janela, nota, valores) {
+    janela.down('#cabecalho').setHtml('<b>' + Iza.fmt.html(nota.fornecedor) + '</b> · nº ' + nota.numero + ' / ' + Iza.fmt.html(nota.serie)
+      + ' · ' + Iza.fmt.data(nota.emissao)
+      + (valores ? ' · <b>R$ ' + Iza.fmt.real(nota.total) + '</b> &nbsp; ' + etiqueta(nota.situacao) : ''))
+  }
+
+  // a conferência: a quantidade e o valor de cada item; Concluir soma no estoque (só na importada)
   function conferir(id, depois) {
     var store = Ext.create('Ext.data.Store', { fields: ['id', 'quantidade', 'preco', 'total', 'mercadoria'] })
     var nota = null
-    var janela = Ext.create('Ext.window.Window', {
-      title: 'Conferir a nota', iconCls: 'iza-ico-janela', modal: true, constrain: true, layout: 'border',
-      width: Math.min(1050, Ext.getBody().getViewSize().width - 30), height: Math.min(560, Ext.getBody().getViewSize().height - 60),
-      items: [
-        { region: 'north', xtype: 'component', itemId: 'cabecalho', padding: '10 12', style: 'background:#f3f6fa;border-bottom:1px solid #d5dde8' },
-        {
-          region: 'center', xtype: 'grid', store: store, columnLines: true,
-          tbar: [
-            { text: 'Vincular', iconCls: 'iza-ico-alterar', handler: function () { comItem(function (m) { Iza.mercadorias.vincular(m, carregar) }) } },
-            '->', { xtype: 'tbtext', html: '<span class="iza-dica">O vínculo é da mercadoria: vale para as próximas notas deste fornecedor</span>' },
-          ],
-          columns: [
-            { text: 'Código', width: 85, renderer: function (_v, _m, r) { return Iza.fmt.html(r.get('mercadoria').codigo) } },
-            { text: 'Mercadoria', flex: 1, minWidth: 230, renderer: function (_v, _m, r) { return Iza.fmt.html(r.get('mercadoria').nome) } },
-            { text: 'Un.', width: 50, renderer: function (_v, _m, r) { return Iza.fmt.html(r.get('mercadoria').unidade) } },
-            { text: 'Qtd.', dataIndex: 'quantidade', width: 75, align: 'right', renderer: function (v) { return '<b>' + qtd(v) + '</b>' } },
-            { text: 'Valor unit.', dataIndex: 'preco', width: 95, align: 'right', renderer: Iza.fmt.real },
-            { text: 'Total', dataIndex: 'total', width: 95, align: 'right', renderer: Iza.fmt.real },
-            { text: 'Produto (venda)', width: 300, renderer: function (_v, _m, r) { return Iza.mercadorias.vinculoHtml(r.get('mercadoria').vinculo) } },
-          ],
-          listeners: { itemdblclick: function (_g, r) { Iza.mercadorias.vincular(r.get('mercadoria'), carregar) } },
-        },
-      ],
-      buttons: [
-        { text: 'Concluir (atualiza o estoque)', itemId: 'concluir', iconCls: 'iza-ico-gravar', handler: function () { concluir() } },
-        { text: 'Fechar', iconCls: 'iza-ico-cancelar', handler: function () { janela.destroy() } },
-      ],
-      listeners: { destroy: function () { if (depois) depois() } },
+    var janela = modal('Conferir a nota', [
+      { text: 'Código', width: 80, renderer: function (_v, _m, r) { return Iza.fmt.html(r.get('mercadoria').codigo) } },
+      { text: 'Mercadoria', flex: 1, minWidth: 180, renderer: function (_v, _m, r) { return Iza.fmt.html(r.get('mercadoria').nome) } },
+      { text: 'Qtd.', dataIndex: 'quantidade', width: 65, align: 'right', renderer: function (v) { return '<b>' + qtd(v) + '</b>' } },
+      { text: 'Un.', width: 45, renderer: function (_v, _m, r) { return Iza.fmt.html(r.get('mercadoria').unidade) } },
+      { text: 'Valor unit.', dataIndex: 'preco', width: 85, align: 'right', renderer: Iza.fmt.real },
+      { text: 'Total', dataIndex: 'total', width: 85, align: 'right', renderer: Iza.fmt.real },
+    ], {
+      grade: { store: store },
+      janela: {
+        buttons: [
+          { text: 'Concluir (atualiza o estoque)', itemId: 'concluir', iconCls: 'iza-ico-gravar', disabled: true, handler: function () { concluir() } },
+          { text: 'Fechar', iconCls: 'iza-ico-cancelar', handler: function () { janela.destroy() } },
+        ],
+        listeners: { destroy: function () { if (depois) depois() } },
+      },
     })
-    function comItem(acao) {
-      var r = janela.down('grid').getSelection()[0]
-      if (!r)
-        return Ext.Msg.alert('Atenção', 'Selecione um item.')
-      acao(r.get('mercadoria'))
-    }
     function carregar() {
       janela.setLoading('Carregando...')
       Iza.api.get('/aquisicoes/' + id).then(function (resposta) {
@@ -197,28 +200,68 @@ Iza.compras = (function () {
           return Iza.api.falha(resposta, 'Erro ao carregar a nota.')
         nota = resposta.body.nota
         store.loadData(resposta.body.itens || [])
-        janela.setTitle('Conferir a nota nº ' + nota.numero + ' / ' + nota.serie)
-        janela.down('#cabecalho').setHtml('<b style="font-size:14px">' + Iza.fmt.html(nota.fornecedor) + '</b> <span style="color:#777">' + Iza.fmt.cpfCnpj(nota.fornecedorCnpj) + '</span>'
-          + ' &nbsp; ' + etiqueta(nota.situacao)
-          + '<br>Emissão ' + Iza.fmt.data(nota.emissao) + ' · ' + nota.itens + ' item(ns) · total <b>' + Iza.fmt.real(nota.total) + '</b>'
-          + (nota.semVinculo ? ' · <span style="color:#b26a00">' + nota.semVinculo + ' sem vínculo com produto</span>' : '')
-          + '<br><span style="color:#888">Chave ' + nota.chave.replace(/(\d{4})(?=\d)/g, '$1 ') + '</span>')
+        cabecalho(janela, nota, true)
         janela.down('#concluir').setDisabled(nota.situacao === 'C')
       })
     }
     function concluir() {
-      var aviso = nota.semVinculo ? '<br><br>' + nota.semVinculo + ' mercadoria(s) ainda sem vínculo com produto: o estoque delas sobe assim mesmo, e o vínculo pode ser feito depois.' : ''
-      Ext.Msg.confirm('Concluir a conferência', 'Confirma que os itens da nota nº ' + nota.numero + ' chegaram? As quantidades entram no estoque das mercadorias.' + aviso, function (b) {
+      Ext.Msg.confirm('Concluir a conferência', 'Os itens da nota nº ' + nota.numero + ' chegaram? As quantidades entram no estoque.', function (b) {
         if (b !== 'yes')
           return
         janela.setLoading('Concluindo...')
         Iza.api.post('/aquisicoes/' + id + '/conclusao', {}).then(function (resposta) {
+          if (janela.destroyed) return
           janela.setLoading(false)
           if (!resposta.success)
             return Iza.api.falha(resposta, 'Erro ao concluir.')
           Ext.toast('Nota concluída: estoque atualizado', null, 'br')
-          carregar()
+          janela.destroy()
         })
+      })
+    }
+    janela.show()
+    carregar()
+  }
+
+  // os vínculos das mercadorias da nota: qual produto da loja é cada uma (a mercadoria repetida na nota aparece uma vez)
+  function vinculos(id, depois) {
+    var store = Ext.create('Ext.data.Store', { fields: ['id', 'codigo', 'nome', 'unidade', 'eanUnidade', 'vinculo'] })
+    var janela = modal('Vínculos das mercadorias da nota', [
+      { text: 'Mercadoria', dataIndex: 'nome', flex: 1, minWidth: 180, renderer: Iza.fmt.html },
+      { text: 'Un.', dataIndex: 'unidade', width: 45, renderer: Iza.fmt.html },
+      { text: 'Cód. barras', dataIndex: 'eanUnidade', width: 115 },
+      { text: 'Produto da loja', dataIndex: 'vinculo', flex: 1, minWidth: 180, renderer: Iza.mercadorias.vinculoHtml },
+    ], {
+      grade: { store: store, listeners: { itemdblclick: function (_g, r) { Iza.mercadorias.vincular(r.getData(), carregar) } } },
+      janela: {
+        buttons: [
+          {
+            text: 'Vincular', iconCls: 'iza-ico-alterar', handler: function () {
+              var r = janela.down('grid').getSelection()[0]
+              if (!r)
+                return Ext.Msg.alert('Atenção', 'Selecione uma mercadoria.')
+              Iza.mercadorias.vincular(r.getData(), carregar)
+            },
+          },
+          { text: 'Fechar', iconCls: 'iza-ico-cancelar', handler: function () { janela.destroy() } },
+        ],
+        listeners: { destroy: function () { if (depois) depois() } },
+      },
+    })
+    function carregar() {
+      janela.setLoading('Carregando...')
+      Iza.api.get('/aquisicoes/' + id).then(function (resposta) {
+        if (janela.destroyed) return
+        janela.setLoading(false)
+        if (!resposta.success)
+          return Iza.api.falha(resposta, 'Erro ao carregar a nota.')
+        var vistas = {}
+        store.loadData((resposta.body.itens || []).map(function (i) { return i.mercadoria }).filter(function (m) {
+          var nova = !vistas[m.id]
+          vistas[m.id] = true
+          return nova
+        }))
+        cabecalho(janela, resposta.body.nota)
       })
     }
     janela.show()

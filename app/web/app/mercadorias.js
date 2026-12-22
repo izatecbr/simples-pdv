@@ -118,13 +118,13 @@ Iza.mercadorias = (function () {
     var produtos = Ext.create('Ext.data.Store', { fields: ['id', 'nome', 'sku', 'unidade', 'preco', 'saldo', 'fiscal', 'pendencias'] })
     var campo = function (id) { return janela.down('#' + id) }
     var janela = Ext.create('Ext.window.Window', {
-      title: 'Vincular a mercadoria a um produto', iconCls: 'iza-ico-janela', modal: true, constrain: true, width: 620, bodyPadding: 12,
+      title: 'Vincular a mercadoria a um produto', iconCls: 'iza-ico-janela', modal: true, constrain: true, width: 520, bodyPadding: 8,
       layout: { type: 'vbox', align: 'stretch' },
       items: [
         { xtype: 'component', itemId: 'mercadoria' },
-        { xtype: 'component', itemId: 'aviso', margin: '8 0' },
+        { xtype: 'component', itemId: 'aviso', margin: '6 0' },
         {
-          xtype: 'combo', itemId: 'produto', fieldLabel: 'Produto já cadastrado', labelWidth: 150, store: produtos, queryMode: 'local',
+          xtype: 'combo', itemId: 'produto', fieldLabel: 'Produto já cadastrado', labelWidth: 145, store: produtos, queryMode: 'local',
           displayField: 'nome', valueField: 'id', anyMatch: true, forceSelection: true, minChars: 1, emptyText: 'nenhum: será criado um novo',
           listConfig: { getInnerTpl: function () { return '{nome:htmlEncode} <span style="color:#888">{sku:htmlEncode}</span>' } },
           triggers: { limpar: { cls: 'x-form-clear-trigger', tooltip: 'Criar um novo', handler: function () { this.clearValue(); escolher(null) } } },
@@ -132,7 +132,7 @@ Iza.mercadorias = (function () {
         },
         Iza.produtos.ficha(true),
         {
-          xtype: 'container', layout: { type: 'hbox', align: 'middle' }, margin: '10 0 0 0',
+          xtype: 'container', layout: { type: 'hbox', align: 'middle' }, margin: '6 0 0 0',
           items: [
             { xtype: 'numberfield', itemId: 'fator', fieldLabel: 'Fator *', labelWidth: 60, width: 170, minValue: 0.001, decimalPrecision: 3, listeners: { change: function () { explicar() } } },
             { xtype: 'component', itemId: 'fatorDica', flex: 1, margin: '0 0 0 12' },
@@ -146,7 +146,7 @@ Iza.mercadorias = (function () {
     })
 
     function aviso(cor, fundo, html) {
-      campo('aviso').setHtml('<div style="padding:8px 10px;border-radius:4px;color:' + cor + ';background:' + fundo + '">' + html + '</div>')
+      campo('aviso').setHtml('<div style="padding:5px 8px;border-radius:4px;color:' + cor + ';background:' + fundo + '">' + html + '</div>')
     }
 
     // 1 CX desta mercadoria = 27 UN do produto (e o custo de cada uma, para ajudar no preço)
@@ -220,7 +220,7 @@ Iza.mercadorias = (function () {
       proposta = r[0].body
       produtos.loadData(r[1].body || [])
       var mm = proposta.mercadoria
-      campo('mercadoria').setHtml('<b style="font-size:14px">' + Iza.fmt.html(mm.nome) + '</b><br><span style="color:#777">' + Iza.fmt.html(mm.fornecedor)
+      campo('mercadoria').setHtml('<b>' + Iza.fmt.html(mm.nome) + '</b><br><span style="color:#777">' + Iza.fmt.html(mm.fornecedor)
         + ' · cód. ' + Iza.fmt.html(mm.codigo) + ' · ' + Iza.fmt.html(mm.unidade) + '</span>')
       campo('pCompra').setValue('<b>R$ ' + Iza.fmt.real(mm.custo) + '</b> por ' + Iza.fmt.html(mm.unidade))
       campo('fator').setValue(proposta.fator)

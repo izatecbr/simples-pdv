@@ -28,8 +28,8 @@ Iza.produtos = (function () {
   // compra = true (o vínculo da mercadoria): no lugar do preço de venda, o de compra, só leitura (#pCompra)
   function ficha(compra) {
     return {
-      xtype: 'tabpanel', itemId: 'ficha', plain: true, height: 330, deferredRender: false,
-      defaults: { bodyPadding: 12, layout: 'anchor', scrollable: 'y', defaults: { anchor: '100%', labelWidth: 140 } },
+      xtype: 'tabpanel', itemId: 'ficha', plain: true, height: compra ? 185 : 260, deferredRender: false,
+      defaults: { bodyPadding: 8, layout: 'anchor', scrollable: 'y', defaults: { anchor: '100%', labelWidth: 140 } },
       items: [
         {
           title: 'Dados',
@@ -165,7 +165,7 @@ Iza.produtos = (function () {
 
   function formulario(p, depois) {
     var janela = Ext.create('Ext.window.Window', {
-      title: p ? 'Alterar produto' : 'Novo produto', iconCls: 'iza-ico-janela', modal: true, constrain: true, width: 580, bodyPadding: 10,
+      title: p ? 'Alterar produto' : 'Novo produto', iconCls: 'iza-ico-janela', modal: true, constrain: true, width: 520, bodyPadding: 8,
       items: [ficha()],
       buttons: [
         { text: 'Gravar', iconCls: 'iza-ico-gravar', handler: function () { gravar() } },
