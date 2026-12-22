@@ -7,7 +7,7 @@ import simplespdv.infra.response.ResponseFactory;
 
 /**
  * Comercialização › Produtos › Repor estoque:
- *   GET  /produtos/{id}/reposicao   as compras com saldo no depósito, da mais antiga
+ *   GET  /produtos/{id}/reposicao   as compras com saldo no depósito: a que vence antes primeiro, depois as sem validade, da mais antiga
  *   POST /produtos/{id}/reposicao   transfere {itens: [{item, quantidade}]} (na unidade da mercadoria)
  */
 @RestController

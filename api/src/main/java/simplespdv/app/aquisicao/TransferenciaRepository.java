@@ -11,12 +11,12 @@ import java.util.List;
 
 public interface TransferenciaRepository extends JpaRepository<TransferenciaEntity, Integer> {
 
-    // o que há no depósito para o produto: os itens de notas concluídas, com saldo, das mercadorias vinculadas a ele; a
-    // compra mais antiga primeiro
+    // o que há no depósito para o produto: os itens de notas concluídas, com saldo, das mercadorias vinculadas a ele. O
+    // que vence antes vem primeiro; sem validade, depois, pela compra mais antiga
     @Query("""
             select i from AquisicaoItemEntity i join fetch i.aquisicao a join fetch i.mercadoria m
              where a.empresa = :empresa and a.situacao = 'C' and m.conversao.produto = :produto and i.saldo > 0
-             order by a.emissao, i.id""")
+             order by i.lote.validade nulls last, a.emissao, i.id""")
     List<AquisicaoItemEntity> lotes(@Param("empresa") Integer empresa, @Param("produto") Integer produto);
 
     @Query("select count(m) from MercadoriaEntity m where m.empresa = :empresa and m.conversao.produto = :produto")

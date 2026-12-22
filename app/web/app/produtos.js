@@ -182,7 +182,7 @@ Iza.produtos = (function () {
     return janela
   }
 
-  // repor: uma linha por compra com saldo no depósito, da mais antiga. Digita na unidade de lá (1 CX) e vê quanto entra (27 UN)
+  // repor: uma linha por compra com saldo no depósito, a que vence antes primeiro (sem validade: a mais antiga). Digita na unidade de lá (1 CX) e vê quanto entra (27 UN)
   function repor(p, depois) {
     var produto = null
     var store = Ext.create('Ext.data.Store', { fields: ['item', 'nota', 'emissao', 'fornecedor', 'mercadoria', 'unidade', 'fracionada', 'preco', 'saldo', 'fator', 'lote', { name: 'quantidade', defaultValue: null }] })
@@ -283,8 +283,11 @@ Iza.produtos = (function () {
       janela.show()
       janela.down('#cabecalho').setHtml('<b>' + Iza.fmt.html(produto.nome) + '</b> · na loja: <b>' + qtd(produto.saldo) + ' ' + Iza.fmt.html(produto.unidade) + '</b>')
       store.loadData(resposta.body.lotes)
-      // já abre na quantidade da compra mais antiga
-      Ext.defer(function () { if (!janela.destroyed) janela.down('grid').getPlugins()[0].startEdit(0, 5) }, 200)
+      // já abre na quantidade da primeira que não está vencida
+      var hoje = Ext.Date.format(new Date(), 'Y-m-d')
+      var primeira = store.findBy(function (r) { var l = r.get('lote'); return !(l && l.validade && l.validade < hoje) })
+      if (primeira >= 0)
+        Ext.defer(function () { if (!janela.destroyed) janela.down('grid').getPlugins()[0].startEdit(primeira, 5) }, 200)
     })
   }
 
