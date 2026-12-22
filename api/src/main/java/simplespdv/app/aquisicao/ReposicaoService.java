@@ -2,8 +2,10 @@ package simplespdv.app.aquisicao;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import simplespdv.app.acesso.EmpresaService;
 import simplespdv.app.comercializacao.ProdutoEntity;
 import simplespdv.app.comercializacao.ProdutoResponse;
 import simplespdv.app.comercializacao.ProdutoService;
@@ -23,11 +25,14 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ReposicaoService {
+    // o máximo que o histórico mostra de uma vez (passou: a tela pede para diminuir o intervalo)
+    private static final int LIMITE = 1000;
     // peso e volume aceitam fração; caixa, fardo e unidade, só inteiros
     private static final Set<String> FRACIONADAS = Set.of("KG", "G", "GR", "L", "LT", "ML", "M");
 
     private final TransferenciaRepository repository;
     private final ProdutoService produtoService;
+    private final EmpresaService empresaService;
 
     public record Lote(Integer item, Integer aquisicao, Long nota, LocalDate emissao, String fornecedor, String mercadoria,
                        String unidade, boolean fracionada, double preco, double saldo, double fator) {
@@ -105,6 +110,20 @@ public class ReposicaoService {
         }
         log.info("Produto {} reposto: {} transferência(s)", p.getId(), transferencias.size());
         return produtoService.detalhe(produtoId);
+    }
+
+    // completo = false: há mais do que o limite; aparecem só as mais recentes
+    public record Historico(List<TransferenciaResponse> transferencias, boolean completo) {
+    }
+
+    public Historico historico(LocalDate de, LocalDate ate, Integer produto) {
+        if (de != null && ate != null && de.isAfter(ate))
+            throw new RegistroIncompativelException("A data inicial é depois da final");
+        List<TransferenciaResponse> lista = repository.historico(empresaService.atual().getId(),
+                (de == null ? LocalDate.of(2000, 1, 1) : de).atStartOfDay(),
+                (ate == null ? LocalDate.of(2999, 12, 31) : ate).plusDays(1).atStartOfDay(),
+                produto == null ? 0 : produto, Limit.of(LIMITE + 1));
+        return new Historico(lista.stream().limit(LIMITE).toList(), lista.size() <= LIMITE);
     }
 
     private static Lote lote(AquisicaoItemEntity i) {

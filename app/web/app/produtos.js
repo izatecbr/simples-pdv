@@ -149,6 +149,14 @@ Iza.produtos = (function () {
                 repor(r.getData(), carregar)
               },
             },
+            {
+              text: 'Histórico', iconCls: 'iza-ico-detalhar', tooltip: 'As transferências deste produto', handler: function () {
+                var r = janela.down('grid').getSelection()[0]
+                if (!r)
+                  return Ext.Msg.alert('Atenção', 'Selecione um produto na lista.')
+                Iza.transferencias.abrir({ id: r.get('id'), nome: r.get('nome') })
+              },
+            },
           ],
           columns: [
             { text: 'SKU', dataIndex: 'sku', width: 130, renderer: Iza.fmt.html },
