@@ -30,7 +30,8 @@ public interface TransferenciaRepository extends JpaRepository<TransferenciaEnti
     // o histórico, da mais recente. de/ate já vêm como limites do intervalo; produto 0 = todos
     @Query("""
             select new simplespdv.app.aquisicao.TransferenciaResponse(t.id, t.registro, p.id, p.nome, p.unidade, f.nome, m.nome,
-                   m.unidade, a.id, a.numero, t.quantidade, t.fator, t.entrada, i.preco)
+                   m.unidade, a.id, a.numero, t.quantidade, t.fator, t.entrada, i.preco,
+                   t.lote.numero, t.lote.validade)
               from TransferenciaEntity t
               join ProdutoEntity p on p.id = t.produto
               join MercadoriaEntity m on m.id = t.mercadoria
@@ -41,6 +42,8 @@ public interface TransferenciaRepository extends JpaRepository<TransferenciaEnti
              order by t.registro desc, t.id desc""")
     List<TransferenciaResponse> historico(@Param("empresa") Integer empresa, @Param("de") LocalDateTime de, @Param("ate") LocalDateTime ate,
                                           @Param("produto") Integer produto, Limit limite);
+
+    List<TransferenciaEntity> findByItem(Integer item);
 
     // os três saldos mudam direto no banco. O do item só baixa se ainda houver (0 = outra reposição levou antes)
     @Modifying(flushAutomatically = true, clearAutomatically = true)

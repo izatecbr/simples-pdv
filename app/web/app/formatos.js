@@ -29,6 +29,11 @@ Iza.fmt = {
   data: function (iso) {
     return iso ? String(iso).slice(8, 10) + '/' + String(iso).slice(5, 7) + '/' + String(iso).slice(0, 4) : ''
   },
+  // a validade do lote (yyyy-MM-dd); vencida, em vermelho
+  validade: function (iso) {
+    if (!iso) return ''
+    return iso < Ext.Date.format(new Date(), 'Y-m-d') ? '<b style="color:#c62828" data-qtip="Vencido">' + Iza.fmt.data(iso) + '</b>' : Iza.fmt.data(iso)
+  },
   // o texto com < > & escapado (para os renderers do grid)
   html: function (texto) {
     return Ext.String.htmlEncode(texto == null ? '' : String(texto))

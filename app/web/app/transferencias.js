@@ -19,7 +19,7 @@ Iza.transferencias = (function () {
       return aberta
     }
     var store = Ext.create('Ext.data.Store', {
-      fields: ['id', 'registro', 'produto', 'produtoNome', 'produtoUnidade', 'fornecedor', 'mercadoria', 'unidade', 'nota', 'quantidade', 'fator', 'entrada', 'preco'],
+      fields: ['id', 'registro', 'produto', 'produtoNome', 'produtoUnidade', 'fornecedor', 'mercadoria', 'unidade', 'nota', 'quantidade', 'fator', 'entrada', 'preco', 'loteNumero', 'loteValidade'],
     })
     var produtos = Ext.create('Ext.data.Store', { fields: ['id', 'nome', 'sku'] })
     var hoje = new Date()
@@ -84,6 +84,8 @@ Iza.transferencias = (function () {
                 return 'Nota ' + r.get('nota') + ' <span style="color:#777">· ' + Iza.fmt.html(v) + '</span>'
               },
             },
+            { text: 'Lote', dataIndex: 'loteNumero', width: 90, renderer: Iza.fmt.html },
+            { text: 'Validade', dataIndex: 'loteValidade', width: 85, renderer: Iza.fmt.validade },
             { text: 'Custo', width: 80, align: 'right', tooltip: 'O valor transferido, pelo preço da nota', renderer: function (_v, _m, r) { return Iza.fmt.real(r.get('quantidade') * r.get('preco')) } },
           ],
           bbar: ['->', { xtype: 'tbtext', itemId: 'total', text: '' }],

@@ -185,7 +185,7 @@ Iza.produtos = (function () {
   // repor: uma linha por compra com saldo no depósito, da mais antiga. Digita na unidade de lá (1 CX) e vê quanto entra (27 UN)
   function repor(p, depois) {
     var produto = null
-    var store = Ext.create('Ext.data.Store', { fields: ['item', 'nota', 'emissao', 'fornecedor', 'mercadoria', 'unidade', 'fracionada', 'preco', 'saldo', 'fator', { name: 'quantidade', defaultValue: null }] })
+    var store = Ext.create('Ext.data.Store', { fields: ['item', 'nota', 'emissao', 'fornecedor', 'mercadoria', 'unidade', 'fracionada', 'preco', 'saldo', 'fator', 'lote', { name: 'quantidade', defaultValue: null }] })
     var qtd = Iza.fmt.quantidade
     var un = function (u) { return ' <span style="color:#777">' + Iza.fmt.html(u) + '</span>' }
     var tela = Ext.getBody().getViewSize()
@@ -205,6 +205,14 @@ Iza.produtos = (function () {
               renderer: function (v, meta, r) {
                 meta.tdAttr = 'data-qtip="' + Ext.String.htmlEncode(Iza.fmt.html(r.get('mercadoria')) + '<br>nota nº ' + r.get('nota')) + '"'
                 return Iza.fmt.html(v)
+              },
+            },
+            {
+              text: 'Validade', dataIndex: 'lote', width: 85,
+              renderer: function (v, meta) {
+                if (v && v.numero)
+                  meta.tdAttr = 'data-qtip="' + Ext.String.htmlEncode('lote ' + Iza.fmt.html(v.numero)) + '"'
+                return Iza.fmt.validade(v && v.validade)
               },
             },
             { text: 'Preço', dataIndex: 'preco', width: 70, align: 'right', renderer: Iza.fmt.real },
@@ -276,7 +284,7 @@ Iza.produtos = (function () {
       janela.down('#cabecalho').setHtml('<b>' + Iza.fmt.html(produto.nome) + '</b> · na loja: <b>' + qtd(produto.saldo) + ' ' + Iza.fmt.html(produto.unidade) + '</b>')
       store.loadData(resposta.body.lotes)
       // já abre na quantidade da compra mais antiga
-      Ext.defer(function () { if (!janela.destroyed) janela.down('grid').getPlugins()[0].startEdit(0, 4) }, 200)
+      Ext.defer(function () { if (!janela.destroyed) janela.down('grid').getPlugins()[0].startEdit(0, 5) }, 200)
     })
   }
 

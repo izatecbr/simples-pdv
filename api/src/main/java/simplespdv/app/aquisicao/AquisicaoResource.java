@@ -14,6 +14,7 @@ import java.util.Map;
  *   POST /aquisicoes                  importa pela chave de acesso {chave} (situação I: o saldo ainda não mexe)
  *   POST /aquisicoes/xml              importa pelo arquivo {xml}
  *   POST /aquisicoes/{id}/conclusao   conclui a conferência: soma no saldo das mercadorias (situação C)
+ *   PUT  /aquisicoes/{id}/lotes       o lote e a validade dos itens {itens: [{item, numero, validade}]}, em qualquer situação
  */
 @RestController
 @RequestMapping("/aquisicoes")
@@ -43,6 +44,11 @@ public class AquisicaoResource {
 
     private static Response importada(AquisicaoService.AquisicaoResumo nota) {
         return ResponseFactory.ok(nota, "Nota nº " + nota.numero() + " importada: confira e conclua para entrar no estoque");
+    }
+
+    @PutMapping("/{id}/lotes")
+    public Response lotes(@PathVariable Integer id, @RequestBody AquisicaoService.LotesRequest requisicao) {
+        return ResponseFactory.ok(service.gravarLotes(id, requisicao), "Lotes gravados");
     }
 
     @PostMapping("/{id}/conclusao")

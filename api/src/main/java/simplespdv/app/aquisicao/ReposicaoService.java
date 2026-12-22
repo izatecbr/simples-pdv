@@ -34,12 +34,13 @@ public class ReposicaoService {
     private final ProdutoService produtoService;
     private final EmpresaService empresaService;
 
-    public record Lote(Integer item, Integer aquisicao, Long nota, LocalDate emissao, String fornecedor, String mercadoria,
-                       String unidade, boolean fracionada, double preco, double saldo, double fator) {
+    // uma compra com saldo no depósito
+    public record Compra(Integer item, Integer aquisicao, Long nota, LocalDate emissao, String fornecedor, String mercadoria,
+                       String unidade, boolean fracionada, double preco, double saldo, double fator, Lote lote) {
     }
 
     // aviso = por que não há de onde repor (lotes vazio)
-    public record Reposicao(ProdutoResponse produto, List<Lote> lotes, String aviso) {
+    public record Reposicao(ProdutoResponse produto, List<Compra> lotes, String aviso) {
     }
 
     public record ItemRequest(Integer item, Double quantidade) {
@@ -51,7 +52,7 @@ public class ReposicaoService {
     @Transactional(readOnly = true)
     public Reposicao consultar(Integer produtoId) {
         ProdutoEntity p = produtoService.buscar(produtoId);
-        List<Lote> lotes = repository.lotes(p.getEmpresa(), p.getId()).stream().map(ReposicaoService::lote).toList();
+        List<Compra> lotes = repository.lotes(p.getEmpresa(), p.getId()).stream().map(ReposicaoService::compra).toList();
         String aviso = null;
         if (lotes.isEmpty())
             aviso = repository.vinculadas(p.getEmpresa(), p.getId()) == 0
@@ -81,7 +82,7 @@ public class ReposicaoService {
             AquisicaoItemEntity i = lotes.get(item);
             if (i == null)
                 throw new RegistroIncompativelException("O saldo desta compra mudou: abra a reposição de novo");
-            Lote l = lote(i);
+            Compra l = compra(i);
             double quantidade = arredondar(pedida);
             if (quantidade <= 0)
                 throw new RegistroIncompativelException("A quantidade precisa ser maior que zero");
@@ -98,6 +99,8 @@ public class ReposicaoService {
             t.setQuantidade(quantidade);
             t.setFator(l.fator());
             t.setEntrada(arredondar(quantidade * l.fator()));
+            if (i.getLote() != null)
+                t.setLote(new Lote(i.getLote().getNumero(), i.getLote().getValidade()));
             t.setEmpresa(p.getEmpresa());
             transferencias.add(t);
         });
@@ -126,11 +129,11 @@ public class ReposicaoService {
         return new Historico(lista.stream().limit(LIMITE).toList(), lista.size() <= LIMITE);
     }
 
-    private static Lote lote(AquisicaoItemEntity i) {
+    private static Compra compra(AquisicaoItemEntity i) {
         AquisicaoEntity a = i.getAquisicao();
         MercadoriaEntity m = i.getMercadoria();
-        return new Lote(i.getId(), a.getId(), a.getNumero(), a.getEmissao(), m.getFornecedor().getNome(), m.getNome(), m.getUnidade(),
-                FRACIONADAS.contains(m.getUnidade()) || i.getSaldo() != Math.rint(i.getSaldo()), i.getPreco(), i.getSaldo(), m.getConversao().getFator());
+        return new Compra(i.getId(), a.getId(), a.getNumero(), a.getEmissao(), m.getFornecedor().getNome(), m.getNome(), m.getUnidade(),
+                FRACIONADAS.contains(m.getUnidade()) || i.getSaldo() != Math.rint(i.getSaldo()), i.getPreco(), i.getSaldo(), m.getConversao().getFator(), i.getLote());
     }
 
     private static double arredondar(double v) {

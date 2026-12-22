@@ -8,7 +8,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 
 // uma saída do depósito para a loja: de qual compra (aquisicao + item), quanto saiu na unidade da mercadoria, o fator do
-// momento e quanto entrou no produto
+// momento, quanto entrou no produto e o lote da compra
 @Data
 @Entity
 @Table(name = "tab_transferencia", schema = "aquisicao")
@@ -30,6 +30,8 @@ public class TransferenciaEntity {
     private double quantidade;
     private double fator;
     private double entrada;
+    @Embedded
+    private Lote lote;
     @Column(name = "empresa_id")
     private Integer empresa;
 }

@@ -130,6 +130,7 @@ Iza.compras = (function () {
           '-',
           { text: 'Conferir', iconCls: 'iza-ico-detalhar', tooltip: 'Bate a nota com o que chegou e atualiza o estoque', handler: comNota(conferir) },
           { text: 'Vínculos', iconCls: 'iza-ico-alterar', tooltip: 'Liga as mercadorias desta nota aos produtos da loja', handler: comNota(vinculos) },
+          { text: 'Lotes', iconCls: 'iza-ico-alterar', tooltip: 'O lote e a validade dos itens desta nota', handler: comNota(lotes) },
           '->',
           { text: 'Atualizar', iconCls: 'iza-ico-buscar', handler: carregar },
         ],
@@ -266,6 +267,61 @@ Iza.compras = (function () {
     }
     janela.show()
     carregar()
+  }
+
+  // o lote e a validade de cada item, direto na grade (Tab passa para o próximo campo); antes ou depois de concluir
+  function lotes(id, depois) {
+    var store = Ext.create('Ext.data.Store', { fields: ['id', 'nome', 'quantidade', 'unidade', 'numero', 'validade'] })
+    var amarelo = function (meta) { meta.style = 'background:#fffbe6' }
+    var janela = modal('Lotes da nota', [
+      { text: 'Mercadoria', dataIndex: 'nome', flex: 1, minWidth: 180, renderer: Iza.fmt.html },
+      { text: 'Qtd.', dataIndex: 'quantidade', width: 90, align: 'right', renderer: function (v, _m, r) { return qtd(v) + ' <span style="color:#777">' + Iza.fmt.html(r.get('unidade')) + '</span>' } },
+      {
+        text: 'Lote ✎', dataIndex: 'numero', width: 150, editor: { xtype: 'textfield', maxLength: 30, enforceMaxLength: true, selectOnFocus: true },
+        renderer: function (v, meta) { amarelo(meta); return Iza.fmt.html(v) },
+      },
+      {
+        text: 'Validade ✎', dataIndex: 'validade', width: 120, editor: { xtype: 'izadata', selectOnFocus: true },
+        renderer: function (v, meta) { amarelo(meta); return Iza.fmt.validade(iso(v)) },
+      },
+    ], {
+      grade: { store: store, sortableColumns: false, plugins: { ptype: 'cellediting', clicksToEdit: 1 }, viewConfig: { markDirty: false } },
+      janela: {
+        buttons: [
+          { text: 'Gravar', iconCls: 'iza-ico-gravar', handler: function () { gravar() } },
+          { text: 'Cancelar', iconCls: 'iza-ico-cancelar', handler: function () { janela.destroy() } },
+        ],
+      },
+    })
+    function iso(d) { return d ? Ext.Date.format(d, 'Y-m-d') : null }
+    function gravar() {
+      var itens = store.getModifiedRecords().map(function (r) { return { item: r.get('id'), numero: r.get('numero'), validade: iso(r.get('validade')) } })
+      if (!itens.length)
+        return janela.destroy()
+      janela.setLoading('Gravando...')
+      Iza.api.put('/aquisicoes/' + id + '/lotes', { itens: itens }).then(function (resposta) {
+        if (janela.destroyed) return
+        janela.setLoading(false)
+        if (!resposta.success)
+          return Iza.api.falha(resposta, 'Erro ao gravar os lotes.')
+        janela.destroy()
+        Ext.toast('Lotes gravados', null, 'br')
+        if (depois) depois()
+      })
+    }
+    janela.show()
+    janela.setLoading('Carregando...')
+    Iza.api.get('/aquisicoes/' + id).then(function (resposta) {
+      if (janela.destroyed) return
+      janela.setLoading(false)
+      if (!resposta.success)
+        return Iza.api.falha(resposta, 'Erro ao carregar a nota.')
+      cabecalho(janela, resposta.body.nota)
+      store.loadData(resposta.body.itens.map(function (i) {
+        var l = i.lote || {}
+        return { id: i.id, nome: i.mercadoria.nome, quantidade: i.quantidade, unidade: i.mercadoria.unidade, numero: l.numero || '', validade: l.validade ? Ext.Date.parse(l.validade, 'Y-m-d') : null }
+      }))
+    })
   }
 
   Iza.desktop.registrar('compras', abrir)

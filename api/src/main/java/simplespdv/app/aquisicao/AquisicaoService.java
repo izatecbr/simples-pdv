@@ -24,6 +24,7 @@ import java.util.Objects;
  *     (pelo CNPJ e pelo código do item no fornecedor) ou criados; o saldo não mexe.
  *   concluir: o conferente bateu a nota com o que chegou; soma a quantidade no saldo de cada mercadoria e o custo passa
  *     a ser o da nota.
+ * O lote e a validade dos itens são informados à parte (gravarLotes), antes ou depois de concluir.
  */
 @Slf4j
 @Service
@@ -35,6 +36,7 @@ public class AquisicaoService {
     private final MercadoriaService mercadoriaService;
     private final EmpresaService empresaService;
     private final Vinculos vinculos;
+    private final TransferenciaRepository transferenciaRepository;
     private final JsonMapper json;
     private final IzapayNfe izapayNfe;
     private final TransactionTemplate transacao;
@@ -43,7 +45,14 @@ public class AquisicaoService {
                                   String fornecedorCnpj, double total, int itens, long semVinculo, String situacao) {
     }
 
-    public record ItemResponse(Integer id, double quantidade, double preco, double total, MercadoriaService.MercadoriaResponse mercadoria) {
+    public record ItemResponse(Integer id, double quantidade, double preco, double total, Lote lote,
+                               MercadoriaService.MercadoriaResponse mercadoria) {
+    }
+
+    public record LoteRequest(Integer item, String numero, LocalDate validade) {
+    }
+
+    public record LotesRequest(List<LoteRequest> itens) {
     }
 
     public record AquisicaoDetalhe(AquisicaoResumo nota, List<ItemResponse> itens) {
@@ -58,7 +67,7 @@ public class AquisicaoService {
         AquisicaoEntity a = buscar(id);
         Map<Integer, String> nomes = vinculos.cache();
         return new AquisicaoDetalhe(resumo(a), a.getItens().stream()
-                .map(i -> new ItemResponse(i.getId(), i.getQuantidade(), i.getPreco(), i.getTotal(), mercadoriaService.resposta(i.getMercadoria(), nomes)))
+                .map(i -> new ItemResponse(i.getId(), i.getQuantidade(), i.getPreco(), i.getTotal(), i.getLote(), mercadoriaService.resposta(i.getMercadoria(), nomes)))
                 .toList());
     }
 
@@ -162,6 +171,28 @@ public class AquisicaoService {
         repository.save(a);
         log.info("Nota de compra {} concluída: {} itens no estoque", a.getChave(), a.getItens().size());
         return resumo(a);
+    }
+
+    // só os itens enviados mudam; em branco limpa. O que já foi para a loja acompanha a correção
+    @Transactional
+    public AquisicaoDetalhe gravarLotes(Integer id, LotesRequest dados) {
+        AquisicaoEntity a = buscar(id);
+        if (dados == null || dados.itens() == null || dados.itens().isEmpty())
+            throw new RegistroIncompativelException("Informe o lote de algum item");
+        for (LoteRequest l : dados.itens()) {
+            AquisicaoItemEntity i = a.getItens().stream().filter(x -> x.getId().equals(l.item())).findFirst()
+                    .orElseThrow(() -> new RegistroIncompativelException("O item " + l.item() + " não é desta nota"));
+            String numero = l.numero() == null || l.numero().isBlank() ? null : l.numero().trim().toUpperCase();
+            if (numero != null && numero.length() > 30)
+                throw new RegistroIncompativelException(i.getMercadoria().getNome() + ": o número do lote tem no máximo 30 caracteres");
+            if (l.validade() != null && (l.validade().getYear() < 2000 || l.validade().getYear() > 2099))
+                throw new RegistroIncompativelException(i.getMercadoria().getNome() + ": confira o ano da validade");
+            i.setLote(new Lote(numero, l.validade()));
+            transferenciaRepository.findByItem(i.getId()).forEach(t -> t.setLote(new Lote(numero, l.validade())));
+        }
+        repository.save(a);
+        log.info("Nota de compra {}: lote de {} item(ns) gravado", a.getChave(), dados.itens().size());
+        return detalhe(id);
     }
 
     private AquisicaoResumo resumo(AquisicaoEntity a) {
