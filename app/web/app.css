@@ -232,3 +232,50 @@ html, body { height: 100%; margin: 0; }
 .cfg-tema-amostra span { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; }
 .cfg-tema b { font-size: 13px; }
 .cfg-tema small { color: #777; }
+
+/* ─── Autoatendimento: tela cheia, para toque e para ler de pé ─── */
+.aa { position: fixed; inset: 0; z-index: 15000; display: flex; flex-direction: column; background: #f2f5f9; color: #22303f;
+  font: 20px "Segoe UI", tahoma, arial, sans-serif; user-select: none; }
+.aa button { font: inherit; border: 0; cursor: pointer; }
+.aa button:disabled { opacity: .4; cursor: default; }
+.aa-topo { height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 24px;
+  background: var(--bv-faixa); color: #fff; font-size: 22px; }
+.aa-fechar { width: 44px; height: 44px; background: none; color: #fff; opacity: .45; font-size: 28px !important; }
+.aa-corpo { flex: 1; min-height: 0; display: flex; gap: 20px; padding: 20px; }
+.aa-esq { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.aa-codigo { font: inherit; font-size: 22px; padding: 14px 18px; border: 2px solid #b9c6d6; border-radius: 10px; background: #fff; }
+.aa-codigo:focus { outline: none; border-color: #2f6fd0; }
+.aa-aviso { padding: 12px 18px; border-radius: 10px; background: #fff0cf; color: #7a4e00; }
+.aa-itens { flex: 1; min-height: 0; overflow-y: auto; background: #fff; border-radius: 10px; border: 1px solid #dbe2ea; }
+.aa-item { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid #e8edf2; }
+.aa-nome { flex: 1; min-width: 0; font-weight: 600; }
+.aa-nome small { display: block; font-size: 15px; font-weight: normal; color: #66758a; }
+.aa-item button { width: 48px; height: 48px; flex: none; border-radius: 10px; background: #e4ebf4; color: #1d3f78; font-size: 28px; line-height: 1; }
+.aa-qtd { min-width: 36px; text-align: center; font-size: 24px; }
+.aa-valor { min-width: 120px; text-align: right; white-space: nowrap; }
+.aa-vazio { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #8594a6; border: 2px dashed #c8d2de; border-radius: 10px; }
+.aa-dir { width: 300px; flex: none; display: flex; flex-direction: column; gap: 14px; }
+.aa-total { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #fff; border: 1px solid #dbe2ea; border-radius: 10px; }
+.aa-total b { font-size: 42px; white-space: nowrap; }
+.aa-total small { color: #66758a; }
+.aa-pagar { padding: 22px; border-radius: 12px; background: #2a8a45; color: #fff; font-size: 28px !important; font-weight: 700 !important; }
+.aa-leve { padding: 12px 20px; border-radius: 10px; background: none; color: #4a5a6c; text-decoration: underline; }
+.aa-centro { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; }
+.aa-centro h1 { margin: 0; font-size: 34px; font-weight: 600; }
+.aa-centro p { margin: 0; font-size: 24px; }
+.aa-centro p small { color: #8594a6; font-size: 16px; }
+.aa-grande { font-size: 48px; font-weight: 700; }
+.aa-meios { display: grid; grid-template-columns: repeat(4, minmax(0, 200px)); gap: 18px; width: 100%; justify-content: center; }
+.aa-meios button { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 26px 10px; border-radius: 14px; background: #fff;
+  border: 2px solid #d3dce7; color: inherit; font-size: 26px; }
+.aa-meios button:active { border-color: #2f6fd0; background: #eaf1fb; }
+.aa-meios svg { width: 72px; height: 72px; }
+@media (max-width: 760px) { .aa-meios { grid-template-columns: repeat(2, minmax(0, 200px)); } .aa-corpo { flex-direction: column; } .aa-dir { width: auto; } .aa-total { flex: none; padding: 10px; } }
+.aa-giro { width: 80px; height: 80px; border-radius: 50%; border: 8px solid #d3dce7; border-top-color: #2f6fd0; animation: aa-giro 1s linear infinite; }
+@keyframes aa-giro { to { transform: rotate(360deg); } }
+.aa-ok { width: 84px; height: 84px; border-radius: 50%; background: #2a8a45; color: #fff; font-size: 52px; line-height: 84px; }
+.aa-nota { display: flex; flex-direction: column; gap: 8px; padding: 16px 24px; border-radius: 12px; background: #e3f4e8; max-width: 100%; box-sizing: border-box; }
+.aa-nota-pendente { background: #fff0cf; }
+.aa-chave { font: 17px consolas, monospace; user-select: text; }
+.aa-nota small { font-size: 16px; color: #5b6470; }
+.aa-nova { padding: 16px 40px; font-size: 24px !important; }

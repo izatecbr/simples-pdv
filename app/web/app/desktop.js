@@ -33,6 +33,8 @@ Iza.desktop = (function () {
     { id: 'compras', grupo: 'Aquisição', titulo: 'Notas de compra', icone: 'notas', dica: 'Importa o XML, confere e conclui (atualiza o estoque)', atalho: true },
     { id: 'mercadorias', grupo: 'Aquisição', titulo: 'Mercadorias', icone: 'avulsas', dica: 'O item como o fornecedor vende, o estoque e o vínculo com o produto', atalho: true },
     { id: 'transferencias', grupo: 'Aquisição', titulo: 'Transferências', icone: 'transferencias', dica: 'O histórico do que saiu do depósito para a loja', atalho: true },
+    { id: 'pdv', grupo: 'Comercialização', titulo: 'Autoatendimento', icone: 'pdv', dica: 'A tela em que o cliente passa os produtos e paga', atalho: true },
+    { id: 'vendas', grupo: 'Comercialização', titulo: 'Vendas', icone: 'movimentacoes', dica: 'As vendas e a situação da nota de cada uma', atalho: true },
     { id: 'produtos', grupo: 'Comercialização', titulo: 'Produtos', icone: 'produtos', dica: 'O que a loja vende: preço, SKU e fiscal', atalho: true },
     { id: 'empresa', grupo: 'Sistema', titulo: 'Empresa', icone: 'empresa', dica: 'Os dados da empresa (o destinatário das notas)', atalho: true },
     { id: 'sobre', grupo: 'Sistema', titulo: 'Sobre o Simples PDV', icone: 'sobre', dica: 'Versão e licença', operador: true },
