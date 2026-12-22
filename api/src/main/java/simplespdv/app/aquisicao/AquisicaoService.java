@@ -175,6 +175,15 @@ public class AquisicaoService {
         return resumo(a);
     }
 
+    // vincula de uma vez as mercadorias da nota ao produto com o mesmo código de barras (a repetida na nota conta uma vez)
+    @Transactional
+    public MercadoriaService.VinculoAutomatico vincularTodas(Integer id) {
+        AquisicaoEntity a = buscar(id);
+        var resultado = mercadoriaService.vincularTodas(a.getItens().stream().map(AquisicaoItemEntity::getMercadoria).distinct().toList());
+        log.info("Nota de compra {}: {} mercadoria(s) vinculada(s), {} sem vínculo", a.getChave(), resultado.vinculadas(), resultado.pendentes().size());
+        return resultado;
+    }
+
     // só os itens enviados mudam; em branco limpa. O que já foi para a loja acompanha a correção
     @Transactional
     public AquisicaoDetalhe gravarLotes(Integer id, LotesRequest dados) {

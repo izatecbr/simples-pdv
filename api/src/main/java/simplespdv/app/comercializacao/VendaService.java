@@ -61,8 +61,8 @@ public class VendaService {
     public record ItemResponse(Integer produto, String nome, double quantidade, double preco, double total) {
     }
 
-    public record VendaResponse(Integer id, LocalDate dia, LocalTime hora, Periodo periodo, String cpf, Integer atendente, double total, VendaNota nota, List<ItemResponse> itens,
-                                List<Pagamento> pagamentos) {
+    public record VendaResponse(Integer id, LocalDate dia, LocalTime hora, Periodo periodo, String cpf, Integer atendente, double total,
+                                boolean estorno, boolean integrada, VendaNota nota, List<ItemResponse> itens, List<Pagamento> pagamentos) {
     }
 
     // completo = false: há mais do que o limite; aparecem só as mais recentes
@@ -228,7 +228,8 @@ public class VendaService {
     }
 
     private static VendaResponse resposta(VendaEntity v) {
-        return new VendaResponse(v.getId(), v.getData().getDia(), v.getData().getHora(), v.getPeriodo(), v.getCpf(), v.getAtendente(), v.getTotal(), v.getNota(), v.getItens().stream()
+        return new VendaResponse(v.getId(), v.getData().getDia(), v.getData().getHora(), v.getPeriodo(), v.getCpf(), v.getAtendente(), v.getTotal(),
+                v.isEstorno(), v.isIntegrada(), v.getNota(), v.getItens().stream()
                 .map(i -> new ItemResponse(i.getProduto(), i.getNome(), i.getQuantidade(), i.getPreco(), i.getTotal())).toList(),
                 v.getPagamentos().stream().map(p -> new Pagamento(p.getMeio(), p.getValor())).toList());
     }

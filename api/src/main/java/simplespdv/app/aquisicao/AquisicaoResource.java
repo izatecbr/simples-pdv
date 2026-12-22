@@ -15,6 +15,7 @@ import java.util.Map;
  *   POST /aquisicoes                  importa pela chave de acesso {chave} (situação I: o saldo ainda não mexe)
  *   POST /aquisicoes/xml              importa pelo arquivo {xml}
  *   POST /aquisicoes/{id}/conclusao   conclui a conferência: soma no saldo das mercadorias (situação C)
+ *   POST /aquisicoes/{id}/vinculos    vincula as mercadorias da nota aos produtos que já existem; devolve as que não deu e o motivo
  *   PUT  /aquisicoes/{id}/lotes       o lote e a validade dos itens {itens: [{item, numero, validade}]}, em qualquer situação
  */
 @Todos
@@ -46,6 +47,11 @@ public class AquisicaoResource {
 
     private static Response importada(AquisicaoService.AquisicaoResumo nota) {
         return ResponseFactory.ok(nota, "Nota nº " + nota.numero() + " importada: confira e conclua para entrar no estoque");
+    }
+
+    @PostMapping("/{id}/vinculos")
+    public Response vincularTodas(@PathVariable Integer id) {
+        return ResponseFactory.ok(service.vincularTodas(id));
     }
 
     @PutMapping("/{id}/lotes")

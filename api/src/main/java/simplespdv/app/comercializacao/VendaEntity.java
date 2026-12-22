@@ -27,6 +27,10 @@ public class VendaEntity {
     // o do consumidor, só quando ele pede na nota
     private String cpf;
     private double total;
+    // foi estornada: os pagamentos se repetem com o valor negativo
+    private boolean estorno;
+    // já foi enviada ao ERP
+    private boolean integrada;
     @Embedded
     private VendaNota nota;
     @Column(name = "empresa_id")

@@ -8,6 +8,8 @@ import simplespdv.app.comercializacao.*;
 import simplespdv.infra.business.RegistroIncompativelException;
 import simplespdv.infra.business.RegistroNaoLocalizadoException;
 
+import java.util.Collection;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -37,6 +39,12 @@ public class MercadoriaService {
 
     // produto = vincula ao que já existe; senão, novo = cria e vincula
     public record VinculoRequest(Integer produto, ProdutoRequest novo, Double fator) {
+    }
+
+    public record Pendente(Integer mercadoria, String motivo) {
+    }
+
+    public record VinculoAutomatico(int vinculadas, List<Pendente> pendentes) {
     }
 
     public List<MercadoriaResponse> listar(String termo, boolean semVinculo) {
@@ -73,6 +81,25 @@ public class MercadoriaService {
         c.setFator(Math.round(dados.fator() * 1000) / 1000.0);
         m.setConversao(c);
         return resposta(repository.save(m), vinculos.cache());
+    }
+
+    // tenta vincular as que ainda não têm produto, sem criar nenhum. Devolve o motivo de cada uma que ficou sem
+    @Transactional
+    public VinculoAutomatico vincularTodas(Collection<MercadoriaEntity> mercadorias) {
+        int vinculadas = 0;
+        List<Pendente> pendentes = new ArrayList<>();
+        for (MercadoriaEntity m : mercadorias) {
+            if (m.vinculada())
+                continue;
+            Vinculos.Automatico a = vinculos.automatico(m);
+            if (a.motivo() != null) {
+                pendentes.add(new Pendente(m.getId(), a.motivo()));
+                continue;
+            }
+            vincular(m.getId(), new VinculoRequest(a.produto(), null, a.fator()));
+            vinculadas++;
+        }
+        return new VinculoAutomatico(vinculadas, pendentes);
     }
 
     @Transactional

@@ -224,18 +224,30 @@ Iza.compras = (function () {
     carregar()
   }
 
-  // os vínculos das mercadorias da nota: qual produto da loja é cada uma (a mercadoria repetida na nota aparece uma vez)
+  // os vínculos das mercadorias da nota: qual produto da loja é cada uma (a mercadoria repetida na nota aparece uma vez).
+  // Vincular todos: liga de uma vez as que têm produto com o mesmo código de barras e fator certo; as outras mostram o motivo
   function vinculos(id, depois) {
+    var motivos = {}
     var store = Ext.create('Ext.data.Store', { fields: ['id', 'codigo', 'nome', 'unidade', 'eanUnidade', 'vinculo'] })
     var janela = modal('Vínculos das mercadorias da nota', [
       { text: 'Mercadoria', dataIndex: 'nome', flex: 1, minWidth: 180, renderer: Iza.fmt.html },
       { text: 'Un.', dataIndex: 'unidade', width: 45, renderer: Iza.fmt.html },
       { text: 'Cód. barras', dataIndex: 'eanUnidade', width: 115 },
-      { text: 'Produto da loja', dataIndex: 'vinculo', flex: 1, minWidth: 180, renderer: Iza.mercadorias.vinculoHtml },
+      { text: 'Produto da loja', dataIndex: 'vinculo', flex: 1, minWidth: 180,
+        renderer: function (v, meta, r) {
+          var motivo = v && v.sugerido && motivos[r.get('id')]
+          if (!motivo) return Iza.mercadorias.vinculoHtml(v)
+          meta.tdAttr = 'data-qtip="' + Iza.fmt.html(motivo) + '"'
+          return '<span style="color:#c0392b">✗ ' + Iza.fmt.html(motivo) + '</span>'
+        },
+      },
     ], {
       grade: { store: store, listeners: { itemdblclick: function (_g, r) { Iza.mercadorias.vincular(r.getData(), carregar) } } },
       janela: {
         buttons: [
+          { xtype: 'tbtext', itemId: 'resultado', text: '' },
+          '->',
+          { text: 'Vincular todos', itemId: 'todos', iconCls: 'iza-ico-gravar', disabled: true, tooltip: 'Liga as que já têm produto com o mesmo código de barras', handler: function () { todos() } },
           {
             text: 'Vincular', iconCls: 'iza-ico-alterar', handler: function () {
               var r = janela.down('grid').getSelection()[0]
@@ -263,6 +275,22 @@ Iza.compras = (function () {
           return nova
         }))
         cabecalho(janela, resposta.body.nota)
+        var sem = store.getRange().filter(function (r) { return r.get('vinculo').sugerido }).length
+        janela.down('#todos').setDisabled(!sem)
+        janela.down('#resultado').setText(sem ? '<b style="color:#b26a00">' + sem + '</b> de ' + store.getCount() + ' sem vínculo' : '<b style="color:#2a7d3b">Todas vinculadas</b>')
+      })
+    }
+    function todos() {
+      janela.setLoading('Vinculando...')
+      Iza.api.post('/aquisicoes/' + id + '/vinculos', {}).then(function (resposta) {
+        if (janela.destroyed) return
+        janela.setLoading(false)
+        if (!resposta.success)
+          return Iza.api.falha(resposta, 'Erro ao vincular.')
+        motivos = {}
+        resposta.body.pendentes.forEach(function (p) { motivos[p.mercadoria] = p.motivo })
+        Ext.toast(resposta.body.vinculadas ? resposta.body.vinculadas + ' mercadoria(s) vinculada(s)' : 'Nenhuma pôde ser vinculada sozinha', null, 'br')
+        carregar()
       })
     }
     janela.show()

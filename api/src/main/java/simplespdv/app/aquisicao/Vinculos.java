@@ -57,6 +57,30 @@ public class Vinculos {
         return produto;
     }
 
+    // o vínculo que dá para fazer sem ninguém conferir; quando não dá, o motivo
+    public record Automatico(Integer produto, Double fator, String motivo) {
+        private static Automatico nao(String motivo) {
+            return new Automatico(null, null, motivo);
+        }
+    }
+
+    public Automatico automatico(MercadoriaEntity m) {
+        if (m.getEan() == null && m.getEanUnidade() == null)
+            return Automatico.nao("nota sem código de barras");
+        ProdutoEntity p = existente(m).orElse(null);
+        if (p == null)
+            return Automatico.nao("produto ainda não existe");
+        Double fator = fatorSugerido(m);
+        if (fator == null)
+            return Automatico.nao("a nota não diz o fator (1 " + m.getUnidade() + " = ?)");
+        // achou pelo código da embalagem: o produto pode ser a própria caixa, e o fator da nota conta as unidades de dentro
+        if (fator != 1 && p.getSku() != null && p.getSku().equals(m.getEan()) && !p.getSku().equals(m.getEanUnidade()))
+            return Automatico.nao("código da embalagem: confira o fator");
+        if (!unidade(m).equals(p.getUnidade()))
+            return Automatico.nao("nota em " + unidade(m) + ", produto em " + p.getUnidade());
+        return new Automatico(p.getId(), fator, null);
+    }
+
     // nulo = a nota não diz quantas unidades vêm na embalagem: quem vincula informa
     public Double fatorSugerido(MercadoriaEntity m) {
         JsonNode f = fiscal(m).get("fatorTributavel");
