@@ -300,10 +300,10 @@ Iza.desempenho = (function () {
       r.set({ percentual: meta > 0 ? Math.round(1000 * r.get('faturamento') / meta) / 10 : 0, situacao: situacaoMeta(meta, r.get('faturamento'), r.get('projecao')) }, { commit: true })
     }
     var resumir = function (p) {
-      var fat = 0, meta = 0, proj = 0
-      store.each(function (r) { fat += r.get('faturamento'); meta += r.get('meta') || 0; proj += r.get('projecao') })
+      var fat = 0, meta = 0, proj = 0, equipe = 0
+      store.each(function (r) { fat += r.get('faturamento'); meta += r.get('meta') || 0; proj += r.get('projecao'); if (r.get('usuario')) equipe += r.get('faturamento') })
       p.down('#resumo').setText('Faturado: <b>' + Iza.fmt.real(fat) + '</b> · Projeção: ' + Iza.fmt.real(proj)
-        + (meta > 0 ? ' · Meta da equipe: ' + Iza.fmt.real(meta) + ' (<b>' + Iza.fmt.quantidade(Math.round(1000 * fat / meta) / 10) + '%</b>)' : ''))
+        + (meta > 0 ? ' · Meta da equipe: ' + Iza.fmt.real(meta) + ' (<b>' + Iza.fmt.quantidade(Math.round(1000 * equipe / meta) / 10) + '%</b>)' : ''))
     }
     return painel({
       title: 'Mês',
