@@ -109,12 +109,12 @@ Iza.mercadorias = (function () {
 
   // o vínculo num passo só. O sistema já diz qual é o caso:
   //   o produto existe (o mesmo código de barras): mostra ele, travado, e só falta confirmar o fator
-  //   não existe: a ficha do novo já vem preenchida com o que veio na nota
+  //   não existe: o novo é criado com o que veio na nota
+  // A ficha é só leitura nos dois casos: a descrição, a unidade, o fiscal e o preço de venda se ajustam em Produtos
   // A busca "Produto já cadastrado" troca de um caso para o outro (nota sem código de barras ou com o código errado)
   function vincular(m, depois) {
     var proposta = null
     var escolhido = null
-    var novo = null
     var produtos = Ext.create('Ext.data.Store', { fields: ['id', 'nome', 'sku', 'unidade', 'preco', 'saldo', 'fiscal', 'pendencias'] })
     var campo = function (id) { return janela.down('#' + id) }
     var janela = Ext.create('Ext.window.Window', {
@@ -161,17 +161,12 @@ Iza.mercadorias = (function () {
 
     // p = o produto que já existe; nulo = o novo
     function escolher(p) {
-      // guarda o que foi digitado no novo, para voltar a ele
-      if (!escolhido && novo)
-        novo = Iza.produtos.ler(janela)
       escolhido = p
-      Iza.produtos.preencher(janela, p || novo || proposta.novo)
-      novo = novo || proposta.novo
-      Iza.produtos.travar(janela, !!p)
+      Iza.produtos.preencher(janela, p || proposta.novo)
       campo('gravar').setText(proposta.vinculada ? 'Gravar' : p ? 'Vincular' : 'Criar e vincular')
       if (!p)
         aviso('#1d4f85', '#e3eefa', proposta.novo.sku
-          ? 'Nenhum produto tem o SKU <b>' + Iza.fmt.html(proposta.novo.sku) + '</b>: será criado um <b>novo</b>. Confira a descrição e o fator (o preço de venda é em Produtos).'
+          ? 'Nenhum produto tem o SKU <b>' + Iza.fmt.html(proposta.novo.sku) + '</b>: será criado um <b>novo</b>. Confira o fator; o nome e o preço de venda você ajusta em Produtos.'
           : 'Esta mercadoria veio <b>sem código de barras</b>. Se o produto já existe, escolha na busca; senão, será criado um <b>novo</b>.')
       else {
         var ncm = (p.fiscal || {}).ncm
@@ -192,11 +187,8 @@ Iza.mercadorias = (function () {
       var requisicao = { fator: fator }
       if (escolhido)
         requisicao.produto = escolhido.id
-      else {
-        requisicao.novo = Iza.produtos.ler(janela)
-        if (!requisicao.novo.nome)
-          return Ext.Msg.alert('Atenção', 'Informe a descrição do produto.')
-      }
+      else
+        requisicao.novo = proposta.novo
       janela.setLoading('Gravando...')
       Iza.api.put('/mercadorias/' + m.id + '/vinculo', requisicao).then(function (resposta) {
         janela.setLoading(false)
@@ -222,26 +214,16 @@ Iza.mercadorias = (function () {
       var mm = proposta.mercadoria
       campo('mercadoria').setHtml('<b>' + Iza.fmt.html(mm.nome) + '</b><br><span style="color:#777">' + Iza.fmt.html(mm.fornecedor)
         + ' · cód. ' + Iza.fmt.html(mm.codigo) + ' · ' + Iza.fmt.html(mm.unidade) + '</span>')
-      campo('pCompra').setValue('<b>R$ ' + Iza.fmt.real(mm.custo) + '</b> por ' + Iza.fmt.html(mm.unidade))
+      campo('pCompra').setFieldLabel('Preço de compra (' + Iza.fmt.html(mm.unidade) + ')')
+      campo('pCompra').setValue(Iza.fmt.real(mm.custo))
+      campo('pSaldo').setFieldLabel('Saldo (' + Iza.fmt.html(mm.unidade) + ')')
+      campo('pSaldo').setValue(qtd(mm.saldo))
       campo('fator').setValue(proposta.fator)
       if (proposta.existente)
         campo('produto').setValue(proposta.existente.id)
       escolher(proposta.existente || null)
-      // um SKU digitado que já é de outro produto: passa para ele, em vez de criar repetido
-      campo('pSku').on('blur', function (c) {
-        var sku = (c.getValue() || '').trim().toUpperCase()
-        if (escolhido || !sku)
-          return
-        var igual = produtos.findRecord('sku', sku, 0, false, false, true)
-        if (!igual)
-          return
-        campo('produto').setValue(igual.get('id'))
-        escolher(igual.getData())
-        Ext.toast('O SKU ' + Iza.fmt.html(sku) + ' já é de um produto cadastrado', null, 'br')
-      })
-      campo('pUnidade').on('change', explicar)
-      if (!escolhido)
-        campo('pNome').focus(true, 100)
+      Iza.produtos.travar(janela, true)
+      campo('fator').focus(true, 100)
     })
   }
 
