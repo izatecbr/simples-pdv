@@ -24,6 +24,8 @@ public class VendaEntity {
     private simplespdv.app.comum.Data data;
     @Embedded
     private Periodo periodo;
+    // o do consumidor, só quando ele pede na nota
+    private String cpf;
     private double total;
     @Embedded
     private VendaNota nota;

@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import simplespdv.infra.response.Response;
 import simplespdv.infra.response.ResponseFactory;
+import simplespdv.infra.security.Todos;
 
 import java.time.LocalDate;
 
@@ -15,6 +16,7 @@ import java.time.LocalDate;
  * Aquisição › Transferências (o histórico do Repor estoque), da mais recente:
  *   GET /transferencias?de=&ate=&produto=   os três opcionais: um intervalo (de todos), um produto (desde sempre) ou os dois
  */
+@Todos
 @RestController
 @RequestMapping("/transferencias")
 @RequiredArgsConstructor

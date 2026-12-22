@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Simples PDV · boas-vindas do autoatendimento</title>
+<!--
+  A imagem das boas-vindas do autoatendimento (app/web/imagens/boas-vindas.png), 2560x1440 (16:9). O texto e o botão são da
+  tela, na faixa de baixo: aqui só o desenho, com o assunto no centro (em monitor de outra proporção, as bordas são cortadas).
+    chrome --headless --hide-scrollbars --window-size=2560,1440 --screenshot=boas-vindas.png boas-vindas.html
+-->
+<style>html, body { margin: 0; width: 2560px; height: 1440px; overflow: hidden; } svg { display: block; width: 2560px; height: 1440px; }</style>
+</head>
+<body>
+<svg viewBox="0 0 2560 1440" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b8"/><stop offset=".6" stop-color="#ffd17c"/><stop offset="1" stop-color="#f7b553"/></linearGradient>
+    <radialGradient id="sol" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#fff6dc" stop-opacity=".55"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></radialGradient>
+    <linearGradient id="mesa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98246"/><stop offset="1" stop-color="#8a4f24"/></linearGradient>
+    <linearGradient id="cesta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e59a4e"/><stop offset="1" stop-color="#b9692a"/></linearGradient>
+    <linearGradient id="suco" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb02e"/><stop offset=".5" stop-color="#ff9716"/><stop offset="1" stop-color="#e57a00"/></linearGradient>
+    <linearGradient id="leite" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e3edf8"/></linearGradient>
+    <linearGradient id="pao" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2bd72"/><stop offset="1" stop-color="#c47c33"/></linearGradient>
+    <radialGradient id="maca" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff7d6b"/><stop offset=".5" stop-color="#e23c33"/><stop offset="1" stop-color="#a81e1e"/></radialGradient>
+    <radialGradient id="laranja" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffc65c"/><stop offset=".55" stop-color="#ff9a1f"/><stop offset="1" stop-color="#dd6f00"/></radialGradient>
+    <radialGradient id="tomate" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8f6d"/><stop offset=".5" stop-color="#ee4b2b"/><stop offset="1" stop-color="#b92c12"/></radialGradient>
+    <linearGradient id="banana" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe566"/><stop offset="1" stop-color="#f2b91c"/></linearGradient>
+    <linearGradient id="cenoura" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff9d42"/><stop offset="1" stop-color="#ec6b12"/></linearGradient>
+    <pattern id="trama" width="96" height="64" patternUnits="userSpaceOnUse">
+      <rect width="96" height="64" fill="#a85c22"/><rect x="3" y="3" width="42" height="27" rx="9" fill="#e59d52"/><rect x="51" y="3" width="42" height="27" rx="9" fill="#cf8038"/>
+      <rect x="3" y="35" width="42" height="27" rx="9" fill="#cf8038"/><rect x="51" y="35" width="42" height="27" rx="9" fill="#e59d52"/>
+    </pattern>
+    <filter id="longe" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="sombra" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+    <g id="folha"><path d="M0 0C-46 -70 -58 -150 -18 -236C34 -168 44 -76 0 0z"/><path d="M-2 -8C-14 -80 -18 -140 -17 -212" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5"/></g>
+  </defs>
+
+  <rect width="2560" height="1440" fill="url(#fundo)"/>
+
+  <!-- as prateleiras da loja, ao fundo -->
+  <g filter="url(#longe)" opacity=".62" id="prateleiras"></g>
+  <ellipse cx="1280" cy="560" rx="1050" ry="720" fill="url(#sol)"/>
+
+  <!-- a bancada -->
+  <rect y="1010" width="2560" height="430" fill="url(#mesa)"/>
+  <rect y="1010" width="2560" height="16" fill="#e5a566"/>
+  <g stroke="#7a441d" stroke-opacity=".3" stroke-width="4" fill="none"><path d="M0 1120H980M1130 1120H2560M0 1240H520M700 1240H1900M2060 1240H2560M0 1350H1380M1500 1350H2560"/></g>
+
+  <!-- sombras -->
+  <g filter="url(#sombra)" fill="#4a2508" opacity=".45"><ellipse cx="1280" cy="1092" rx="620" ry="42"/><ellipse cx="560" cy="1092" rx="270" ry="30"/><ellipse cx="2000" cy="1092" rx="280" ry="30"/></g>
+
+  <!-- ─── o que sai da cesta ─── -->
+  <!-- folhas -->
+  <g fill="#3f9a45"><use href="#folha" transform="translate(985 660) rotate(-28) scale(1.25)"/><use href="#folha" transform="translate(1030 650) rotate(-4) scale(1.35)" fill="#55b356"/><use href="#folha" transform="translate(1075 660) rotate(20) scale(1.2)" fill="#2f8438"/></g>
+  <!-- baguetes -->
+  <g transform="rotate(14 1560 520)"><rect x="1500" y="190" width="104" height="560" rx="52" fill="url(#pao)"/><g stroke="#fbe0b0" stroke-width="15" stroke-linecap="round"><path d="M1524 292l54-32M1524 384l54-32M1524 476l54-32M1524 568l54-32"/></g></g>
+  <g transform="rotate(26 1650 560)"><rect x="1604" y="262" width="96" height="500" rx="48" fill="#d08f45"/><g stroke="#f3cf95" stroke-width="14" stroke-linecap="round"><path d="M1626 356l50-30M1626 442l50-30M1626 528l50-30"/></g></g>
+  <!-- leite -->
+  <g>
+    <path d="M1130 370l34-92h172l34 92v400h-240z" fill="url(#leite)"/><rect x="1164" y="232" width="172" height="52" rx="6" fill="#dbe7f4"/><path d="M1130 370h240" stroke="#c3d3e6" stroke-width="5"/>
+    <path d="M1130 500c60-46 90 44 140 12s60-36 100-10v268h-240z" fill="#3d86e0"/><path d="M1130 500c60-46 90 44 140 12s60-36 100-10" fill="none" stroke="#fff" stroke-width="10"/>
+    <circle cx="1250" cy="428" r="34" fill="#2f6fd0"/><path d="M1250 403c15 18 20 27 20 36a20 20 0 0 1-40 0c0-9 5-18 20-36z" fill="#fff"/>
+  </g>
+  <!-- suco -->
+  <g>
+    <rect x="1416" y="306" width="68" height="60" rx="10" fill="#2f8438"/><path d="M1422 362h56v46c0 34 46 50 46 112v240h-148V520c0-62 46-78 46-112z" fill="url(#suco)"/>
+    <rect x="1376" y="560" width="148" height="140" fill="#fff6df"/><circle cx="1450" cy="630" r="46" fill="#ffa726"/><g stroke="#fff6df" stroke-width="6"><path d="M1450 584v92M1404 630h92M1418 598l64 64M1482 598l-64 64"/></g><path d="M1396 520c2-40 22-60 36-80" stroke="#fff" stroke-opacity=".55" stroke-width="11" fill="none" stroke-linecap="round"/>
+  </g>
+  <!-- cenouras -->
+  <g><g transform="rotate(-24 900 640)"><g fill="#4aa64c"><use href="#folha" transform="translate(886 470) rotate(-22) scale(.62)"/><use href="#folha" transform="translate(900 470) scale(.72)"/><use href="#folha" transform="translate(914 470) rotate(22) scale(.62)"/></g><path d="M846 480c0-30 108-30 108 0c0 110-30 230-54 300c-24-70-54-190-54-300z" fill="url(#cenoura)"/><g stroke="#c9540a" stroke-width="7" stroke-linecap="round"><path d="M858 540h34M918 590h26M866 630h26"/></g></g></g>
+  <!-- bananas, na borda -->
+  <g fill="url(#banana)" stroke="#cf9410" stroke-width="5" stroke-linejoin="round">
+    <path d="M1790 560c30 130-30 250-170 268c-22 2-26-22-8-32c90-44 126-120 126-226z"/><path d="M1786 560c0 120-70 214-196 218c-22 0-26-22-8-30c86-34 130-96 152-190z"/><path d="M1780 556c-30 96-100 160-206 152c-22-2-22-24-4-30c80-24 122-62 158-126z"/><path d="M1722 552l12-50h40l20 60c-24 16-50 14-72-10z" fill="#9a7a1a" stroke="none"/>
+  </g>
+  <!-- maçãs e laranja, na borda -->
+  <g><circle cx="1010" cy="700" r="92" fill="url(#maca)"/><path d="M1010 622c0-30 8-46 26-60" stroke="#6b3d1a" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M1020 604c26-34 60-34 84-20c-22 32-54 38-84 20z" fill="#4aa64c"/></g>
+  <circle cx="1545" cy="722" r="84" fill="url(#laranja)"/><circle cx="1545" cy="650" r="7" fill="#7a5a10"/>
+
+  <!-- ─── a cesta ─── -->
+  <path d="M836 760C850 330 1010 150 1280 150S1710 330 1724 760" fill="none" stroke="#9a5520" stroke-width="42"/><path d="M836 760C850 330 1010 150 1280 150S1710 330 1724 760" fill="none" stroke="#dd9147" stroke-width="24" stroke-dasharray="40 14"/>
+  <path d="M784 772h992l-96 300c-6 18-18 26-38 26H918c-20 0-32-8-38-26z" fill="url(#trama)"/><path d="M784 772h992l-96 300c-6 18-18 26-38 26H918c-20 0-32-8-38-26z" fill="url(#cesta)" opacity=".28"/>
+  <rect x="750" y="734" width="1060" height="68" rx="34" fill="#b9692a"/><rect x="750" y="734" width="1060" height="50" rx="25" fill="#e8a45c"/><g stroke="#b9692a" stroke-width="8" stroke-linecap="round" id="borda"></g>
+
+  <!-- ─── na bancada ─── -->
+  <!-- pão de forma -->
+  <g><path d="M330 1090V900c-40-16-52-108 40-122h330c92 14 80 106 40 122v190z" fill="url(#pao)"/><path d="M330 1090V900c-40-16-52-108 40-122h60c92 14 80 106 40 122v190z" fill="#f8dcae"/><path d="M356 1066V884c-30-14-32-74 22-82h44c54 8 52 68 22 82v182z" fill="#fdeecb"/><g stroke="#a8652a" stroke-opacity=".45" stroke-width="7"><path d="M560 782c40 24 36 94 4 118v190M650 782c40 24 36 94 4 118v190"/></g></g>
+  <!-- tomates -->
+  <g><circle cx="838" cy="1036" r="62" fill="url(#tomate)"/><path d="M838 984l-34-10 24 18-18 22 28-12 28 12-18-22 24-18z" fill="#2f8438"/><circle cx="724" cy="1050" r="50" fill="url(#tomate)"/><path d="M724 1008l-28-8 20 15-15 18 23-10 23 10-15-18 20-15z" fill="#3f9a45"/></g>
+  <!-- queijo -->
+  <g><path d="M1812 1090V976l320-92c40 26 62 56 66 92v114z" fill="#ffd34f"/><path d="M1812 976l320-92c40 26 62 56 66 92z" fill="#ffe794"/><g fill="#e6ab22"><circle cx="1900" cy="1034" r="22"/><circle cx="2010" cy="1052" r="16"/><circle cx="2096" cy="1022" r="25"/><ellipse cx="2060" cy="944" rx="24" ry="9"/></g></g>
+  <!-- laranja e maçã -->
+  <circle cx="2272" cy="1030" r="68" fill="url(#laranja)"/><circle cx="2272" cy="974" r="6" fill="#7a5a10"/>
+  <g><circle cx="1758" cy="1040" r="58" fill="url(#maca)"/><path d="M1758 992c0-20 6-30 18-40" stroke="#6b3d1a" stroke-width="8" fill="none" stroke-linecap="round"/></g>
+</svg>
+<script>
+  // as prateleiras: garrafas, caixas e potes sem marca, em posições sempre iguais
+  var cores = ['#e0673a', '#4f9d57', '#3d7bd9', '#f0c23c', '#c94f6d', '#8a6bbf', '#efe6d2'], n = 0, s = ''
+  ;[330, 640, 950].forEach(function (y) {
+    for (var x = 40; x < 2520;) {
+      var l = 58 + (n * 37) % 54, a = 120 + (n * 53) % 90, c = cores[(n * 5 + y) % cores.length]
+      s += n % 3 === 0
+        ? '<rect x="' + (x + l * .33) + '" y="' + (y - a - 34) + '" width="' + l * .34 + '" height="50" fill="' + c + '"/><rect x="' + x + '" y="' + (y - a) + '" width="' + l + '" height="' + a + '" rx="22" fill="' + c + '"/>'
+        : '<rect x="' + x + '" y="' + (y - a) + '" width="' + l + '" height="' + a + '" rx="' + (n % 3 === 1 ? 4 : 16) + '" fill="' + c + '"/><rect x="' + x + '" y="' + (y - a * .62) + '" width="' + l + '" height="' + a * .28 + '" fill="#fff" opacity=".55"/>'
+      x += l + 14; n++
+    }
+    s += '<rect x="0" y="' + y + '" width="2560" height="26" fill="#b9793f"/><rect x="0" y="' + (y + 26) + '" width="2560" height="16" fill="#8a5226" opacity=".5"/>'
+  })
+  document.getElementById('prateleiras').innerHTML = s
+  for (var i = 0, b = ''; i < 25; i++) b += '<path d="M' + (786 + i * 41) + ' 746l-14 28"/>'
+  document.getElementById('borda').innerHTML = b
+</script>
+</body>
+</html>

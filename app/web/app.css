@@ -240,7 +240,23 @@ html, body { height: 100%; margin: 0; }
 .aa button:disabled { opacity: .4; cursor: default; }
 .aa-topo { height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 24px;
   background: var(--bv-faixa); color: #fff; font-size: 22px; }
-.aa-fechar { width: 44px; height: 44px; background: none; color: #fff; opacity: .45; font-size: 28px !important; }
+/* as boas-vindas: a imagem da loja (troque o arquivo por outra com o mesmo nome) */
+.aa-inicio { position: relative; flex: 1; display: flex; align-items: flex-end; background: #1d3f78 url(imagens/boas-vindas.png) center / cover no-repeat; cursor: pointer; }
+.aa-faixa { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 60px 40px 48px; color: #fff;
+  background: linear-gradient(transparent, rgba(12, 28, 56, .82) 45%); }
+.aa-faixa h1 { margin: 0; font-size: 46px; font-weight: 700; }
+.aa-faixa p { margin: 0; font-size: 24px; }
+.aa-faixa .aa-pagar { flex: none; padding: 22px 40px; }
+.aa .aa-acessar { position: absolute; right: 8px; bottom: 6px; padding: 6px 10px; background: none; color: #fff; opacity: .35; font-size: 13px; }
+.aa-form { max-width: 420px; margin: 0 auto; }
+.aa-form > * { width: 100%; box-sizing: border-box; }
+.aa-cpf { display: flex; gap: 32px; align-items: stretch; }
+.aa-teclado { display: grid; grid-template-columns: repeat(3, 100px); gap: 10px; }
+.aa-teclado button { height: 64px; border-radius: 10px; background: #fff; border: 1px solid #cfd8e3; font-size: 28px; font-weight: 600; }
+.aa-teclado button:active { background: #eaf1fb; }
+.aa-visor { grid-column: 1 / -1; padding: 12px; border-radius: 10px; background: #fff; border: 2px solid #b9c6d6; font: 28px consolas, monospace; }
+.aa-opcoes { width: 300px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.aa-sem { background: #2f6fd0; }
 .aa-corpo { flex: 1; min-height: 0; display: flex; gap: 20px; padding: 20px; }
 .aa-esq { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .aa-codigo { font: inherit; font-size: 22px; padding: 14px 18px; border: 2px solid #b9c6d6; border-radius: 10px; background: #fff; }
@@ -270,7 +286,7 @@ html, body { height: 100%; margin: 0; }
   border: 2px solid #d3dce7; color: inherit; font-size: 26px; }
 .aa-meios button:active { border-color: #2f6fd0; background: #eaf1fb; }
 .aa-meios svg { width: 72px; height: 72px; }
-@media (max-width: 760px) { .aa-meios { grid-template-columns: repeat(2, minmax(0, 200px)); } .aa-corpo { flex-direction: column; } .aa-dir { width: auto; } .aa-total { flex: none; padding: 10px; } }
+@media (max-width: 760px) { .aa-cpf { flex-direction: column; align-items: center; } .aa-faixa { flex-direction: column; align-items: stretch; } .aa-meios { grid-template-columns: repeat(2, minmax(0, 200px)); } .aa-corpo { flex-direction: column; } .aa-dir { width: auto; } .aa-total { flex: none; padding: 10px; } }
 .aa-giro { width: 80px; height: 80px; border-radius: 50%; border: 8px solid #d3dce7; border-top-color: #2f6fd0; animation: aa-giro 1s linear infinite; }
 @keyframes aa-giro { to { transform: rotate(360deg); } }
 .aa-ok { width: 84px; height: 84px; border-radius: 50%; background: #2a8a45; color: #fff; font-size: 52px; line-height: 84px; }

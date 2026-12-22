@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import simplespdv.infra.response.Response;
 import simplespdv.infra.response.ResponseFactory;
+import simplespdv.infra.security.Todos;
 
 /**
  * Comercialização › Produtos:
@@ -12,6 +13,7 @@ import simplespdv.infra.response.ResponseFactory;
  *   POST /produtos          inclui
  *   PUT  /produtos/{id}     altera
  */
+@Todos
 @RestController
 @RequestMapping("/produtos")
 @RequiredArgsConstructor

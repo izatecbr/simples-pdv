@@ -18,6 +18,9 @@ Iza.produtos = (function () {
   var CCLASSTRIB = [['000001', '000001 - Tributação integral'], ['200003', '200003 - Redução de 100%'], ['200034', '200034 - Redução de 60%']]
   var CAMPOS = ['pNome', 'pSku', 'pUnidade', 'pPreco', 'pNcm', 'pCest', 'pOrigem', 'pCsosn', 'pCfop', 'pPis', 'pCofins', 'pClass']
 
+  // o preço de venda é só do administrador (a API também confere)
+  var admin = function () { return Iza.sessao.atual().usuario.admin }
+
   // só os da lista (forceSelection): um valor de fora entra na lista ao preencher, para não se perder
   function combo(itemId, rotulo, dados, extra) {
     return Ext.apply({
@@ -38,7 +41,8 @@ Iza.produtos = (function () {
             { xtype: 'textfield', itemId: 'pNome', fieldLabel: 'Descrição *', maxLength: 120, enforceMaxLength: true, emptyText: 'como sai na tela e no cupom' },
             { xtype: 'textfield', itemId: 'pSku', fieldLabel: 'SKU', maxLength: 60, enforceMaxLength: true, emptyText: 'o código de barras que o caixa bipa' },
             combo('pUnidade', 'Unidade de medida *', Iza.UNIDADES.filter(function (u) { return u.cadastro && u.id !== 'DIA' && u.id !== 'HORA' }).map(function (u) { return [u.id, u.sigla + ' - ' + u.legenda] }), { anchor: '60%' }),
-            { xtype: 'izamoeda', itemId: 'pPreco', fieldLabel: 'Preço de venda', anchor: '60%', hidden: !!compra },
+            { xtype: 'izamoeda', itemId: 'pPreco', fieldLabel: 'Preço de venda', anchor: '60%', hidden: !!compra, readOnly: !admin() },
+            { xtype: 'component', cls: 'iza-dica', margin: '0 0 0 145', html: 'Só o administrador altera o preço', hidden: !!compra || admin() },
             { xtype: 'textfield', itemId: 'pCompra', fieldLabel: 'Preço de compra', anchor: '60%', readOnly: true, fieldStyle: 'text-align:right', hidden: !compra },
             { xtype: 'textfield', itemId: 'pSaldo', fieldLabel: 'Saldo', anchor: '60%', readOnly: true, fieldStyle: 'text-align:right', hidden: !compra },
           ],

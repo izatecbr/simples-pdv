@@ -15,6 +15,7 @@ import simplespdv.app.fiscal.IzapayNfe;
 import simplespdv.infra.business.BusinessException;
 import simplespdv.infra.business.RegistroIncompativelException;
 import simplespdv.infra.business.RegistroNaoLocalizadoException;
+import simplespdv.infra.util.Validacoes;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -50,14 +51,14 @@ public class VendaService {
     public record Pagamento(String meio, Double valor) {
     }
 
-    // total = o que o cliente viu e pagou: se o preço mudou no meio, a venda é recusada
-    public record VendaRequest(String codigo, Double total, List<ItemRequest> itens, List<Pagamento> pagamentos) {
+    // total = o que o cliente viu e pagou: se o preço mudou no meio, a venda é recusada. cpf = opcional
+    public record VendaRequest(String codigo, Double total, List<ItemRequest> itens, List<Pagamento> pagamentos, String cpf) {
     }
 
     public record ItemResponse(Integer produto, String nome, double quantidade, double preco, double total) {
     }
 
-    public record VendaResponse(Integer id, LocalDate dia, LocalTime hora, Periodo periodo, double total, VendaNota nota, List<ItemResponse> itens,
+    public record VendaResponse(Integer id, LocalDate dia, LocalTime hora, Periodo periodo, String cpf, double total, VendaNota nota, List<ItemResponse> itens,
                                 List<Pagamento> pagamentos) {
     }
 
@@ -87,9 +88,13 @@ public class VendaService {
             throw new RegistroIncompativelException("Escolha a forma de pagamento");
         if (dados.itens() == null || dados.itens().isEmpty())
             throw new RegistroIncompativelException("A venda não tem itens");
+        String cpf = dados.cpf() == null ? "" : dados.cpf().replaceAll("\\D", "");
+        if (!cpf.isEmpty() && (cpf.length() != 11 || !Validacoes.cpfCnpj(cpf)))
+            throw new RegistroIncompativelException("CPF inválido");
 
         VendaEntity v = new VendaEntity();
         v.setCodigo(dados.codigo());
+        v.setCpf(cpf.isEmpty() ? null : cpf);
         v.setData(Data.of());
         v.setPeriodo(Periodo.of(v.getData().getDia()));
         v.setEmpresa(empresaService.atual().getId());
@@ -203,9 +208,12 @@ public class VendaService {
             item.put("fiscal", produtoService.fiscal(p));
             return item;
         }).toList();
-        return Map.of("emitente", empresa.getCnpj(), "modelo", "NFCE", "operacao", v.getCodigo(), "ambiente", ambiente,
-                "nota", Map.of("itens", itens, "pagamentos", v.getPagamentos().stream()
-                        .map(p -> Map.of("meio", p.getMeio(), "valor", p.getValor())).toList()));
+        Map<String, Object> nota = new LinkedHashMap<>();
+        if (v.getCpf() != null)
+            nota.put("destinatario", Map.of("cpfCnpj", v.getCpf()));
+        nota.put("itens", itens);
+        nota.put("pagamentos", v.getPagamentos().stream().map(p -> Map.of("meio", p.getMeio(), "valor", p.getValor())).toList());
+        return Map.of("emitente", empresa.getCnpj(), "modelo", "NFCE", "operacao", v.getCodigo(), "ambiente", ambiente, "nota", nota);
     }
 
     private VendaEntity buscar(Integer id, EmpresaEntity empresa) {
@@ -214,7 +222,7 @@ public class VendaService {
     }
 
     private static VendaResponse resposta(VendaEntity v) {
-        return new VendaResponse(v.getId(), v.getData().getDia(), v.getData().getHora(), v.getPeriodo(), v.getTotal(), v.getNota(), v.getItens().stream()
+        return new VendaResponse(v.getId(), v.getData().getDia(), v.getData().getHora(), v.getPeriodo(), v.getCpf(), v.getTotal(), v.getNota(), v.getItens().stream()
                 .map(i -> new ItemResponse(i.getProduto(), i.getNome(), i.getQuantidade(), i.getPreco(), i.getTotal())).toList(),
                 v.getPagamentos().stream().map(p -> new Pagamento(p.getMeio(), p.getValor())).toList());
     }

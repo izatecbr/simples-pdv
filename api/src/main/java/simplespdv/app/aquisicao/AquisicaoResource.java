@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import simplespdv.infra.response.Response;
 import simplespdv.infra.response.ResponseFactory;
+import simplespdv.infra.security.Todos;
 
 import java.util.Map;
 
@@ -16,6 +17,7 @@ import java.util.Map;
  *   POST /aquisicoes/{id}/conclusao   conclui a conferência: soma no saldo das mercadorias (situação C)
  *   PUT  /aquisicoes/{id}/lotes       o lote e a validade dos itens {itens: [{item, numero, validade}]}, em qualquer situação
  */
+@Todos
 @RestController
 @RequestMapping("/aquisicoes")
 @RequiredArgsConstructor

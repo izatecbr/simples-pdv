@@ -1,9 +1,13 @@
 // Comercialização › Autoatendimento (núcleo novo): a tela cheia em que o próprio cliente compra. Um passo de cada vez:
+//   inicio     as boas-vindas, com a imagem da loja (web/imagens/boas-vindas.png: troque o arquivo por outra)
 //   venda      passa o código de barras; vê os itens e o total
+//   cpf        CPF na nota, se quiser
 //   pagar      escolhe Pix, Débito, Crédito ou Ticket
 //   aguardando o pagamento (simulado: 3 segundos e aprova, até o TEF entrar)
 //   concluindo grava a venda (baixa o saldo) e emite a NFC-e
-//   fim        a nota na tela por alguns segundos e zera para o próximo cliente
+//   fim        a nota na tela por alguns segundos e volta ao início para o próximo cliente
+// Alguém da loja entra no sistema e abre; dali em diante só se sai pelo Acessar (discreto, no início), com usuário e senha.
+// Se a página recarrega, volta para cá
 // A nota nunca prende o cliente: se demorar ou falhar, a venda vale e a nota se resolve em Vendas
 window.Iza = window.Iza || {}
 
@@ -11,6 +15,9 @@ Iza.pdv = (function () {
   var PAGAMENTO_SIMULADO = 3000 // ms
   var ESPERA_NOTA = 20000 // ms: passou disso, o cliente é liberado (a emissão continua no servidor)
   var FIM = 12 // segundos na tela final
+  var SEM_USO = 60 // segundos sem ninguém tocar (e sem itens): volta ao início
+  var RENOVAR = 30 * 60000 // ms: a sessão é renovada enquanto a tela está aberta
+  var LIGADO = 'simples-pdv-autoatendimento'
   var FIM_COM_NOTA = 30 // com o QR Code na tela: dá tempo de abrir a câmera
   var FRACIONADAS = ['KG', 'G', 'GR', 'L', 'LT', 'ML', 'M']
   var MEIOS = [
@@ -21,7 +28,7 @@ Iza.pdv = (function () {
   ]
 
   var el = null // a tela aberta
-  var passo, codigo, itens, meio, aviso, venda, notaDemorou, qr, contagem, relogio
+  var passo, codigo, itens, cpf, meio, aviso, venda, notaDemorou, qr, contagem, relogio, vigia, renovacao, ultimoToque
 
   var h = function (t) { return Iza.fmt.html(t) }
   var real = function (v) { return 'R$ ' + Iza.fmt.real(v) }
@@ -29,11 +36,21 @@ Iza.pdv = (function () {
   var total = function () { return centavos(itens.reduce(function (s, i) { return s + centavos(i.quantidade * i.preco) }, 0)) }
   var esperar = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms) }) }
 
+  // continua ligado se a página recarregar
+  function ligado() {
+    try { return localStorage.getItem(LIGADO) === 'S' } catch (e) { return false }
+  }
+
+  function desligar() {
+    try { localStorage.removeItem(LIGADO) } catch (e) { /* sem armazenamento */ }
+  }
+
   function zerar() {
     clearInterval(relogio)
-    passo = 'venda'
+    passo = 'inicio'
     codigo = new Ext.data.identifier.Uuid().generate()
     itens = []
+    cpf = ''
     meio = null
     aviso = ''
     venda = null
@@ -47,22 +64,85 @@ Iza.pdv = (function () {
       return
     el = document.createElement('div')
     el.className = 'aa'
+    // a área de trabalho, atrás, não recebe toque nem teclado
+    Array.prototype.forEach.call(document.body.children, function (x) { x.inert = true })
     document.body.appendChild(el)
     el.addEventListener('click', clique)
+    el.addEventListener('submit', acessar)
     document.addEventListener('keydown', tecla, true)
+    try { localStorage.setItem(LIGADO, 'S') } catch (e) { /* sem armazenamento */ }
+    ultimoToque = Date.now()
+    vigia = setInterval(vigiar, 1000)
+    renovacao = setInterval(renovar, RENOVAR)
+    renovar()
     zerar()
+  }
+
+  // o cliente desistiu sem levar nada: a tela volta às boas-vindas
+  function vigiar() {
+    if ((passo === 'acessar' || (passo === 'venda' && !itens.length)) && Date.now() - ultimoToque > SEM_USO * 1000)
+      zerar()
+  }
+
+  // a sessão não pode vencer no meio do dia
+  function renovar() {
+    var antes = Iza.sessao.atual()
+    if (!antes)
+      return
+    Iza.api.post('/acessos/renovacao', {}).then(function (resposta) {
+      var agora = Iza.sessao.atual()
+      if (el && resposta.success && agora && agora.token === antes.token)
+        Iza.sessao.entrar(resposta.body)
+    })
+  }
+
+  // ─── sair daqui: usuário e senha de alguém da loja, que passa a ser quem está no sistema ───
+  function acessar(e) {
+    e.preventDefault()
+    var usuario = el.querySelector('#aa-usuario').value.trim()
+    var senha = el.querySelector('#aa-senha').value
+    if (!usuario || !senha)
+      return
+    ultimoToque = Date.now()
+    el.querySelector('.aa-pagar').disabled = true
+    Iza.api.post('/acessos/login', { usuario: usuario, senha: senha }).then(function (resposta) {
+      if (!el || passo !== 'acessar')
+        return
+      if (!resposta.success) {
+        aviso = resposta.status.message || 'Usuário ou senha inválidos.'
+        desenhar()
+        el.querySelector('#aa-usuario').value = usuario
+        return el.querySelector('#aa-senha').focus()
+      }
+      desligar()
+      Iza.sessao.entrar(resposta.body)
+      window.location.reload()
+    })
   }
 
   function fechar() {
     clearInterval(relogio)
+    clearInterval(vigia)
+    clearInterval(renovacao)
     document.removeEventListener('keydown', tecla, true)
     el.remove()
     el = null
+    Array.prototype.forEach.call(document.body.children, function (x) { x.inert = false })
   }
 
   // ─── o leitor de código de barras digita os números e um Enter, com ou sem o campo em foco ───
   function tecla(e) {
-    if (!el || passo !== 'venda' || Ext.Msg.isVisible())
+    if (!el)
+      return
+    ultimoToque = Date.now()
+    if (passo === 'cpf')
+      return teclaCpf(e)
+    // nas boas-vindas, passar o primeiro produto já começa a compra
+    if (passo === 'inicio' && !e.ctrlKey && !e.altKey && (e.key.length === 1 || e.key === 'Enter') && !e.target.closest('[data-acao]')) {
+      passo = 'venda'
+      desenhar()
+    }
+    if (passo !== 'venda')
       return
     var campo = el.querySelector('#aa-codigo')
     if (document.activeElement !== campo && e.key.length === 1 && !e.ctrlKey && !e.altKey)
@@ -101,8 +181,41 @@ Iza.pdv = (function () {
     })
   }
 
+  // ─── o CPF: pelo teclado da tela ou pelo de verdade ───
+  var cpfValido = function (d) {
+    if (!/^\d{11}$/.test(d) || /^(\d)\1+$/.test(d))
+      return false
+    return [9, 10].every(function (n) {
+      var soma = 0
+      for (var i = 0; i < n; i++)
+        soma += Number(d[i]) * (n + 1 - i)
+      return (soma * 10 % 11) % 10 === Number(d[n])
+    })
+  }
+
+  function digitarCpf(d) {
+    cpf = d === 'apagar' ? cpf.slice(0, -1) : (cpf + d).slice(0, 11)
+    aviso = cpf.length === 11 && !cpfValido(cpf) ? 'CPF inválido: confira os números' : ''
+    desenhar()
+  }
+
+  function teclaCpf(e) {
+    if (/^\d$/.test(e.key))
+      digitarCpf(e.key)
+    else if (e.key === 'Backspace')
+      digitarCpf('apagar')
+    else if (e.key === 'Enter' && cpfValido(cpf)) {
+      passo = 'pagar'
+      desenhar()
+    }
+    else
+      return
+    e.preventDefault()
+  }
+
   // ─── os toques ───
   function clique(e) {
+    ultimoToque = Date.now()
     var alvo = e.target.closest('[data-acao]')
     if (!alvo || alvo.disabled)
       return
@@ -117,16 +230,24 @@ Iza.pdv = (function () {
     }
     else if (acao === 'cancelar')
       return zerar()
-    else if (acao === 'pagar')
-      passo = 'pagar'
-    else if (acao === 'voltar')
+    else if (acao === 'comecar' || acao === 'voltar')
       passo = 'venda'
+    else if (acao === 'cpf')
+      passo = 'cpf'
+    else if (acao === 'digito')
+      return digitarCpf(alvo.getAttribute('data-d'))
+    else if (acao === 'com-cpf')
+      passo = 'pagar'
+    else if (acao === 'sem-cpf') {
+      cpf = ''
+      passo = 'pagar'
+    }
+    else if (acao === 'acessar')
+      passo = 'acessar'
     else if (acao === 'meio')
       return pagar(alvo.getAttribute('data-meio'))
-    else if (acao === 'nova')
+    else if (acao === 'nova' || acao === 'inicio')
       return zerar()
-    else if (acao === 'fechar')
-      return fechar()
     aviso = ''
     desenhar()
   }
@@ -148,7 +269,7 @@ Iza.pdv = (function () {
     passo = 'concluindo'
     desenhar()
     var dados = {
-      codigo: codigo, total: total(), pagamentos: [{ meio: meio.id, valor: total() }],
+      codigo: codigo, cpf: cpf || null, total: total(), pagamentos: [{ meio: meio.id, valor: total() }],
       itens: itens.map(function (i) { return { produto: i.produto, quantidade: i.quantidade } }),
     }
     Iza.api.post('/vendas', dados).then(function (resposta) {
@@ -213,19 +334,22 @@ Iza.pdv = (function () {
       return
     var s = Iza.sessao.atual()
     // a sessão expirou: sai da frente do aviso (e do login)
-    if (!s)
-      return fechar()
+    if (!s) {
+      fechar()
+      return Iza.sessao.expirou()
+    }
     // o leitor pode estar no meio do próximo código: o que já foi digitado continua no campo
     var antes = el.querySelector('#aa-codigo')
     var digitado = antes ? antes.value : ''
-    el.innerHTML = '<div class="aa-topo"><b>' + h(s.empresa ? s.empresa.nome : 'Simples PDV') + '</b>'
-      + (passo === 'venda' ? '<button type="button" class="aa-fechar" data-acao="fechar" title="Fechar o autoatendimento">×</button>' : '') + '</div>'
-      + '<div class="aa-corpo">' + TELAS[passo]() + '</div>'
+    var loja = h(s.empresa ? s.empresa.nome : 'Simples PDV')
+    el.innerHTML = passo === 'inicio' ? TELAS.inicio(loja) : '<div class="aa-topo"><b>' + loja + '</b></div><div class="aa-corpo">' + TELAS[passo]() + '</div>'
     var campo = el.querySelector('#aa-codigo')
     if (campo) {
       campo.value = digitado
       campo.focus()
     }
+    if (passo === 'acessar')
+      el.querySelector('#aa-usuario').focus()
     var lista = el.querySelector('.aa-itens')
     if (lista)
       lista.scrollTop = lista.scrollHeight
@@ -237,6 +361,29 @@ Iza.pdv = (function () {
   }
 
   var TELAS = {
+    // a imagem ocupa a tela toda; o texto fica na faixa de baixo, para funcionar com qualquer uma
+    inicio: function (loja) {
+      return '<div class="aa-inicio" data-acao="comecar"><div class="aa-faixa"><div><h1>Bem-vindo!</h1><p>' + loja + '</p></div>'
+        + '<button type="button" class="aa-pagar" data-acao="comecar">Toque para começar</button></div>'
+        + '<button type="button" class="aa-acessar" data-acao="acessar">Acessar</button></div>'
+    },
+    acessar: function () {
+      return '<form class="aa-centro aa-form" autocomplete="off"><h1>Acesso da loja</h1>' + avisoHtml()
+        + '<input id="aa-usuario" class="aa-codigo" placeholder="Usuário" autocapitalize="none" spellcheck="false" autocomplete="off" autofocus>'
+        + '<input id="aa-senha" class="aa-codigo" type="password" placeholder="Senha" autocomplete="off">'
+        + '<button type="submit" class="aa-pagar">Entrar</button><button type="button" class="aa-leve" data-acao="inicio">Voltar</button></form>'
+    },
+    cpf: function () {
+      var d = cpf.padEnd(11, '_')
+      var tecla = function (t, texto) { return '<button type="button" data-acao="digito" data-d="' + t + '"' + (texto ? ' aria-label="Apagar"' : '') + '>' + (texto || t) + '</button>' }
+      return '<div class="aa-centro"><h1>CPF na nota?</h1><div class="aa-cpf"><div class="aa-teclado"><div class="aa-visor">'
+        + d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6, 9) + '-' + d.slice(9) + '</div>'
+        + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return tecla(n) }).join('') + '<span></span>' + tecla(0) + tecla('apagar', '⌫')
+        + '</div><div class="aa-opcoes">' + avisoHtml()
+        + '<button type="button" class="aa-pagar" data-acao="com-cpf"' + (cpfValido(cpf) ? '' : ' disabled') + '>Usar este CPF</button>'
+        + '<button type="button" class="aa-pagar aa-sem" data-acao="sem-cpf">Sem CPF</button>'
+        + '<button type="button" class="aa-leve" data-acao="voltar">Voltar para os produtos</button></div></div></div>'
+    },
     venda: function () {
       return '<div class="aa-esq">'
         + '<input id="aa-codigo" class="aa-codigo" placeholder="Passe o código de barras do produto" autocomplete="off" inputmode="numeric" maxlength="60">'
@@ -251,7 +398,7 @@ Iza.pdv = (function () {
           : '<div class="aa-vazio">Seus produtos aparecem aqui</div>')
         + '</div><div class="aa-dir"><div class="aa-total"><span>Total</span><b>' + real(total()) + '</b><small>'
         + itens.reduce(function (s, i) { return s + i.quantidade }, 0) + ' item(ns)</small></div>'
-        + '<button type="button" class="aa-pagar" data-acao="pagar"' + (itens.length ? '' : ' disabled') + '>Pagar</button>'
+        + '<button type="button" class="aa-pagar" data-acao="cpf"' + (itens.length ? '' : ' disabled') + '>Pagar</button>'
         + '<button type="button" class="aa-leve" data-acao="cancelar"' + (itens.length ? '' : ' disabled') + '>Cancelar compra</button></div>'
     },
     pagar: function () {
@@ -277,5 +424,5 @@ Iza.pdv = (function () {
   }
 
   Iza.desktop.registrar('pdv', abrir)
-  return { abrir: abrir }
+  return { abrir: abrir, ligado: ligado, desligar: desligar }
 })()

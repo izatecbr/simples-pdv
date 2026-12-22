@@ -108,6 +108,7 @@ Iza.login = (function () {
   }
 
   function concluir(sessao, empresa) {
+    Iza.pdv.desligar()
     Iza.sessao.entrar(sessao, empresa)
     raiz.classList.add('bv-saindo')
     setTimeout(function () {

@@ -1,7 +1,7 @@
 // Área de trabalho do Simples PDV: papel de parede com os atalhos principais (duplo clique abre), as janelas dos módulos
 // (abrem maximizadas; restaurar volta ao tamanho delas, no centro) e a barra de tarefas embaixo (Iniciar, um botão por
-// janela aberta, empresa e relógio). O Iniciar tem todos os programas por grupo, a empresa, o tema e Sair. Operador (não
-// admin): só o PDV, aberto direto e fixo. Cada módulo se registra aqui com registrar(id, abrir)
+// janela aberta, empresa e relógio). O Iniciar tem todos os programas por grupo, a empresa, o tema e Sair. Sem admin, só os
+// programas marcados com todos: true. Cada módulo se registra aqui com registrar(id, abrir)
 window.Iza = window.Iza || {}
 
 // recurso que existe só no IzaPay (a versão completa): o aviso com os contatos da IzaTec
@@ -28,19 +28,20 @@ Iza.desktop = (function () {
   // id do módulo -> função que abre a janela dele
   var telas = {}
 
-  // os programas no menu Iniciar, por grupo (na ordem). atalho = também na área de trabalho; operador = o não admin vê
+  // os programas no menu Iniciar, por grupo (na ordem). atalho = também na área de trabalho; todos = o não admin também vê
   var PROGRAMAS = [
-    { id: 'compras', grupo: 'Aquisição', titulo: 'Notas de compra', icone: 'notas', dica: 'Importa o XML, confere e conclui (atualiza o estoque)', atalho: true },
+    { id: 'compras', grupo: 'Aquisição', titulo: 'Notas de compra', icone: 'notas', dica: 'Importa o XML, confere e conclui (atualiza o estoque)', atalho: true, todos: true },
     { id: 'mercadorias', grupo: 'Aquisição', titulo: 'Mercadorias', icone: 'avulsas', dica: 'O item como o fornecedor vende, o estoque e o vínculo com o produto', atalho: true },
-    { id: 'transferencias', grupo: 'Aquisição', titulo: 'Transferências', icone: 'transferencias', dica: 'O histórico do que saiu do depósito para a loja', atalho: true },
-    { id: 'pdv', grupo: 'Comercialização', titulo: 'Autoatendimento', icone: 'pdv', dica: 'A tela em que o cliente passa os produtos e paga', atalho: true },
+    { id: 'transferencias', grupo: 'Aquisição', titulo: 'Transferências', icone: 'transferencias', dica: 'O histórico do que saiu do depósito para a loja', atalho: true, todos: true },
+    { id: 'pdv', grupo: 'Comercialização', titulo: 'Autoatendimento', icone: 'pdv', dica: 'A tela em que o cliente passa os produtos e paga', atalho: true, todos: true },
     { id: 'vendas', grupo: 'Comercialização', titulo: 'Vendas', icone: 'movimentacoes', dica: 'As vendas e a situação da nota de cada uma', atalho: true },
-    { id: 'produtos', grupo: 'Comercialização', titulo: 'Produtos', icone: 'produtos', dica: 'O que a loja vende: preço, SKU e fiscal', atalho: true },
-    { id: 'empresa', grupo: 'Sistema', titulo: 'Empresa', icone: 'empresa', dica: 'Os dados da empresa (o destinatário das notas)', atalho: true },
-    { id: 'sobre', grupo: 'Sistema', titulo: 'Sobre o Simples PDV', icone: 'sobre', dica: 'Versão e licença', operador: true },
+    { id: 'desempenho', grupo: 'Comercialização', titulo: 'Desempenho', icone: 'performance', dica: 'As vendas mês a mês, os mais vendidos e quanto dura o estoque', atalho: true },
+    { id: 'produtos', grupo: 'Comercialização', titulo: 'Produtos', icone: 'produtos', dica: 'O que a loja vende: preço, SKU e fiscal', atalho: true, todos: true },
+    { id: 'empresa', grupo: 'Sistema', titulo: 'Empresa', icone: 'empresa', dica: 'Os dados da empresa (o destinatário das notas) e os usuários', atalho: true },
+    { id: 'sobre', grupo: 'Sistema', titulo: 'Sobre o Simples PDV', icone: 'sobre', dica: 'Versão e licença', todos: true },
   ]
   var admin = false
-  var visiveis = function () { return PROGRAMAS.filter(function (p) { return admin || p.operador }) }
+  var visiveis = function () { return PROGRAMAS.filter(function (p) { return admin || p.todos }) }
 
   // ícones 48x48 em SVG (nenhum arquivo de imagem)
   var ICONES = {
@@ -376,9 +377,9 @@ Iza.desktop = (function () {
             criarMenu(s)
             relogio()
             Ext.TaskManager.start({ run: relogio, interval: 15000 })
-            // operador: o PDV direto, fixo (não fecha nem minimiza)
-            if (!admin && telas.pdv)
-              Ext.defer(function () { telas.pdv({ fixo: true }) }, 50)
+            // o autoatendimento estava aberto e a página recarregou: volta direto para ele
+            if (Iza.pdv.ligado())
+              telas.pdv()
           },
         },
       })

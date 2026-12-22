@@ -36,7 +36,7 @@ Iza.vendas = (function () {
           {
             title: 'Dados', layout: 'border',
             items: [
-              { region: 'north', xtype: 'component', padding: 10, html: linha('Data', dataHora(v)) + linha('Pagamento', pagamentos(v.pagamentos)) + linha('NFC-e', selo(n)) },
+              { region: 'north', xtype: 'component', padding: 10, html: linha('Data', dataHora(v)) + linha('Pagamento', pagamentos(v.pagamentos)) + (v.cpf ? linha('CPF na nota', Iza.fmt.cpfCnpj(v.cpf)) : '') + linha('NFC-e', selo(n)) },
               {
                 region: 'center', xtype: 'grid', columnLines: true, store: Ext.create('Ext.data.Store', { fields: ['nome', 'quantidade', 'preco', 'total'], data: v.itens }),
                 columns: [
@@ -84,7 +84,7 @@ Iza.vendas = (function () {
       aberta.carregar()
       return aberta
     }
-    var store = Ext.create('Ext.data.Store', { fields: ['id', 'dia', 'hora', 'periodo', 'total', 'nota', 'itens', 'pagamentos'] })
+    var store = Ext.create('Ext.data.Store', { fields: ['id', 'dia', 'hora', 'periodo', 'cpf', 'total', 'nota', 'itens', 'pagamentos'] })
     var campo = function (id) { return janela.down('#' + id) }
 
     function carregar() {

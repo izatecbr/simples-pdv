@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import simplespdv.infra.response.Response;
 import simplespdv.infra.response.ResponseFactory;
+import simplespdv.infra.security.Todos;
 
 /**
  * Aquisição › Mercadorias:
@@ -24,11 +25,14 @@ public class MercadoriaResource {
         return ResponseFactory.ok(service.listar(termo, semVinculo));
     }
 
+    // o vínculo faz parte da conferência da nota: todos
+    @Todos
     @GetMapping("/{id}/vinculo")
     public Response proposta(@PathVariable Integer id) {
         return ResponseFactory.ok(service.proposta(id));
     }
 
+    @Todos
     @PutMapping("/{id}/vinculo")
     public Response vincular(@PathVariable Integer id, @RequestBody MercadoriaService.VinculoRequest requisicao) {
         return ResponseFactory.ok(service.vincular(id, requisicao), "Mercadoria vinculada ao produto");

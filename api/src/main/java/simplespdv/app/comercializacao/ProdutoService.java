@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import simplespdv.app.acesso.EmpresaService;
 import simplespdv.infra.business.RegistroIncompativelException;
 import simplespdv.infra.business.RegistroNaoLocalizadoException;
+import simplespdv.infra.security.RequisicaoInfo;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ public class ProdutoService {
     private final ProdutoRepository repository;
     private final EmpresaService empresaService;
     private final JsonMapper json;
+    private final RequisicaoInfo requisicaoInfo;
 
     public List<ProdutoResponse> listar(String termo) {
         return repository.buscar(empresaService.atual().getId(), termo == null ? "" : termo.trim()).stream().map(this::resposta).toList();
@@ -48,7 +50,7 @@ public class ProdutoService {
                 .orElseThrow(() -> new RegistroNaoLocalizadoException("Produto", id));
     }
 
-    // id nulo = novo. O saldo não muda por aqui
+    // id nulo = novo. O saldo não muda por aqui; o preço de venda, só pelo administrador (sem ele, o novo nasce sem preço)
     @Transactional
     public ProdutoEntity salvar(Integer id, ProdutoRequest dados) {
         if (dados == null || vazio(dados.getNome()))
@@ -64,11 +66,14 @@ public class ProdutoService {
             throw new RegistroIncompativelException("A unidade tem até 6 letras (ex.: UN, KG)");
         if (dados.getPreco() != null && dados.getPreco() < 0)
             throw new RegistroIncompativelException("O preço não pode ser negativo");
+        double preco = dados.getPreco() == null ? 0 : Math.round(dados.getPreco() * 100) / 100.0;
+        if (!requisicaoInfo.isAdmin() && Math.abs(preco - p.getPreco()) > 0.004)
+            throw new RegistroIncompativelException("O preço de venda só pode ser alterado pelo administrador");
         String nome = dados.getNome().trim();
         p.setNome(nome.length() > 120 ? nome.substring(0, 120) : nome);
         p.setSku(sku);
         p.setUnidade(unidade);
-        p.setPreco(dados.getPreco() == null ? 0 : Math.round(dados.getPreco() * 100) / 100.0);
+        p.setPreco(preco);
         p.setFiscal(json.writeValueAsString(fiscal(dados.getFiscal(), sku)));
         p.setEmpresa(empresa);
         return repository.save(p);
