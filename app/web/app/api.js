@@ -10,8 +10,7 @@ Iza.api = (function () {
     var h = { 'Content-Type': 'application/json' }
     if (s && s.token)
       h.Authorization = s.token
-    if (s && s.empresa)
-      h['x-empresa'] = String(s.empresa.id)
+    // sem x-empresa: é uma empresa por instalação, e a API sabe qual é (inclusive logo depois de cadastrar)
     return h
   }
 
@@ -30,7 +29,8 @@ Iza.api = (function () {
       headers: cabecalhos(),
       body: corpo === undefined ? undefined : JSON.stringify(corpo),
     }).then(function (resposta) {
-      if (resposta.status === 401 && caminho.indexOf('/acessos/login') < 0)
+      // 401 ou 403: o token não vale mais (expirou ou é de outra instalação); regra de negócio vem como 409
+      if ((resposta.status === 401 || resposta.status === 403) && caminho.indexOf('/acessos/login') < 0)
         Iza.sessao.expirou()
       return resposta.json().catch(function () { return {} }).then(function (json) {
         var status = json.status || { code: resposta.status }
@@ -63,7 +63,7 @@ Iza.api = (function () {
         startParam: '',
         limitParam: 'size',
         reader: { type: 'json', rootProperty: 'body', totalProperty: 'page.totalElements' },
-        listeners: { exception: function (_p, resposta) { if (resposta.status === 401) Iza.sessao.expirou() } },
+        listeners: { exception: function (_p, resposta) { if (resposta.status === 401 || resposta.status === 403) Iza.sessao.expirou() } },
       },
       listeners: {
         beforeload: function (s, operacao) {
