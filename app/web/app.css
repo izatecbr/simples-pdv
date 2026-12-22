@@ -234,7 +234,7 @@ html, body { height: 100%; margin: 0; }
 .cfg-tema small { color: #777; }
 
 /* ─── Autoatendimento: tela cheia, para toque e para ler de pé ─── */
-.aa { position: fixed; inset: 0; z-index: 15000; display: flex; flex-direction: column; background: #f2f5f9; color: #22303f;
+.aa { position: fixed; inset: 0; z-index: 30000; display: flex; flex-direction: column; background: #f2f5f9; color: #22303f;
   font: 20px "Segoe UI", tahoma, arial, sans-serif; user-select: none; }
 .aa button { font: inherit; border: 0; cursor: pointer; }
 .aa button:disabled { opacity: .4; cursor: default; }

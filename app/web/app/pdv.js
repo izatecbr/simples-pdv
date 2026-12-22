@@ -196,13 +196,21 @@ Iza.pdv = (function () {
   function desenhar() {
     if (!el)
       return
-    var s = Iza.sessao.atual() || {}
+    var s = Iza.sessao.atual()
+    // a sessão expirou: sai da frente do aviso (e do login)
+    if (!s)
+      return fechar()
+    // o leitor pode estar no meio do próximo código: o que já foi digitado continua no campo
+    var antes = el.querySelector('#aa-codigo')
+    var digitado = antes ? antes.value : ''
     el.innerHTML = '<div class="aa-topo"><b>' + h(s.empresa ? s.empresa.nome : 'Simples PDV') + '</b>'
       + (passo === 'venda' ? '<button type="button" class="aa-fechar" data-acao="fechar" title="Fechar o autoatendimento">×</button>' : '') + '</div>'
       + '<div class="aa-corpo">' + TELAS[passo]() + '</div>'
     var campo = el.querySelector('#aa-codigo')
-    if (campo)
+    if (campo) {
+      campo.value = digitado
       campo.focus()
+    }
     var lista = el.querySelector('.aa-itens')
     if (lista)
       lista.scrollTop = lista.scrollHeight

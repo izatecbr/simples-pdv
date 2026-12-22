@@ -1,6 +1,7 @@
 package simplespdv.app.comercializacao;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 import simplespdv.infra.response.Response;
@@ -28,7 +29,14 @@ public class VendaResource {
 
     @PostMapping
     public Response vender(@RequestBody VendaService.VendaRequest requisicao) {
-        return ResponseFactory.ok(service.vender(requisicao), "Venda concluída");
+        VendaService.VendaResponse venda;
+        try {
+            venda = service.vender(requisicao);
+        } catch (DataIntegrityViolationException e) {
+            // a mesma venda chegou duas vezes ao mesmo tempo e a outra gravou: agora ela já existe e é a resposta
+            venda = service.vender(requisicao);
+        }
+        return ResponseFactory.ok(venda, "Venda concluída");
     }
 
     @PostMapping("/{id}/nota")
