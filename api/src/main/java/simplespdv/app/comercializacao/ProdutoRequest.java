@@ -9,5 +9,7 @@ public class ProdutoRequest {
     private String sku;
     private String unidade;
     private Double preco;
+    // por dia; nula = não muda
+    private Double meta;
     private ProdutoFiscal fiscal;
 }

@@ -8,5 +8,5 @@ import java.util.Optional;
 public interface UsuarioRepository extends JpaRepository<UsuarioEntity, Integer> {
     Optional<UsuarioEntity> findByLogin(String login);
 
-    List<UsuarioEntity> findByEmpresaOrderByNome(Integer empresa);
+    List<UsuarioEntity> findAllByOrderByNome();
 }

@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import simplespdv.app.acesso.EmpresaEntity;
 import simplespdv.app.acesso.EmpresaService;
+import simplespdv.app.acesso.UsuarioRepository;
 import simplespdv.app.comum.Data;
 import simplespdv.app.comum.Periodo;
 import simplespdv.app.fiscal.IzapayNfe;
@@ -38,6 +39,7 @@ public class VendaService {
     private final VendaRepository repository;
     private final ProdutoService produtoService;
     private final EmpresaService empresaService;
+    private final UsuarioRepository usuarioRepository;
     private final IzapayNfe izapayNfe;
     private final TransactionTemplate transacao;
     // o ambiente pedido ao serviço de notas (NFE_AMBIENTE em dados\nfe.txt): H homologação (padrão) | P produção. Se a empresa
@@ -51,14 +53,15 @@ public class VendaService {
     public record Pagamento(String meio, Double valor) {
     }
 
-    // total = o que o cliente viu e pagou: se o preço mudou no meio, a venda é recusada. cpf = opcional
-    public record VendaRequest(String codigo, Double total, List<ItemRequest> itens, List<Pagamento> pagamentos, String cpf) {
+    // total = o que o cliente viu e pagou: se o preço mudou no meio, a venda é recusada. cpf e atendente (o id do usuário) = opcionais
+    public record VendaRequest(String codigo, Double total, List<ItemRequest> itens, List<Pagamento> pagamentos, String cpf,
+                               Integer atendente) {
     }
 
     public record ItemResponse(Integer produto, String nome, double quantidade, double preco, double total) {
     }
 
-    public record VendaResponse(Integer id, LocalDate dia, LocalTime hora, Periodo periodo, String cpf, double total, VendaNota nota, List<ItemResponse> itens,
+    public record VendaResponse(Integer id, LocalDate dia, LocalTime hora, Periodo periodo, String cpf, Integer atendente, double total, VendaNota nota, List<ItemResponse> itens,
                                 List<Pagamento> pagamentos) {
     }
 
@@ -91,6 +94,8 @@ public class VendaService {
         String cpf = dados.cpf() == null ? "" : dados.cpf().replaceAll("\\D", "");
         if (!cpf.isEmpty() && (cpf.length() != 11 || !Validacoes.cpfCnpj(cpf)))
             throw new RegistroIncompativelException("CPF inválido");
+        if (dados.atendente() != null && usuarioRepository.findById(dados.atendente()).filter(u -> !u.isInativo()).isEmpty())
+            throw new RegistroIncompativelException("Atendente não encontrado");
 
         VendaEntity v = new VendaEntity();
         v.setCodigo(dados.codigo());
@@ -98,6 +103,7 @@ public class VendaService {
         v.setData(Data.of());
         v.setPeriodo(Periodo.of(v.getData().getDia()));
         v.setEmpresa(empresaService.atual().getId());
+        v.setAtendente(dados.atendente());
         double total = 0;
         for (ItemRequest i : dados.itens()) {
             ProdutoEntity p = produtoService.buscar(i.produto());
@@ -222,7 +228,7 @@ public class VendaService {
     }
 
     private static VendaResponse resposta(VendaEntity v) {
-        return new VendaResponse(v.getId(), v.getData().getDia(), v.getData().getHora(), v.getPeriodo(), v.getCpf(), v.getTotal(), v.getNota(), v.getItens().stream()
+        return new VendaResponse(v.getId(), v.getData().getDia(), v.getData().getHora(), v.getPeriodo(), v.getCpf(), v.getAtendente(), v.getTotal(), v.getNota(), v.getItens().stream()
                 .map(i -> new ItemResponse(i.getProduto(), i.getNome(), i.getQuantidade(), i.getPreco(), i.getTotal())).toList(),
                 v.getPagamentos().stream().map(p -> new Pagamento(p.getMeio(), p.getValor())).toList());
     }

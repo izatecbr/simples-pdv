@@ -43,6 +43,7 @@ Iza.produtos = (function () {
             combo('pUnidade', 'Unidade de medida *', Iza.UNIDADES.filter(function (u) { return u.cadastro && u.id !== 'DIA' && u.id !== 'HORA' }).map(function (u) { return [u.id, u.sigla + ' - ' + u.legenda] }), { anchor: '60%' }),
             { xtype: 'izamoeda', itemId: 'pPreco', fieldLabel: 'Preço de venda', anchor: '60%', hidden: !!compra, readOnly: !admin() },
             { xtype: 'component', cls: 'iza-dica', margin: '0 0 0 145', html: 'Só o administrador altera o preço', hidden: !!compra || admin() },
+            { xtype: 'izaquantidade', itemId: 'pMeta', fieldLabel: 'Meta por dia', casas: 3, anchor: '60%', hidden: !!compra || !admin() },
             { xtype: 'textfield', itemId: 'pCompra', fieldLabel: 'Preço de compra', anchor: '60%', readOnly: true, fieldStyle: 'text-align:right', hidden: !compra },
             { xtype: 'textfield', itemId: 'pSaldo', fieldLabel: 'Saldo', anchor: '60%', readOnly: true, fieldStyle: 'text-align:right', hidden: !compra },
           ],
@@ -73,7 +74,7 @@ Iza.produtos = (function () {
     p = p || {}
     var f = p.fiscal || {}
     var valores = {
-      pNome: p.nome || '', pSku: p.sku || '', pUnidade: p.unidade || 'UN', pPreco: p.preco || 0,
+      pNome: p.nome || '', pSku: p.sku || '', pUnidade: p.unidade || 'UN', pPreco: p.preco || 0, pMeta: p.meta || 0,
       pNcm: f.ncm || '', pCest: f.cest || '', pOrigem: f.origem || '0', pCsosn: f.csosn || '102', pCfop: f.cfop || '5102',
       pPis: f.pisCst || '99', pCofins: f.cofinsCst || '99', pClass: f.cclasstrib || '000001',
     }
@@ -89,6 +90,8 @@ Iza.produtos = (function () {
     var v = function (id) { return janela.down('#' + id).getValue() }
     return {
       nome: (v('pNome') || '').trim(), sku: (v('pSku') || '').trim() || null, unidade: v('pUnidade'), preco: v('pPreco') || 0,
+      // nula = não muda (o vínculo e quem não é admin não mexem na meta)
+      meta: janela.down('#pMeta').hidden ? null : v('pMeta') || 0,
       fiscal: {
         ncm: v('pNcm'), cest: v('pCest'), origem: v('pOrigem'), csosn: v('pCsosn'), cfop: v('pCfop'),
         pisCst: v('pPis'), cofinsCst: v('pCofins'), cclasstrib: v('pClass'),
@@ -105,7 +108,7 @@ Iza.produtos = (function () {
       aberta.show()
       return aberta.toFront()
     }
-    var store = Ext.create('Ext.data.Store', { fields: ['id', 'nome', 'sku', 'unidade', 'preco', 'saldo', 'fiscal', 'pendencias'] })
+    var store = Ext.create('Ext.data.Store', { fields: ['id', 'nome', 'sku', 'unidade', 'preco', 'saldo', 'meta', 'fiscal', 'pendencias'] })
     function carregar() {
       janela.setLoading('Carregando...')
       Iza.api.get('/produtos', { termo: janela.down('#termo').getValue().trim() }).then(function (resposta) {

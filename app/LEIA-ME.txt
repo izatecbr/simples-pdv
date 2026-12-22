@@ -20,6 +20,7 @@ PRIMEIRO ACESSO
   Usuário: admin
   Senha:   open
   Depois de entrar: Iniciar > Empresa, com os dados da loja e os usuários.
+  Troque a senha open: aba Usuários, o admin e Definir senha.
   Administrador faz tudo. Os outros: notas de compra, produtos (menos o
   preço), repor estoque e autoatendimento.
 

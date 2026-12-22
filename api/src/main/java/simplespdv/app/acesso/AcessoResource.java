@@ -2,7 +2,6 @@ package simplespdv.app.acesso;
 
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -22,8 +21,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Login (público: /acessos/** é liberado no WebSecurityConfig): o administrador da instalação (admin, senha em
- * simples.admin.senha, padrão "open") ou um usuário cadastrado. A sessão leva a empresa da instalação, quando cadastrada.
+ * Login (público: /acessos/** é liberado no WebSecurityConfig). A sessão leva a empresa da instalação, quando cadastrada.
  *   POST /acessos/login      {usuario, senha}
  *   POST /acessos/renovacao  outra sessão no lugar da atual, ainda válida: o autoatendimento fica aberto o dia todo
  */
@@ -31,7 +29,6 @@ import java.util.Map;
 @RestController
 @RequiredArgsConstructor
 public class AcessoResource {
-    static final String LOGIN = "admin";
     private static final int HORAS_SESSAO = 10;
 
     private final JwtManager jwtManager;
@@ -39,8 +36,6 @@ public class AcessoResource {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final RequisicaoInfo requisicaoInfo;
-    @Value("${simples.admin.senha:open}")
-    private String senhaAdmin;
 
     @Data
     public static class LoginRequest {
@@ -62,10 +57,7 @@ public class AcessoResource {
     public Response login(@RequestBody LoginRequest requisicao) {
         String login = requisicao == null || requisicao.getUsuario() == null ? "" : requisicao.getUsuario().trim().toLowerCase(Locale.ROOT);
         String senha = requisicao == null || requisicao.getSenha() == null ? "" : requisicao.getSenha();
-        if (LOGIN.equals(login)) {
-            if (!senhaAdmin.equals(senha))
-                throw new BusinessException(BusinessMessage.E110);
-        } else if (!passwordEncoder.matches(senha, usuarioRepository.findByLogin(login).map(UsuarioEntity::getSenha).orElse("")))
+        if (!passwordEncoder.matches(senha, usuarioRepository.findByLogin(login).map(UsuarioEntity::getSenha).orElse("")))
             throw new BusinessException(BusinessMessage.E110);
         return ResponseFactory.ok(sessao(login), "Login realizado com sucesso");
     }
@@ -78,12 +70,10 @@ public class AcessoResource {
     }
 
     private Sessao sessao(String login) {
-        SessaoUsuario usuario = LOGIN.equals(login) ? new SessaoUsuario(0, "Administrador", true)
-                : usuarioRepository.findByLogin(login).map(u -> {
-                    if (u.isInativo())
-                        throw new BusinessException(BusinessMessage.E109);
-                    return new SessaoUsuario(u.getId(), u.getNome(), u.isAdmin());
-                }).orElseThrow(() -> new BusinessException(BusinessMessage.E110));
+        UsuarioEntity u = usuarioRepository.findByLogin(login).orElseThrow(() -> new BusinessException(BusinessMessage.E110));
+        if (u.isInativo())
+            throw new BusinessException(BusinessMessage.E109);
+        SessaoUsuario usuario = new SessaoUsuario(u.getId(), u.getNome(), u.isAdmin());
         SessaoEmpresa empresa = empresaService.buscar()
                 .map(e -> new SessaoEmpresa(e.getId(), e.getFantasia() != null ? e.getFantasia() : e.getRazao(), e.getCnpj()))
                 .orElse(new SessaoEmpresa(null, "Empresa não cadastrada", null));

@@ -35,6 +35,20 @@ public interface DesempenhoRepository extends Repository<VendaEntity, Integer> {
     @Query("select i.produto, sum(i.quantidade) from VendaItemEntity i where i.venda.empresa = :empresa and i.dia >= :desde group by i.produto")
     List<Object[]> vendidoDesde(@Param("empresa") Integer empresa, @Param("desde") LocalDate desde);
 
+    // por atendente e período (nulo: autoatendimento): [atendente, periodo, vendas, valor]
+    @Query("""
+            select v.atendente, v.periodo.numero, count(v), sum(v.total) from VendaEntity v
+             where v.empresa = :empresa and v.periodo.numero between :de and :ate
+             group by v.atendente, v.periodo.numero""")
+    List<Object[]> porAtendente(@Param("empresa") Integer empresa, @Param("de") int de, @Param("ate") int ate);
+
+    // por dia e hora: [dia, hora (0 a 23), vendas, valor]
+    @Query("""
+            select v.data.dia, hour(v.data.hora), count(v), sum(v.total) from VendaEntity v
+             where v.empresa = :empresa and v.data.dia between :de and :ate
+             group by v.data.dia, hour(v.data.hora)""")
+    List<Object[]> porHora(@Param("empresa") Integer empresa, @Param("de") LocalDate de, @Param("ate") LocalDate ate);
+
     // o dia da primeira venda da loja (nulo: nenhuma)
     @Query("select min(v.data.dia) from VendaEntity v where v.empresa = :empresa")
     LocalDate primeiraVenda(@Param("empresa") Integer empresa);

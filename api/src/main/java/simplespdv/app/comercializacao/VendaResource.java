@@ -15,7 +15,7 @@ import java.time.LocalDate;
 /**
  * Comercialização › Vendas. A lista é só do administrador; vender e a nota, de todos (o autoatendimento):
  *   GET  /vendas?de=&ate=     as vendas (da mais recente), com a situação da nota
- *   POST /vendas              grava a venda já paga {codigo, total, itens: [{produto, quantidade}], pagamentos: [{meio, valor}], cpf} e baixa o saldo
+ *   POST /vendas              grava a venda já paga {codigo, total, itens: [{produto, quantidade}], pagamentos: [{meio, valor}], cpf, atendente} e baixa o saldo
  *   POST /vendas/{id}/nota    emite a NFC-e (ou tenta de novo). Sempre responde a venda: a situação está na nota
  *   GET  /vendas/{id}/nota/xml  o XML autorizado (o cupom é montado a partir dele)
  */

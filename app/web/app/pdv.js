@@ -20,11 +20,12 @@ Iza.pdv = (function () {
   var LIGADO = 'simples-pdv-autoatendimento'
   var FIM_COM_NOTA = 30 // com o QR Code na tela: dá tempo de abrir a câmera
   var FRACIONADAS = ['KG', 'G', 'GR', 'L', 'LT', 'ML', 'M']
+  // desativado: aparece apagado, sem poder escolher
   var MEIOS = [
     { id: 'PIX', nome: 'Pix', icone: '<svg viewBox="0 0 48 48"><path d="M24 5l19 19-19 19L5 24z" fill="#32bcad"/><path d="M24 14l10 10-10 10-10-10z" fill="#fff"/></svg>' },
     { id: 'DEBITO', nome: 'Débito', icone: '<svg viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="4" fill="#3d7bd9"/><rect x="4" y="16" width="40" height="6" fill="#1d3f78"/><rect x="9" y="29" width="12" height="4" rx="1" fill="#fff"/></svg>' },
     { id: 'CREDITO', nome: 'Crédito', icone: '<svg viewBox="0 0 48 48"><rect x="4" y="10" width="40" height="28" rx="4" fill="#e9a13b"/><rect x="4" y="16" width="40" height="6" fill="#7a4a1f"/><rect x="9" y="29" width="12" height="4" rx="1" fill="#fff"/></svg>' },
-    { id: 'TICKET', nome: 'Ticket', icone: '<svg viewBox="0 0 48 48"><path d="M4 13h40v7a4 4 0 0 0 0 8v7H4v-7a4 4 0 0 0 0-8z" fill="#3aa856"/><path d="M17 16v16" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/><path d="M23 21h14M23 27h10" stroke="#fff" stroke-width="3"/></svg>' },
+    { id: 'TICKET', nome: 'Ticket', desativado: true, icone: '<svg viewBox="0 0 48 48"><path d="M4 13h40v7a4 4 0 0 0 0 8v7H4v-7a4 4 0 0 0 0-8z" fill="#3aa856"/><path d="M17 16v16" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/><path d="M23 21h14M23 27h10" stroke="#fff" stroke-width="3"/></svg>' },
   ]
 
   var el = null // a tela aberta
@@ -404,7 +405,7 @@ Iza.pdv = (function () {
     pagar: function () {
       return '<div class="aa-centro"><h1>Como você quer pagar?</h1><div class="aa-grande">' + real(total()) + '</div>' + avisoHtml()
         + '<div class="aa-meios">' + MEIOS.map(function (m) {
-          return '<button type="button" data-acao="meio" data-meio="' + m.id + '">' + m.icone + '<b>' + m.nome + '</b></button>'
+          return '<button type="button" data-acao="meio" data-meio="' + m.id + '"' + (m.desativado ? ' disabled' : '') + '>' + m.icone + '<b>' + m.nome + '</b></button>'
         }).join('') + '</div><button type="button" class="aa-leve" data-acao="voltar">Voltar para os produtos</button></div>'
     },
     aguardando: function () { return girando('Aguardando o pagamento', meio.nome + ' · <b>' + real(total()) + '</b><br><small>pagamento simulado</small>') },

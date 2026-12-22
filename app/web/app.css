@@ -297,3 +297,19 @@ html, body { height: 100%; margin: 0; }
 .aa-chave { font: 17px consolas, monospace; user-select: text; }
 .aa-nota small { font-size: 16px; color: #5b6470; }
 .aa-nova { padding: 16px 40px; font-size: 24px !important; }
+
+/* Desempenho › Horário de pico: as barras por hora e o mapa dia da semana x hora */
+.iza-pico { padding: 10px 14px; }
+.iza-pico h3 { margin: 4px 0 6px; font-size: 13px; color: #1f2d3d; }
+.iza-pico-barras { display: flex; gap: 6px; height: 210px; margin-bottom: 14px; }
+.iza-pico-hora { flex: 1; min-width: 0; max-width: 70px; display: flex; flex-direction: column; justify-content: flex-end; text-align: center; }
+.iza-pico-hora span { font-size: 11px; color: #444; }
+.iza-pico-hora i { display: block; background: #3f6f9a; border-radius: 4px 4px 0 0; }
+.iza-pico-hora i.iza-pico-maior { background: #2a7d3b; }
+.iza-pico-hora b { padding-top: 3px; border-top: 1px solid #c5ccd3; font-weight: normal; font-size: 11px; color: #555; }
+.iza-pico-hora:hover i { opacity: .8; }
+.iza-pico table { width: 100%; border-collapse: separate; border-spacing: 2px; table-layout: fixed; font-size: 11px; }
+.iza-pico th { font-weight: normal; color: #555; }
+.iza-pico th:first-child { width: 62px; text-align: left; }
+.iza-pico td { height: 20px; text-align: center; border-radius: 3px; color: #1f2d3d; }
+.iza-pico td.iza-pico-zero { color: #ccc; }

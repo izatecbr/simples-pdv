@@ -21,6 +21,7 @@ Iza.empresa = (function () {
         Ext.apply({ itemId: 'confirma', fieldLabel: 'Confirme a senha' }, senha),
         { xtype: 'checkbox', itemId: 'admin', boxLabel: 'Administrador (faz tudo)', checked: !!u.admin },
         { xtype: 'component', cls: 'iza-dica', margin: '0 0 6 0', html: 'Sem marcar: notas de compra, produtos (menos o preço), repor estoque e autoatendimento.' },
+        { xtype: 'izamoeda', itemId: 'meta', fieldLabel: 'Meta no mês (R$)', value: u.meta || 0 },
         { xtype: 'checkbox', itemId: 'inativo', boxLabel: 'Inativo (não consegue entrar)', checked: !!u.inativo, hidden: novo },
       ],
       buttons: [
@@ -33,7 +34,7 @@ Iza.empresa = (function () {
 
     function gravar() {
       var v = function (id) { return form.down('#' + id).getValue() }
-      var dados = { login: v('login').trim(), nome: v('nome').trim(), admin: v('admin'), inativo: v('inativo') }
+      var dados = { login: v('login').trim(), nome: v('nome').trim(), admin: v('admin'), inativo: v('inativo'), meta: v('meta') || 0 }
       if (!dados.login || !dados.nome)
         return Ext.Msg.alert('Atenção', 'Informe o login e o nome.')
       if (novo) {
@@ -85,7 +86,7 @@ Iza.empresa = (function () {
       aberta.show()
       return aberta.toFront()
     }
-    var usuarios = Ext.create('Ext.data.Store', { fields: ['id', 'login', 'nome', 'admin', 'inativo'] })
+    var usuarios = Ext.create('Ext.data.Store', { fields: ['id', 'login', 'nome', 'admin', 'inativo', 'meta'] })
     var comUsuario = function (acao) {
       return function () {
         var r = janela.down('#usuarios').getSelection()[0]
@@ -115,9 +116,7 @@ Iza.empresa = (function () {
             buttons: [{ text: 'Gravar', iconCls: 'iza-ico-gravar', handler: function () { gravar() } }],
           },
           {
-            // só depois da empresa cadastrada: o usuário é dela
-            title: 'Usuários', xtype: 'grid', itemId: 'usuarios', store: usuarios, columnLines: true, disabled: true,
-            emptyText: '<div style="padding:16px;color:#888">Só o administrador (admin) entra no sistema. Use Novo para cadastrar os outros.</div>',
+            title: 'Usuários', xtype: 'grid', itemId: 'usuarios', store: usuarios, columnLines: true,
             tbar: [
               { text: 'Novo', iconCls: 'iza-ico-novo', handler: function () { usuario(null, carregarUsuarios) } },
               { text: 'Alterar', iconCls: 'iza-ico-alterar', handler: comUsuario(usuario) },
@@ -127,6 +126,7 @@ Iza.empresa = (function () {
               { text: 'Login', dataIndex: 'login', width: 160, renderer: Iza.fmt.html },
               { text: 'Nome', dataIndex: 'nome', flex: 1, renderer: Iza.fmt.html },
               { text: 'Administrador', dataIndex: 'admin', width: 110, renderer: function (a) { return a ? 'Sim' : 'Não' } },
+              { text: 'Meta no mês', dataIndex: 'meta', width: 100, align: 'right', renderer: function (v) { return v ? Iza.fmt.real(v) : '' } },
               { text: 'Situação', dataIndex: 'inativo', width: 90, renderer: function (i) { return i ? '<span style="color:#c0392b">Inativo</span>' : 'Ativo' } },
             ],
             listeners: { activate: carregarUsuarios, itemdblclick: function (_g, r) { usuario(r.getData(), carregarUsuarios) } },
@@ -157,7 +157,6 @@ Iza.empresa = (function () {
           return Iza.api.falha(resposta, 'Erro ao gravar a empresa.')
         var e = resposta.body
         Iza.desktop.atualizarEmpresa({ id: e.id, nome: e.fantasia || e.razao, cnpj: e.cnpj })
-        campo('usuarios').enable()
         Ext.toast('Empresa gravada', null, 'br')
       })
     }
@@ -169,7 +168,6 @@ Iza.empresa = (function () {
       var e = resposta.success && resposta.body
       if (!e)
         return campo('cnpj').focus(false, 100)
-      campo('usuarios').enable()
       campo('cnpj').setValue(Iza.fmt.cpfCnpj(e.cnpj))
       campo('razao').setValue(e.razao)
       campo('fantasia').setValue(e.fantasia)

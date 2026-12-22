@@ -31,6 +31,9 @@ public class VendaEntity {
     private VendaNota nota;
     @Column(name = "empresa_id")
     private Integer empresa;
+    // o usuário que atendeu, quando informado (nulo: o cliente comprou sozinho)
+    @Column(name = "atendente_id")
+    private Integer atendente;
     @OneToMany(mappedBy = "venda", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @OrderBy("id")
     @BatchSize(size = 100)

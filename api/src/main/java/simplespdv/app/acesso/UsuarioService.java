@@ -12,11 +12,10 @@ import simplespdv.infra.util.Textos;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 
 /**
- * Os usuários da loja, cadastrados pelo administrador: login único, senha com pelo menos 4 caracteres e ninguém se inativa nem
- * tira o próprio admin. O administrador da instalação (admin) não fica na tabela: a loja nunca fica trancada para fora
+ * Os usuários da loja, cadastrados pelo administrador: login único e senha com pelo menos 4 caracteres. Ninguém se inativa nem
+ * tira o próprio admin: assim sobra sempre um administrador ativo. O primeiro (admin) já vem na migration
  */
 @Slf4j
 @Service
@@ -25,22 +24,21 @@ public class UsuarioService {
     private static final int SENHA_MINIMO = 4;
 
     private final UsuarioRepository repository;
-    private final EmpresaService empresaService;
     private final RequisicaoInfo requisicaoInfo;
     private final PasswordEncoder passwordEncoder;
 
-    // senha: só na inclusão (depois, pela rota da senha). admin e inativo ausentes = não
-    public record UsuarioRequest(String login, String nome, String senha, Boolean admin, Boolean inativo) {
+    // senha: só na inclusão (depois, pela rota da senha). admin e inativo ausentes = não; meta nula = não muda
+    public record UsuarioRequest(String login, String nome, String senha, Boolean admin, Boolean inativo, Double meta) {
     }
 
     public record SenhaRequest(String nova) {
     }
 
-    public record UsuarioResponse(Integer id, String login, String nome, boolean admin, boolean inativo) {
+    public record UsuarioResponse(Integer id, String login, String nome, boolean admin, boolean inativo, double meta) {
     }
 
     public List<UsuarioResponse> listar() {
-        return repository.findByEmpresaOrderByNome(empresaService.atual().getId()).stream().map(UsuarioService::resposta).toList();
+        return repository.findAllByOrderByNome().stream().map(UsuarioService::resposta).toList();
     }
 
     @Transactional
@@ -48,11 +46,10 @@ public class UsuarioService {
         String login = dados.login() == null ? "" : dados.login().trim().toLowerCase(Locale.ROOT);
         if (!login.matches("[a-z0-9._@+-]{3,70}"))
             throw new RegistroIncompativelException("Login: de 3 a 70 letras minúsculas, números, ponto, hífen, sublinhado ou @ (sem espaço)");
-        if (AcessoResource.LOGIN.equals(login) || repository.findByLogin(login).isPresent())
+        if (repository.findByLogin(login).isPresent())
             throw new RegistroIncompativelException("Já existe um usuário com o login " + login);
         UsuarioEntity u = new UsuarioEntity();
         u.setLogin(login);
-        u.setEmpresa(empresaService.atual().getId());
         preencher(u, dados);
         u.setSenha(hash(dados.senha()));
         repository.save(u);
@@ -80,9 +77,7 @@ public class UsuarioService {
     }
 
     private UsuarioEntity buscar(Integer id) {
-        Integer empresa = empresaService.atual().getId();
         return repository.findById(id == null ? 0 : id)
-                .filter(u -> Objects.equals(u.getEmpresa(), empresa))
                 .orElseThrow(() -> new RegistroNaoLocalizadoException("Usuário", id));
     }
 
@@ -92,6 +87,10 @@ public class UsuarioService {
         u.setNome(Textos.ajusta(dados.nome().trim(), 70));
         u.setAdmin(sim(dados.admin()));
         u.setInativo(sim(dados.inativo()));
+        if (dados.meta() != null && (dados.meta() < 0 || dados.meta() > 99999999))
+            throw new RegistroIncompativelException("Meta no mês inválida");
+        if (dados.meta() != null)
+            u.setMeta(dados.meta());
     }
 
     private String hash(String senha) {
@@ -108,6 +107,6 @@ public class UsuarioService {
     }
 
     private static UsuarioResponse resposta(UsuarioEntity u) {
-        return new UsuarioResponse(u.getId(), u.getLogin(), u.getNome(), u.isAdmin(), u.isInativo());
+        return new UsuarioResponse(u.getId(), u.getLogin(), u.getNome(), u.isAdmin(), u.isInativo(), u.getMeta());
     }
 }

@@ -69,6 +69,11 @@ public class ProdutoService {
         double preco = dados.getPreco() == null ? 0 : Math.round(dados.getPreco() * 100) / 100.0;
         if (!requisicaoInfo.isAdmin() && Math.abs(preco - p.getPreco()) > 0.004)
             throw new RegistroIncompativelException("O preço de venda só pode ser alterado pelo administrador");
+        if (dados.getMeta() != null && (dados.getMeta() < 0 || dados.getMeta() > 999999))
+            throw new RegistroIncompativelException("Meta por dia inválida");
+        // a meta também é do administrador: sem ele, fica a que estava
+        if (dados.getMeta() != null && requisicaoInfo.isAdmin())
+            p.setMeta(dados.getMeta());
         String nome = dados.getNome().trim();
         p.setNome(nome.length() > 120 ? nome.substring(0, 120) : nome);
         p.setSku(sku);
@@ -88,7 +93,7 @@ public class ProdutoService {
             pendencias.add("SKU");
         if (f.getNcm() == null)
             pendencias.add("NCM");
-        return new ProdutoResponse(p.getId(), p.getNome(), p.getSku(), p.getUnidade(), p.getPreco(), p.getSaldo(), f, pendencias);
+        return new ProdutoResponse(p.getId(), p.getNome(), p.getSku(), p.getUnidade(), p.getPreco(), p.getSaldo(), p.getMeta(), f, pendencias);
     }
 
     public ProdutoFiscal fiscal(ProdutoEntity p) {

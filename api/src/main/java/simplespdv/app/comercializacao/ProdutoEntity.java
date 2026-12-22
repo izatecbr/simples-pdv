@@ -22,6 +22,8 @@ public class ProdutoEntity {
     private String unidade = "UN";
     private double preco;
     private double saldo;
+    // quanto se quer vender por dia (0 = sem meta)
+    private double meta;
     @JdbcTypeCode(SqlTypes.JSON)
     private String fiscal;
     @Column(name = "empresa_id")

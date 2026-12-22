@@ -21,6 +21,6 @@ public class UsuarioEntity {
     private String senha;
     private boolean admin;
     private boolean inativo;
-    @Column(name = "empresa_id")
-    private Integer empresa;
+    // de vendas no mês, como atendente (R$; 0 = sem meta)
+    private double meta;
 }

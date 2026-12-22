@@ -4,17 +4,23 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import simplespdv.app.acesso.EmpresaService;
+import simplespdv.app.acesso.UsuarioEntity;
+import simplespdv.app.acesso.UsuarioRepository;
 import simplespdv.app.comercializacao.ProdutoEntity;
 import simplespdv.app.comercializacao.ProdutoRepository;
+import simplespdv.infra.business.RegistroIncompativelException;
 import simplespdv.infra.util.Periodos;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
 /**
- * Como a loja anda: as vendas mês a mês, os produtos (ranking com a curva ABC e a matriz produto x mês) e o estoque (quantos
- * dias dura, pelo ritmo de venda)
+ * Como a loja anda: as vendas mês a mês, os produtos (ranking com a curva ABC, metas e a matriz produto x mês), os
+ * atendentes, os horários de pico e o estoque (quantos dias dura, pelo ritmo de venda)
  */
 @Service
 @Transactional(readOnly = true)
@@ -25,10 +31,13 @@ public class DesempenhoService {
     // na loja para menos de 3 dias e com saldo no depósito: repor; somando os dois, para menos de 7: comprar
     private static final int DIAS_REPOR = 3;
     private static final int DIAS_COMPRAR = 7;
+    // a venda sem atendente: o cliente comprou sozinho
+    private static final String AUTOATENDIMENTO = "Autoatendimento";
 
     private final DesempenhoRepository repository;
     private final ProdutoRepository produtoRepository;
     private final EmpresaService empresaService;
+    private final UsuarioRepository usuarioRepository;
 
     // variacao = do faturamento contra o mês anterior (nulo quando o anterior não vendeu)
     public record Mes(int periodo, String legenda, long vendas, double itens, double faturamento, double ticket, Double variacao, boolean melhor) {
@@ -47,6 +56,30 @@ public class DesempenhoService {
     // situacao: REPOR | COMPRAR | PARADO (tem estoque e não vende) | OK | SEM_VENDA
     public record Estoque(Integer produto, String nome, String unidade, double loja, double deposito, double porDia, Integer duraLoja,
                           Integer dura, String situacao) {
+    }
+
+    // meta = a do mês; projecao = o vendido levado até o fim do mês, no ritmo por dia (mês fechado = o vendido)
+    // situacao: BATIDA | NO_RITMO (a projeção chega) | ATENCAO (chega a 70%) | ABAIXO | SEM_META
+    public record Meta(Integer produto, String nome, String unidade, double metaDia, double meta, double vendido, double valor, double projecao,
+                       double percentual, String situacao) {
+    }
+
+    // usuario nulo = autoatendimento. meta em R$ no mês: a tela calcula o % e a situação (dá para simular outra meta)
+    public record AtendenteMes(Integer usuario, String nome, double meta, long vendas, double faturamento, double ticket, double projecao) {
+    }
+
+    // JAN = índice 0
+    public record AtendenteAno(Integer usuario, String nome, long[] vendas, double[] valores, long total, double valor) {
+    }
+
+    public enum Intervalo {DIA, SEMANA, MES}
+
+    // vendas e valores: por hora, 0 a 23
+    public record Horarios(LocalDate de, LocalDate ate, long[] vendas, double[] valores, List<DiaSemana> semana) {
+    }
+
+    // dia: 1 segunda a 7 domingo; dias = quantos deles já passaram no intervalo (para a média)
+    public record DiaSemana(int dia, int dias, long[] vendas, double[] valores) {
     }
 
     public List<Mes> vendas(Integer ano) {
@@ -114,6 +147,97 @@ public class DesempenhoService {
         return lista;
     }
 
+    // os produtos com meta (ou que venderam) no mês: a meta por dia x os dias do mês
+    public List<Meta> metas(int periodo) {
+        Integer empresa = empresaService.atual().getId();
+        YearMonth mes = mes(periodo);
+        double ritmo = ritmo(mes);
+        Map<Integer, Object[]> vendido = new HashMap<>();
+        repository.porProduto(empresa, periodo, periodo).forEach(l -> vendido.put((Integer) l[0], l));
+        List<Meta> lista = new ArrayList<>();
+        for (ProdutoEntity p : produtos(empresa).values()) {
+            Object[] v = vendido.get(p.getId());
+            double quantidade = v == null ? 0 : numero(v[1]), meta = casas(p.getMeta() * mes.lengthOfMonth(), 3);
+            // vendido só em inteiros (UN): a projeção também
+            double projecao = casas(quantidade * ritmo, quantidade % 1 == 0 ? 0 : 3);
+            String situacao = meta <= 0 ? "SEM_META" : quantidade >= meta ? "BATIDA" : projecao >= meta ? "NO_RITMO"
+                    : projecao >= meta * 0.7 ? "ATENCAO" : "ABAIXO";
+            lista.add(new Meta(p.getId(), p.getNome(), p.getUnidade(), p.getMeta(), meta, casas(quantidade, 3), v == null ? 0 : casas(numero(v[2]), 2),
+                    projecao, meta <= 0 ? 0 : casas(100 * quantidade / meta, 1), situacao));
+        }
+        return lista;
+    }
+
+    // quem vendeu no mês e quem tem meta e ainda não vendeu; o autoatendimento entra sem meta
+    public List<AtendenteMes> atendentesMes(int periodo) {
+        double ritmo = ritmo(mes(periodo));
+        Map<Integer, Object[]> vendas = new HashMap<>();
+        repository.porAtendente(empresaService.atual().getId(), periodo, periodo).forEach(l -> vendas.put((Integer) l[0], l));
+        List<AtendenteMes> lista = new ArrayList<>();
+        if (vendas.containsKey(null))
+            lista.add(atendente(null, AUTOATENDIMENTO, 0, vendas.get(null), ritmo));
+        for (UsuarioEntity u : usuarioRepository.findAll())
+            if (vendas.containsKey(u.getId()) || (u.getMeta() > 0 && !u.isInativo()))
+                lista.add(atendente(u.getId(), u.getNome(), u.getMeta(), vendas.get(u.getId()), ritmo));
+        lista.sort(Comparator.comparingDouble(AtendenteMes::faturamento).reversed());
+        return lista;
+    }
+
+    private static AtendenteMes atendente(Integer usuario, String nome, double meta, Object[] v, double ritmo) {
+        long vendas = v == null ? 0 : ((Number) v[2]).longValue();
+        double valor = v == null ? 0 : numero(v[3]);
+        return new AtendenteMes(usuario, nome, meta, vendas, casas(valor, 2), vendas == 0 ? 0 : casas(valor / vendas, 2), casas(valor * ritmo, 2));
+    }
+
+    public List<AtendenteAno> atendentesAno(Integer ano) {
+        int a = ano(ano);
+        Map<Integer, String> nomes = nomes();
+        Map<Integer, AtendenteAno> mapa = new HashMap<>();
+        for (Object[] l : repository.porAtendente(empresaService.atual().getId(), periodo(a, 1), periodo(a, 12))) {
+            AtendenteAno x = mapa.computeIfAbsent((Integer) l[0], id -> new AtendenteAno(id, nome(nomes, id), new long[12], new double[12], 0, 0));
+            int mes = (Integer) l[1] % 100 - 1;
+            x.vendas()[mes] = ((Number) l[2]).longValue();
+            x.valores()[mes] = casas(numero(l[3]), 2);
+        }
+        return mapa.values().stream()
+                .map(x -> new AtendenteAno(x.usuario(), x.nome(), x.vendas(), x.valores(), Arrays.stream(x.vendas()).sum(), casas(Arrays.stream(x.valores()).sum(), 2)))
+                .sorted(Comparator.comparingDouble(AtendenteAno::valor).reversed()).toList();
+    }
+
+    // em que hora a loja vende mais: a soma por hora no intervalo e, por dia da semana, o mapa dia x hora
+    public Horarios horarios(Intervalo tipo, LocalDate dia) {
+        LocalDate de = switch (tipo) {
+            case DIA -> dia;
+            case SEMANA -> dia.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+            case MES -> dia.withDayOfMonth(1);
+        };
+        LocalDate ate = switch (tipo) {
+            case DIA -> dia;
+            case SEMANA -> de.plusDays(6);
+            case MES -> dia.with(TemporalAdjusters.lastDayOfMonth());
+        };
+        // o dia que ainda não chegou não entra na média
+        LocalDate hoje = LocalDate.now(), fim = ate.isAfter(hoje) ? hoje : ate;
+        int[] dias = new int[7];
+        for (LocalDate d = de; !d.isAfter(fim); d = d.plusDays(1))
+            dias[d.getDayOfWeek().getValue() - 1]++;
+        long[] vendas = new long[24];
+        double[] valores = new double[24];
+        long[][] vendasDia = new long[7][24];
+        double[][] valoresDia = new double[7][24];
+        for (Object[] l : repository.porHora(empresaService.atual().getId(), de, ate)) {
+            int semana = ((LocalDate) l[0]).getDayOfWeek().getValue() - 1, hora = ((Number) l[1]).intValue();
+            vendas[hora] += ((Number) l[2]).longValue();
+            valores[hora] = casas(valores[hora] + numero(l[3]), 2);
+            vendasDia[semana][hora] += ((Number) l[2]).longValue();
+            valoresDia[semana][hora] = casas(valoresDia[semana][hora] + numero(l[3]), 2);
+        }
+        List<DiaSemana> lista = new ArrayList<>();
+        for (int i = 0; i < 7; i++)
+            lista.add(new DiaSemana(i + 1, dias[i], vendasDia[i], valoresDia[i]));
+        return new Horarios(de, ate, vendas, valores, lista);
+    }
+
     // os que pedem ação primeiro; dentro da situação, o que acaba antes
     public List<Estoque> estoque() {
         Integer empresa = empresaService.atual().getId();
@@ -138,6 +262,18 @@ public class DesempenhoService {
         return lista;
     }
 
+    // inclusive os inativos: quem saiu continua com as vendas dele
+    private Map<Integer, String> nomes() {
+        Map<Integer, String> mapa = new HashMap<>();
+        for (UsuarioEntity u : usuarioRepository.findAll())
+            mapa.put(u.getId(), u.getNome());
+        return mapa;
+    }
+
+    private static String nome(Map<Integer, String> nomes, Object usuario) {
+        return usuario == null ? AUTOATENDIMENTO : nomes.get((Integer) usuario);
+    }
+
     private Map<Integer, ProdutoEntity> produtos(Integer empresa) {
         Map<Integer, ProdutoEntity> mapa = new LinkedHashMap<>();
         produtoRepository.buscar(empresa, "").forEach(p -> mapa.put(p.getId(), p));
@@ -148,6 +284,18 @@ public class DesempenhoService {
         Map<Integer, Double> mapa = new HashMap<>();
         linhas.forEach(l -> mapa.put((Integer) l[0], numero(l[1])));
         return mapa;
+    }
+
+    private static YearMonth mes(int periodo) {
+        if (periodo % 100 < 1 || periodo % 100 > 12)
+            throw new RegistroIncompativelException("Mês inválido");
+        return YearMonth.of(2000 + periodo / 100, periodo % 100);
+    }
+
+    // no mês atual, os dias do mês pelos que já passaram; mês fechado: 1
+    private static double ritmo(YearMonth mes) {
+        LocalDate hoje = LocalDate.now();
+        return mes.equals(YearMonth.from(hoje)) ? (double) mes.lengthOfMonth() / hoje.getDayOfMonth() : 1;
     }
 
     private static int ano(Integer ano) {
