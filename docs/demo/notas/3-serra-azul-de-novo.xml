@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NOTA FICTICIA, SEM VALOR FISCAL: so para demonstrar a importacao (docs/demo/notas) -->
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+<NFe><infNFe Id="NFe22261233444555000181550010000046311100324178" versao="4.00">
+<ide><cUF>22</cUF><natOp>VENDA</natOp><mod>55</mod><serie>1</serie><nNF>4631</nNF><dhEmi>2026-12-21T09:30:00-03:00</dhEmi><tpAmb>2</tpAmb></ide>
+<emit><CNPJ>33444555000181</CNPJ><xNome>DISTRIBUIDORA SERRA AZUL LTDA</xNome></emit>
+<dest><CNPJ>11222333000181</CNPJ><xNome>MERCADO DEMONSTRACAO LTDA</xNome></dest>
+<det nItem="1"><prod><cProd>4581</cProd><cEAN>17899000100014</cEAN><xProd>ACHOC LIQ NESCAU 200ML CX C/27</xProd><NCM>22029900</NCM><CEST>0300700</CEST><CFOP>5405</CFOP><uCom>CX</uCom><qCom>3.0000</qCom><vUnCom>56.7000</vUnCom><vProd>170.10</vProd><cEANTrib>7899000100017</cEANTrib><uTrib>UN</uTrib><qTrib>81.0000</qTrib><vUnTrib>2.1000</vUnTrib></prod>
+<imposto><ICMS><ICMS60><orig>0</orig><CST>60</CST></ICMS60></ICMS></imposto></det>
+<total><ICMSTot><vProd>170.10</vProd><vNF>170.10</vNF></ICMSTot></total>
+</infNFe></NFe>
+<protNFe versao="4.00"><infProt><tpAmb>2</tpAmb><chNFe>22261233444555000181550010000046311100324178</chNFe><nProt>000000000000000</nProt><cStat>100</cStat></infProt></protNFe>
+</nfeProc>

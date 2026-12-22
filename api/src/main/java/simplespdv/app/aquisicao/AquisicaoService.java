@@ -106,6 +106,8 @@ public class AquisicaoService {
                 nova.setFornecedor(fornecedor);
                 nova.setCodigo(corta(i.codigo(), 60));
                 nova.setEmpresa(empresa.getId());
+                // a primeira nota já mostra o preço de compra; depois, ele só muda na conclusão
+                nova.setCusto(i.preco());
                 return nova;
             });
             m.setNome(corta(i.nome(), 120));

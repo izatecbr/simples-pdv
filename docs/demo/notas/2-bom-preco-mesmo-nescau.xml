@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- NOTA FICTICIA, SEM VALOR FISCAL: so para demonstrar a importacao (docs/demo/notas) -->
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+<NFe><infNFe Id="NFe22261255666777000181550010000000881100006160" versao="4.00">
+<ide><cUF>22</cUF><natOp>VENDA</natOp><mod>55</mod><serie>1</serie><nNF>88</nNF><dhEmi>2026-12-16T09:30:00-03:00</dhEmi><tpAmb>2</tpAmb></ide>
+<emit><CNPJ>55666777000181</CNPJ><xNome>ATACADO BOM PRECO LTDA</xNome></emit>
+<dest><CNPJ>11222333000181</CNPJ><xNome>MERCADO DEMONSTRACAO LTDA</xNome></dest>
+<det nItem="1"><prod><cProd>NES200</cProd><cEAN>7899000100017</cEAN><xProd>BEBIDA LACTEA NESCAU 200 ML</xProd><NCM>22029000</NCM><CEST>0300700</CEST><CFOP>5405</CFOP><uCom>UN</uCom><qCom>48.0000</qCom><vUnCom>2.1500</vUnCom><vProd>103.20</vProd><cEANTrib>7899000100017</cEANTrib><uTrib>UN</uTrib><qTrib>48.0000</qTrib><vUnTrib>2.1500</vUnTrib></prod>
+<imposto><ICMS><ICMS60><orig>0</orig><CST>60</CST></ICMS60></ICMS></imposto></det>
+<det nItem="2"><prod><cProd>AG500</cProd><cEAN>SEM GTIN</cEAN><xProd>AGUA MIN S/GAS 500ML PCT 12</xProd><NCM>22011000</NCM><CEST>0300300</CEST><CFOP>5405</CFOP><uCom>PCT</uCom><qCom>10.0000</qCom><vUnCom>11.4000</vUnCom><vProd>114.00</vProd><cEANTrib>7899000100031</cEANTrib><uTrib>UN</uTrib><qTrib>120.0000</qTrib><vUnTrib>0.9500</vUnTrib></prod>
+<imposto><ICMS><ICMS60><orig>0</orig><CST>60</CST></ICMS60></ICMS></imposto></det>
+<total><ICMSTot><vProd>217.20</vProd><vNF>217.20</vNF></ICMSTot></total>
+</infNFe></NFe>
+<protNFe versao="4.00"><infProt><tpAmb>2</tpAmb><chNFe>22261255666777000181550010000000881100006160</chNFe><nProt>000000000000000</nProt><cStat>100</cStat></infProt></protNFe>
+</nfeProc>

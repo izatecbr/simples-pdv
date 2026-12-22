@@ -2,7 +2,7 @@
 //   Importada (I): veio pelo XML; o fornecedor e as mercadorias foram encontrados ou criados; o saldo ainda não mexe.
 //   Concluída (C): o conferente bateu a nota com o que chegou e concluiu: o saldo das mercadorias subiu e o custo
 //   passou a ser o da nota.
-// Na conferência, cada item mostra a mercadoria e o vínculo com o produto (vincular ou criar o produto ali mesmo).
+// Na conferência, cada item mostra a mercadoria e o vínculo com o produto (o Vincular acha o produto ou cria o novo ali mesmo).
 // A busca pela chave de acesso na SEFAZ entra quando o certificado da empresa estiver instalado.
 window.Iza = window.Iza || {}
 
@@ -119,8 +119,7 @@ Iza.compras = (function () {
         {
           region: 'center', xtype: 'grid', store: store, columnLines: true,
           tbar: [
-            { text: 'Vincular a um produto', iconCls: 'iza-ico-alterar', handler: function () { comItem(function (m) { Iza.mercadorias.vincular(m, carregar) }) } },
-            { text: 'Criar o produto', iconCls: 'iza-ico-novo', handler: function () { comItem(function (m) { Iza.mercadorias.criarProduto(m, carregar) }) } },
+            { text: 'Vincular', iconCls: 'iza-ico-alterar', handler: function () { comItem(function (m) { Iza.mercadorias.vincular(m, carregar) }) } },
             '->', { xtype: 'tbtext', html: '<span class="iza-dica">O vínculo é da mercadoria: vale para as próximas notas deste fornecedor</span>' },
           ],
           columns: [

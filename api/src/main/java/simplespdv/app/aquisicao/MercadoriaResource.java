@@ -7,10 +7,10 @@ import simplespdv.infra.response.ResponseFactory;
 
 /**
  * Aquisição › Mercadorias:
- *   GET    /mercadorias?termo=&semVinculo=   a lista (nome, código, código de barras ou fornecedor)
- *   PUT    /mercadorias/{id}/conversao       vincula a um produto {produto, fator}
- *   DELETE /mercadorias/{id}/conversao       desfaz o vínculo
- *   POST   /mercadorias/{id}/produto         cria o produto a partir dela e vincula {nome, preco, fator}
+ *   GET    /mercadorias?termo=&semVinculo=   a lista (descrição, código, código de barras ou fornecedor)
+ *   GET    /mercadorias/{id}/vinculo         o que o modal mostra: o produto que já existe ou o novo preenchido, e o fator
+ *   PUT    /mercadorias/{id}/vinculo         vincula {produto, fator} (já existe) ou {novo, fator} (cria e vincula)
+ *   DELETE /mercadorias/{id}/vinculo         desfaz o vínculo (o produto continua)
  */
 @RestController
 @RequestMapping("/mercadorias")
@@ -24,18 +24,18 @@ public class MercadoriaResource {
         return ResponseFactory.ok(service.listar(termo, semVinculo));
     }
 
-    @PutMapping("/{id}/conversao")
-    public Response vincular(@PathVariable Integer id, @RequestBody MercadoriaService.ConversaoRequest requisicao) {
+    @GetMapping("/{id}/vinculo")
+    public Response proposta(@PathVariable Integer id) {
+        return ResponseFactory.ok(service.proposta(id));
+    }
+
+    @PutMapping("/{id}/vinculo")
+    public Response vincular(@PathVariable Integer id, @RequestBody MercadoriaService.VinculoRequest requisicao) {
         return ResponseFactory.ok(service.vincular(id, requisicao), "Mercadoria vinculada ao produto");
     }
 
-    @DeleteMapping("/{id}/conversao")
+    @DeleteMapping("/{id}/vinculo")
     public Response desvincular(@PathVariable Integer id) {
         return ResponseFactory.ok(service.desvincular(id), "Vínculo desfeito");
-    }
-
-    @PostMapping("/{id}/produto")
-    public Response criarProduto(@PathVariable Integer id, @RequestBody MercadoriaService.NovoProdutoRequest requisicao) {
-        return ResponseFactory.ok(service.criarProduto(id, requisicao), "Produto criado e vinculado");
     }
 }
