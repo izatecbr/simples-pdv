@@ -19,9 +19,16 @@ COMO ABRIR
 PRIMEIRO ACESSO
   Usuário: admin
   Senha:   open
-  Depois de entrar:
-  - Iniciar > Trocar minha senha (troque a senha open)
-  - Iniciar > Configurações: os dados da sua empresa e os usuários
+  Depois de entrar: Iniciar > Empresa, com os dados da loja e os usuários.
+  Administrador faz tudo. Os outros: notas de compra, produtos (menos o
+  preço), repor estoque e autoatendimento.
+
+AUTOATENDIMENTO
+  Entre no sistema e abra o Autoatendimento. Para sair dele, só com usuário
+  e senha: o "Acessar", bem discreto, no canto da tela de boas-vindas.
+  A imagem das boas-vindas é o arquivo  web/imagens/boas-vindas.png :
+  troque por outra com o mesmo nome (deitada, 1920x1080 ou maior) e aperte
+  F5. O texto e o botão ficam por cima, na faixa de baixo.
 
 OUTROS COMPUTADORES, TABLETS E CELULARES DA LOJA
   No servidor.bat (Bloco de Notas), troque LOCAL=S por LOCAL=N: a janela

@@ -184,7 +184,7 @@ html, body { height: 100%; margin: 0; }
 .iza-ico-gravar { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.5' y='1.5' width='13' height='13' rx='1' fill='%232f6fb0'/%3E%3Crect x='4' y='2' width='8' height='4.5' fill='%23fff'/%3E%3Crect x='4' y='9' width='8' height='5' fill='%23dfe8f2'/%3E%3C/svg%3E"); }
 .iza-ico-cancelar { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='%23d9534f' stroke='%23a93a36'/%3E%3Cpath d='M5.5 5.5l5 5M10.5 5.5l-5 5' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .iza-ico-receber { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='%232e9e46' stroke='%23237a36'/%3E%3Cpath d='M8 4.5v7M5 8.5l3 3 3-3' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); }
-.iza-ico-pagar { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='%23d9534f' stroke='%23a93a36'/%3E%3Cpath d='M8 11.5v-7M5 7.5l3-3 3 3' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.iza-ico-pagar { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='%23d9534f' stroke='%23a93a36'/%3E%3Cpath d='M8 11.5v-7M5 7.5l3-3 3 3' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .iza-ico-nfce { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath d=%27M3 1.5h10v13l-1.7-1.2-1.6 1.2-1.7-1.2-1.6 1.2-1.7-1.2L3 14.5z%27 fill=%27%23fff%27 stroke=%27%232f6fb0%27/%3E%3Cpath d=%27M5 5h6M5 7.5h6M5 10h4%27 stroke=%27%232f6fb0%27/%3E%3C/svg%3E"); }
 .iza-ico-imprimir { background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect x=%274.5%27 y=%271.5%27 width=%277%27 height=%274%27 fill=%27%23fff%27 stroke=%27%23667%27/%3E%3Crect x=%271.5%27 y=%275.5%27 width=%2713%27 height=%276%27 rx=%271%27 fill=%27%23889%27/%3E%3Crect x=%274.5%27 y=%279.5%27 width=%277%27 height=%275%27 fill=%27%23fff%27 stroke=%27%23667%27/%3E%3C/svg%3E"); }
 
@@ -256,7 +256,7 @@ html, body { height: 100%; margin: 0; }
 .aa-teclado button:active { background: #eaf1fb; }
 .aa-visor { grid-column: 1 / -1; padding: 12px; border-radius: 10px; background: #fff; border: 2px solid #b9c6d6; font: 28px consolas, monospace; }
 .aa-opcoes { width: 300px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
-.aa-sem { background: #2f6fd0; }
+.aa .aa-sem { background: #2f6fd0; }
 .aa-corpo { flex: 1; min-height: 0; display: flex; gap: 20px; padding: 20px; }
 .aa-esq { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .aa-codigo { font: inherit; font-size: 22px; padding: 14px 18px; border: 2px solid #b9c6d6; border-radius: 10px; background: #fff; }

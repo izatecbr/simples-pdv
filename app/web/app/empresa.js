@@ -102,33 +102,36 @@ Iza.empresa = (function () {
       layout: 'fit',
       items: [{
         xtype: 'tabpanel', itemId: 'abas', plain: true, border: false,
-        items: [{
-        title: 'Dados', xtype: 'form', itemId: 'form', bodyPadding: 14, scrollable: 'y', layout: 'anchor', defaults: { anchor: '100%', labelWidth: 130 },
         items: [
-          { xtype: 'textfield', itemId: 'cnpj', fieldLabel: 'CNPJ *', maxLength: 18, emptyText: 'só os números ou com a máscara' },
-          { xtype: 'textfield', itemId: 'razao', fieldLabel: 'Razão social *', maxLength: 100 },
-          { xtype: 'textfield', itemId: 'fantasia', fieldLabel: 'Nome fantasia', maxLength: 100 },
-          { xtype: 'textfield', itemId: 'ie', fieldLabel: 'Inscrição estadual', maxLength: 20, anchor: '60%' },
-          { xtype: 'combo', itemId: 'uf', fieldLabel: 'UF *', store: UFS, editable: false, forceSelection: true, anchor: '45%' },
+          {
+            title: 'Dados', xtype: 'form', itemId: 'form', bodyPadding: 14, scrollable: 'y', layout: 'anchor', defaults: { anchor: '100%', labelWidth: 130 },
+            items: [
+              { xtype: 'textfield', itemId: 'cnpj', fieldLabel: 'CNPJ *', maxLength: 18, emptyText: 'só os números ou com a máscara' },
+              { xtype: 'textfield', itemId: 'razao', fieldLabel: 'Razão social *', maxLength: 100 },
+              { xtype: 'textfield', itemId: 'fantasia', fieldLabel: 'Nome fantasia', maxLength: 100 },
+              { xtype: 'textfield', itemId: 'ie', fieldLabel: 'Inscrição estadual', maxLength: 20, anchor: '60%' },
+              { xtype: 'combo', itemId: 'uf', fieldLabel: 'UF *', store: UFS, editable: false, forceSelection: true, anchor: '45%' },
+            ],
+            buttons: [{ text: 'Gravar', iconCls: 'iza-ico-gravar', handler: function () { gravar() } }],
+          },
+          {
+            // só depois da empresa cadastrada: o usuário é dela
+            title: 'Usuários', xtype: 'grid', itemId: 'usuarios', store: usuarios, columnLines: true, disabled: true,
+            emptyText: '<div style="padding:16px;color:#888">Só o administrador (admin) entra no sistema. Use Novo para cadastrar os outros.</div>',
+            tbar: [
+              { text: 'Novo', iconCls: 'iza-ico-novo', handler: function () { usuario(null, carregarUsuarios) } },
+              { text: 'Alterar', iconCls: 'iza-ico-alterar', handler: comUsuario(usuario) },
+              { text: 'Definir senha', iconCls: 'iza-ico-detalhar', handler: comUsuario(senha) },
+            ],
+            columns: [
+              { text: 'Login', dataIndex: 'login', width: 160, renderer: Iza.fmt.html },
+              { text: 'Nome', dataIndex: 'nome', flex: 1, renderer: Iza.fmt.html },
+              { text: 'Administrador', dataIndex: 'admin', width: 110, renderer: function (a) { return a ? 'Sim' : 'Não' } },
+              { text: 'Situação', dataIndex: 'inativo', width: 90, renderer: function (i) { return i ? '<span style="color:#c0392b">Inativo</span>' : 'Ativo' } },
+            ],
+            listeners: { activate: carregarUsuarios, itemdblclick: function (_g, r) { usuario(r.getData(), carregarUsuarios) } },
+          },
         ],
-        buttons: [{ text: 'Gravar', iconCls: 'iza-ico-gravar', handler: function () { gravar() } }],
-        }, {
-          // só depois da empresa cadastrada: o usuário é dela
-          title: 'Usuários', xtype: 'grid', itemId: 'usuarios', store: usuarios, columnLines: true, disabled: true,
-          emptyText: '<div style="padding:16px;color:#888">Só o administrador (admin) entra no sistema. Use Novo para cadastrar os outros.</div>',
-          tbar: [
-            { text: 'Novo', iconCls: 'iza-ico-novo', handler: function () { usuario(null, carregarUsuarios) } },
-            { text: 'Alterar', iconCls: 'iza-ico-alterar', handler: comUsuario(usuario) },
-            { text: 'Definir senha', iconCls: 'iza-ico-detalhar', handler: comUsuario(senha) },
-          ],
-          columns: [
-            { text: 'Login', dataIndex: 'login', width: 160, renderer: Iza.fmt.html },
-            { text: 'Nome', dataIndex: 'nome', flex: 1, renderer: Iza.fmt.html },
-            { text: 'Administrador', dataIndex: 'admin', width: 110, renderer: function (a) { return a ? 'Sim' : 'Não' } },
-            { text: 'Situação', dataIndex: 'inativo', width: 90, renderer: function (i) { return i ? '<span style="color:#c0392b">Inativo</span>' : 'Ativo' } },
-          ],
-          listeners: { activate: carregarUsuarios, itemdblclick: function (_g, r) { usuario(r.getData(), carregarUsuarios) } },
-        }],
       }],
     })
     var campo = function (id) { return janela.down('#' + id) }
