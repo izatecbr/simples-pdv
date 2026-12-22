@@ -6,8 +6,11 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.Setter;
 import lombok.ToString;
+import simplespdv.app.comum.Periodo;
 
-// o item vendido: nome e preço do momento da venda
+import java.time.LocalDate;
+
+// o item vendido: nome e preço do momento da venda. dia e período são os da venda, para o desempenho dos produtos
 @Data
 @Entity
 @Table(name = "tab_venda_item", schema = "comercializacao")
@@ -27,4 +30,8 @@ public class VendaItemEntity {
     private double quantidade;
     private double preco;
     private double total;
+    @Column(name = "dt_dia")
+    private LocalDate dia;
+    @Embedded
+    private Periodo periodo;
 }

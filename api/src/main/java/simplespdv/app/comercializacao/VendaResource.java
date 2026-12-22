@@ -3,6 +3,8 @@ package simplespdv.app.comercializacao;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import simplespdv.infra.response.Response;
 import simplespdv.infra.response.ResponseFactory;
@@ -12,8 +14,9 @@ import java.time.LocalDate;
 /**
  * Comercialização › Vendas:
  *   GET  /vendas?de=&ate=     as vendas (da mais recente), com a situação da nota
- *   POST /vendas              grava a venda já paga {codigo, meio, total, itens: [{produto, quantidade}]} e baixa o saldo
+ *   POST /vendas              grava a venda já paga {codigo, total, itens: [{produto, quantidade}], pagamentos: [{meio, valor}]} e baixa o saldo
  *   POST /vendas/{id}/nota    emite a NFC-e (ou tenta de novo). Sempre responde a venda: a situação está na nota
+ *   GET  /vendas/{id}/nota/xml  o XML autorizado (o cupom é montado a partir dele)
  */
 @RestController
 @RequestMapping("/vendas")
@@ -42,5 +45,10 @@ public class VendaResource {
     @PostMapping("/{id}/nota")
     public Response emitir(@PathVariable Integer id) {
         return ResponseFactory.ok(service.emitir(id));
+    }
+
+    @GetMapping("/{id}/nota/xml")
+    public ResponseEntity<byte[]> xml(@PathVariable Integer id) {
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_XML).body(service.xml(id));
     }
 }

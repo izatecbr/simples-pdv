@@ -11,6 +11,7 @@ Iza.pdv = (function () {
   var PAGAMENTO_SIMULADO = 3000 // ms
   var ESPERA_NOTA = 20000 // ms: passou disso, o cliente é liberado (a emissão continua no servidor)
   var FIM = 12 // segundos na tela final
+  var FIM_COM_NOTA = 30 // com o QR Code na tela: dá tempo de abrir a câmera
   var FRACIONADAS = ['KG', 'G', 'GR', 'L', 'LT', 'ML', 'M']
   var MEIOS = [
     { id: 'PIX', nome: 'Pix', icone: '<svg viewBox="0 0 48 48"><path d="M24 5l19 19-19 19L5 24z" fill="#32bcad"/><path d="M24 14l10 10-10 10-10-10z" fill="#fff"/></svg>' },
@@ -20,7 +21,7 @@ Iza.pdv = (function () {
   ]
 
   var el = null // a tela aberta
-  var passo, codigo, itens, meio, aviso, venda, notaDemorou, contagem, relogio
+  var passo, codigo, itens, meio, aviso, venda, notaDemorou, qr, contagem, relogio
 
   var h = function (t) { return Iza.fmt.html(t) }
   var real = function (v) { return 'R$ ' + Iza.fmt.real(v) }
@@ -37,6 +38,7 @@ Iza.pdv = (function () {
     aviso = ''
     venda = null
     notaDemorou = false
+    qr = ''
     desenhar()
   }
 
@@ -145,7 +147,10 @@ Iza.pdv = (function () {
       return
     passo = 'concluindo'
     desenhar()
-    var dados = { codigo: codigo, meio: meio.id, total: total(), itens: itens.map(function (i) { return { produto: i.produto, quantidade: i.quantidade } }) }
+    var dados = {
+      codigo: codigo, total: total(), pagamentos: [{ meio: meio.id, valor: total() }],
+      itens: itens.map(function (i) { return { produto: i.produto, quantidade: i.quantidade } }),
+    }
     Iza.api.post('/vendas', dados).then(function (resposta) {
       // o mesmo codigo nunca grava duas vendas: repetir é seguro quando a resposta se perdeu
       return resposta.success || resposta.status.code ? resposta : esperar(1500).then(function () { return Iza.api.post('/vendas', dados) })
@@ -180,8 +185,18 @@ Iza.pdv = (function () {
 
   function fim() {
     passo = 'fim'
-    contagem = FIM
+    var autorizada = !notaDemorou && venda.nota && venda.nota.status === 'AU'
+    contagem = autorizada ? FIM_COM_NOTA : FIM
     desenhar()
+    // sem impressora, o cliente leva a nota pelo QR Code
+    var desta = codigo
+    if (autorizada)
+      Iza.danfce.qr(venda.id).then(function (svg) {
+        if (el && codigo === desta && passo === 'fim') {
+          qr = svg
+          desenhar()
+        }
+      }).catch(function () { /* fica a chave na tela */ })
     relogio = setInterval(function () {
       contagem--
       if (contagem <= 0)
@@ -250,10 +265,10 @@ Iza.pdv = (function () {
     fim: function () {
       var n = venda.nota || {}
       var ok = !notaDemorou && n.status === 'AU'
-      return '<div class="aa-centro"><div class="aa-ok">✓</div><h1>Compra concluída</h1><p>' + h(meio.nome) + ' · <b>' + real(venda.total) + '</b></p>'
+      return '<div class="aa-centro">' + (qr ? '' : '<div class="aa-ok">✓</div>') + '<h1>Compra concluída</h1><p>' + h(meio.nome) + ' · <b>' + real(venda.total) + '</b></p>'
         + '<div class="aa-nota' + (ok ? '' : ' aa-nota-pendente') + '">'
         + (ok
-          ? '<b>NFC-e nº ' + n.numero + ' · série ' + h(n.serie) + ' · autorizada</b>'
+          ? (qr ? '<div class="aa-qr">' + qr + '</div><small>Aponte a câmera para ver a sua nota</small>' : '') + '<b>NFC-e nº ' + n.numero + ' · série ' + h(n.serie) + ' · autorizada</b>'
             + '<span class="aa-chave">' + h(n.chave).replace(/(\d{4})(?=\d)/g, '$1 ') + '</span>'
             + (n.ambiente === 'H' ? '<small>Homologação: sem valor fiscal</small>' : '')
           : '<b>A sua nota será emitida em seguida</b><small>' + (notaDemorou ? 'A SEFAZ está demorando a responder' : h(n.motivo)) + '</small>')

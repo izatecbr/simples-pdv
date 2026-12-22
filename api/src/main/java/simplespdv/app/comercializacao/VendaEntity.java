@@ -5,8 +5,8 @@ import lombok.AccessLevel;
 import lombok.Data;
 import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
+import simplespdv.app.comum.Periodo;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,11 +20,10 @@ public class VendaEntity {
     @Setter(AccessLevel.NONE)
     private Integer id;
     private String codigo;
-    @Column(name = "dt_registro")
-    private LocalDateTime registro;
-    @Column(name = "per_numero")
-    private Integer periodo;
-    private String meio;
+    @Embedded
+    private simplespdv.app.comum.Data data;
+    @Embedded
+    private Periodo periodo;
     private double total;
     @Embedded
     private VendaNota nota;
@@ -34,4 +33,8 @@ public class VendaEntity {
     @OrderBy("id")
     @BatchSize(size = 100)
     private List<VendaItemEntity> itens = new ArrayList<>();
+    @OneToMany(mappedBy = "venda", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OrderBy("id")
+    @BatchSize(size = 100)
+    private List<VendaPagamentoEntity> pagamentos = new ArrayList<>();
 }

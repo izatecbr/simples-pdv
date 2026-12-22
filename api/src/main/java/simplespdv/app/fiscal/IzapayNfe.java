@@ -66,6 +66,12 @@ public class IzapayNfe {
         return nota;
     }
 
+    // o XML da nota (autorizada: o que vale, com o protocolo e o endereço do QR Code)
+    public byte[] xml(String cnpj, Integer nota) {
+        return chamar(cnpj, a -> http.get().uri("/notas/{id}/xml", nota).header(HttpHeaders.AUTHORIZATION, "Bearer " + a)
+                .retrieve().body(byte[].class));
+    }
+
     private static NotaEntrada entrada(NotaEntrada nota) {
         if (nota == null || nota.chave() == null || nota.itens() == null)
             throw outroEndereco();

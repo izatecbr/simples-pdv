@@ -2,20 +2,22 @@ package simplespdv.app.comercializacao;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import simplespdv.app.acesso.EmpresaEntity;
 import simplespdv.app.acesso.EmpresaService;
+import simplespdv.app.comum.Data;
+import simplespdv.app.comum.Periodo;
 import simplespdv.app.fiscal.IzapayNfe;
 import simplespdv.infra.business.BusinessException;
 import simplespdv.infra.business.RegistroIncompativelException;
 import simplespdv.infra.business.RegistroNaoLocalizadoException;
-import simplespdv.infra.util.Periodos;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.*;
 
 /**
@@ -30,9 +32,6 @@ public class VendaService {
     private static final Set<String> MEIOS = Set.of("PIX", "DEBITO", "CREDITO", "TICKET");
     // vendidos por peso ou volume: precisam da balança, ainda não entram aqui
     private static final Set<String> FRACIONADAS = Set.of("KG", "G", "GR", "L", "LT", "ML", "M");
-    // o ambiente pedido ao serviço de notas. Com o pagamento simulado, só homologação: se a empresa estiver em produção lá, a
-    // nota é recusada em vez de sair valendo. Trocar quando o TEF entrar
-    private static final String AMBIENTE = "H";
     private static final int LIMITE = 1000;
 
     private final VendaRepository repository;
@@ -40,18 +39,26 @@ public class VendaService {
     private final EmpresaService empresaService;
     private final IzapayNfe izapayNfe;
     private final TransactionTemplate transacao;
+    // o ambiente pedido ao serviço de notas (NFE_AMBIENTE em dados\nfe.txt): H homologação (padrão) | P produção. Se a empresa
+    // estiver no outro lá, a nota é recusada: nada sai valendo sem querer (o pagamento ainda é simulado)
+    @Value("${simples.nfe.ambiente:H}")
+    private String ambiente;
 
     public record ItemRequest(Integer produto, Double quantidade) {
     }
 
+    public record Pagamento(String meio, Double valor) {
+    }
+
     // total = o que o cliente viu e pagou: se o preço mudou no meio, a venda é recusada
-    public record VendaRequest(String codigo, String meio, Double total, List<ItemRequest> itens) {
+    public record VendaRequest(String codigo, Double total, List<ItemRequest> itens, List<Pagamento> pagamentos) {
     }
 
     public record ItemResponse(Integer produto, String nome, double quantidade, double preco, double total) {
     }
 
-    public record VendaResponse(Integer id, LocalDateTime registro, String meio, double total, VendaNota nota, List<ItemResponse> itens) {
+    public record VendaResponse(Integer id, LocalDate dia, LocalTime hora, Periodo periodo, double total, VendaNota nota, List<ItemResponse> itens,
+                                List<Pagamento> pagamentos) {
     }
 
     // completo = false: há mais do que o limite; aparecem só as mais recentes
@@ -63,8 +70,7 @@ public class VendaService {
         if (de != null && ate != null && de.isAfter(ate))
             throw new RegistroIncompativelException("A data inicial é depois da final");
         List<VendaEntity> lista = repository.periodo(empresaService.atual().getId(),
-                (de == null ? LocalDate.of(2000, 1, 1) : de).atStartOfDay(),
-                (ate == null ? LocalDate.of(2999, 12, 31) : ate).plusDays(1).atStartOfDay(), Limit.of(LIMITE + 1));
+                de == null ? LocalDate.of(2000, 1, 1) : de, ate == null ? LocalDate.of(2999, 12, 31) : ate, Limit.of(LIMITE + 1));
         return new Vendas(lista.stream().limit(LIMITE).map(VendaService::resposta).toList(), lista.size() <= LIMITE);
     }
 
@@ -76,16 +82,16 @@ public class VendaService {
         Optional<VendaEntity> existente = repository.findByCodigo(dados.codigo());
         if (existente.isPresent())
             return resposta(existente.get());
-        if (dados.meio() == null || !MEIOS.contains(dados.meio()))
+        if (dados.pagamentos() == null || dados.pagamentos().isEmpty()
+                || dados.pagamentos().stream().anyMatch(p -> p == null || p.meio() == null || !MEIOS.contains(p.meio())))
             throw new RegistroIncompativelException("Escolha a forma de pagamento");
         if (dados.itens() == null || dados.itens().isEmpty())
             throw new RegistroIncompativelException("A venda não tem itens");
 
         VendaEntity v = new VendaEntity();
         v.setCodigo(dados.codigo());
-        v.setRegistro(LocalDateTime.now());
-        v.setPeriodo(Periodos.anoMes());
-        v.setMeio(dados.meio());
+        v.setData(Data.of());
+        v.setPeriodo(Periodo.of(v.getData().getDia()));
         v.setEmpresa(empresaService.atual().getId());
         double total = 0;
         for (ItemRequest i : dados.itens()) {
@@ -103,26 +109,47 @@ public class VendaService {
             item.setQuantidade(i.quantidade());
             item.setPreco(p.getPreco());
             item.setTotal(centavos(i.quantidade() * p.getPreco()));
+            item.setDia(v.getData().getDia());
+            item.setPeriodo(Periodo.of(v.getData().getDia()));
             v.getItens().add(item);
             total += item.getTotal();
         }
         v.setTotal(centavos(total));
         if (dados.total() == null || Math.abs(dados.total() - v.getTotal()) > 0.004)
             throw new RegistroIncompativelException("O preço de algum item mudou: comece a venda de novo");
+        double pago = 0;
+        for (Pagamento p : dados.pagamentos()) {
+            if (p.valor() == null || centavos(p.valor()) <= 0)
+                throw new RegistroIncompativelException("Pagamento sem valor");
+            VendaPagamentoEntity pagamento = new VendaPagamentoEntity();
+            pagamento.setVenda(v);
+            pagamento.setMeio(p.meio());
+            pagamento.setValor(centavos(p.valor()));
+            v.getPagamentos().add(pagamento);
+            pago += pagamento.getValor();
+        }
+        if (Math.abs(pago - v.getTotal()) > 0.004)
+            throw new RegistroIncompativelException("Os pagamentos não somam o total da venda");
         repository.saveAndFlush(v);
         v.getItens().forEach(i -> repository.baixarProduto(i.getProduto(), i.getQuantidade()));
-        log.info("Venda {} concluída: {} item(ns), {} em {}", v.getId(), v.getItens().size(), v.getTotal(), v.getMeio());
+        log.info("Venda {} concluída: {} item(ns), {} em {}", v.getId(), v.getItens().size(), v.getTotal(),
+                v.getPagamentos().stream().map(VendaPagamentoEntity::getMeio).toList());
         return resposta(v);
     }
 
     // a conversa com o serviço de notas fica fora da transação (pode demorar). O que der errado fica no motivo, na venda
     public VendaResponse emitir(Integer id) {
         EmpresaEntity empresa = empresaService.atual();
-        record Pedido(boolean autorizada, Map<String, Object> corpo) {
+        record Pedido(boolean autorizada, String ambiente, Map<String, Object> corpo) {
         }
         Pedido pedido = transacao.execute(s -> {
             VendaEntity v = buscar(id, empresa);
-            return v.getNota() != null && v.getNota().autorizada() ? new Pedido(true, null) : new Pedido(false, corpo(empresa, v));
+            if (v.getNota() != null && v.getNota().autorizada())
+                return new Pedido(true, null, null);
+            // a venda de teste continua de teste: a que já foi pedida em homologação não vira nota de verdade depois
+            String a = v.getNota() != null && v.getNota().getAmbiente() != null ? v.getNota().getAmbiente()
+                    : "P".equalsIgnoreCase(ambiente.trim()) ? "P" : "H";
+            return new Pedido(false, a, corpo(empresa, v, a));
         });
         if (!pedido.autorizada()) {
             VendaNota nota = new VendaNota();
@@ -140,6 +167,7 @@ public class VendaService {
                 log.info("Venda {}: NFC-e nº {}/{} {} ({})", id, e.numero(), e.serie(), e.status(), e.motivo());
             } catch (BusinessException e) {
                 nota.setStatus("PE");
+                nota.setAmbiente(pedido.ambiente());
                 nota.setMotivo(corta(e.getMessage()));
                 log.warn("Venda {}: NFC-e não emitida: {}", id, e.getMessage());
             }
@@ -153,8 +181,17 @@ public class VendaService {
         return transacao.execute(s -> resposta(buscar(id, empresa)));
     }
 
+    // o XML autorizado: o cupom (dados e QR Code) é montado a partir dele, na tela
+    public byte[] xml(Integer id) {
+        EmpresaEntity empresa = empresaService.atual();
+        VendaNota nota = transacao.execute(s -> buscar(id, empresa).getNota());
+        if (nota == null || !nota.autorizada())
+            throw new RegistroIncompativelException("Esta venda não tem nota autorizada");
+        return izapayNfe.xml(empresa.getCnpj(), nota.getId());
+    }
+
     // o fiscal é o atual do produto: corrigiu o cadastro, a nota rejeitada sai na próxima tentativa
-    private Map<String, Object> corpo(EmpresaEntity empresa, VendaEntity v) {
+    private Map<String, Object> corpo(EmpresaEntity empresa, VendaEntity v, String ambiente) {
         List<Map<String, Object>> itens = v.getItens().stream().map(i -> {
             ProdutoEntity p = produtoService.buscar(i.getProduto());
             Map<String, Object> item = new LinkedHashMap<>();
@@ -166,8 +203,9 @@ public class VendaService {
             item.put("fiscal", produtoService.fiscal(p));
             return item;
         }).toList();
-        return Map.of("emitente", empresa.getCnpj(), "modelo", "NFCE", "operacao", v.getCodigo(), "ambiente", AMBIENTE,
-                "nota", Map.of("itens", itens, "pagamentos", List.of(Map.of("meio", v.getMeio(), "valor", v.getTotal()))));
+        return Map.of("emitente", empresa.getCnpj(), "modelo", "NFCE", "operacao", v.getCodigo(), "ambiente", ambiente,
+                "nota", Map.of("itens", itens, "pagamentos", v.getPagamentos().stream()
+                        .map(p -> Map.of("meio", p.getMeio(), "valor", p.getValor())).toList()));
     }
 
     private VendaEntity buscar(Integer id, EmpresaEntity empresa) {
@@ -176,8 +214,9 @@ public class VendaService {
     }
 
     private static VendaResponse resposta(VendaEntity v) {
-        return new VendaResponse(v.getId(), v.getRegistro(), v.getMeio(), v.getTotal(), v.getNota(), v.getItens().stream()
-                .map(i -> new ItemResponse(i.getProduto(), i.getNome(), i.getQuantidade(), i.getPreco(), i.getTotal())).toList());
+        return new VendaResponse(v.getId(), v.getData().getDia(), v.getData().getHora(), v.getPeriodo(), v.getTotal(), v.getNota(), v.getItens().stream()
+                .map(i -> new ItemResponse(i.getProduto(), i.getNome(), i.getQuantidade(), i.getPreco(), i.getTotal())).toList(),
+                v.getPagamentos().stream().map(p -> new Pagamento(p.getMeio(), p.getValor())).toList());
     }
 
     private static double centavos(double v) {
