@@ -11,7 +11,8 @@ import java.util.Map;
  * Aquisição › Notas de compra:
  *   GET  /aquisicoes                  as notas (da mais recente)
  *   GET  /aquisicoes/{id}             a nota com os itens e o vínculo de cada mercadoria (a conferência)
- *   POST /aquisicoes/xml              importa o XML {xml} (situação I: o saldo ainda não mexe)
+ *   POST /aquisicoes                  importa pela chave de acesso {chave} (situação I: o saldo ainda não mexe)
+ *   POST /aquisicoes/xml              importa pelo arquivo {xml}
  *   POST /aquisicoes/{id}/conclusao   conclui a conferência: soma no saldo das mercadorias (situação C)
  */
 @RestController
@@ -30,9 +31,17 @@ public class AquisicaoResource {
         return ResponseFactory.ok(service.detalhe(id));
     }
 
+    @PostMapping
+    public Response importarChave(@RequestBody Map<String, String> requisicao) {
+        return importada(service.importarChave(requisicao.get("chave")));
+    }
+
     @PostMapping("/xml")
-    public Response importar(@RequestBody Map<String, String> requisicao) {
-        AquisicaoService.AquisicaoResumo nota = service.importarXml(requisicao == null ? null : requisicao.get("xml"));
+    public Response importarXml(@RequestBody Map<String, String> requisicao) {
+        return importada(service.importarXml(requisicao.get("xml")));
+    }
+
+    private static Response importada(AquisicaoService.AquisicaoResumo nota) {
         return ResponseFactory.ok(nota, "Nota nº " + nota.numero() + " importada: confira e conclua para entrar no estoque");
     }
 

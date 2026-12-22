@@ -37,9 +37,6 @@ public class EmpresaService {
         empresa.setFantasia(vazio(dados.getFantasia()) ? null : dados.getFantasia().trim());
         empresa.setIe(vazio(dados.getIe()) ? null : digitos(dados.getIe()));
         empresa.setUf(uf);
-        empresa.setAmbiente("H".equals(dados.getAmbiente()) ? "H" : "P");
-        if (!vazio(dados.getCertSenha()))
-            empresa.setCertSenha(dados.getCertSenha());
         return repository.save(empresa);
     }
 

@@ -130,7 +130,7 @@ Iza.mercadorias = (function () {
           triggers: { limpar: { cls: 'x-form-clear-trigger', tooltip: 'Criar um novo', handler: function () { this.clearValue(); escolher(null) } } },
           listeners: { select: function (_c, r) { escolher(r.getData()) } },
         },
-        Iza.produtos.ficha(),
+        Iza.produtos.ficha(true),
         {
           xtype: 'container', layout: { type: 'hbox', align: 'middle' }, margin: '10 0 0 0',
           items: [
@@ -171,7 +171,7 @@ Iza.mercadorias = (function () {
       campo('gravar').setText(proposta.vinculada ? 'Gravar' : p ? 'Vincular' : 'Criar e vincular')
       if (!p)
         aviso('#1d4f85', '#e3eefa', proposta.novo.sku
-          ? 'Nenhum produto tem o SKU <b>' + Iza.fmt.html(proposta.novo.sku) + '</b>: será criado um <b>novo</b>. Confira a descrição e informe o preço.'
+          ? 'Nenhum produto tem o SKU <b>' + Iza.fmt.html(proposta.novo.sku) + '</b>: será criado um <b>novo</b>. Confira a descrição e o fator (o preço de venda é em Produtos).'
           : 'Esta mercadoria veio <b>sem código de barras</b>. Se o produto já existe, escolha na busca; senão, será criado um <b>novo</b>.')
       else {
         var ncm = (p.fiscal || {}).ncm
@@ -221,7 +221,8 @@ Iza.mercadorias = (function () {
       produtos.loadData(r[1].body || [])
       var mm = proposta.mercadoria
       campo('mercadoria').setHtml('<b style="font-size:14px">' + Iza.fmt.html(mm.nome) + '</b><br><span style="color:#777">' + Iza.fmt.html(mm.fornecedor)
-        + ' · cód. ' + Iza.fmt.html(mm.codigo) + ' · ' + Iza.fmt.html(mm.unidade) + ' · compra R$ ' + Iza.fmt.real(mm.custo) + '</span>')
+        + ' · cód. ' + Iza.fmt.html(mm.codigo) + ' · ' + Iza.fmt.html(mm.unidade) + '</span>')
+      campo('pCompra').setValue('<b>R$ ' + Iza.fmt.real(mm.custo) + '</b> por ' + Iza.fmt.html(mm.unidade))
       campo('fator').setValue(proposta.fator)
       if (proposta.existente)
         campo('produto').setValue(proposta.existente.id)

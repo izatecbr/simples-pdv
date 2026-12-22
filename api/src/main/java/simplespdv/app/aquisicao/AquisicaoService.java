@@ -2,9 +2,9 @@ package simplespdv.app.aquisicao;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import simplespdv.app.acesso.EmpresaEntity;
 import simplespdv.app.acesso.EmpresaService;
 import simplespdv.infra.business.RegistroIncompativelException;
@@ -12,9 +12,6 @@ import simplespdv.infra.business.RegistroNaoLocalizadoException;
 import simplespdv.infra.util.Periodos;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -22,11 +19,11 @@ import java.util.Objects;
 
 /**
  * As notas de compra (aquisições), em duas etapas:
- *   importar: o XML da nota (o destinatário precisa ser a empresa; a mesma chave nunca entra duas vezes). O fornecedor
- *     e as mercadorias são encontrados (pelo CNPJ e pelo código do item no fornecedor) ou criados; o saldo não mexe.
+ *   importar: pela chave de acesso ou pelo arquivo XML. A SEFAZ e a leitura do XML são do serviço de notas (IzapayNfe),
+ *     que devolve a nota pronta. A mesma chave nunca entra duas vezes. O fornecedor e as mercadorias são encontrados
+ *     (pelo CNPJ e pelo código do item no fornecedor) ou criados; o saldo não mexe.
  *   concluir: o conferente bateu a nota com o que chegou; soma a quantidade no saldo de cada mercadoria e o custo passa
  *     a ser o da nota.
- * O XML fica no disco: <dados>/xmls/entrada/<AAAAMM>/<chave>.xml
  */
 @Slf4j
 @Service
@@ -39,8 +36,8 @@ public class AquisicaoService {
     private final EmpresaService empresaService;
     private final Vinculos vinculos;
     private final JsonMapper json;
-    @Value("${simples.dados:./dados}")
-    private String pastaDados;
+    private final IzapayNfe izapayNfe;
+    private final TransactionTemplate transacao;
 
     public record AquisicaoResumo(Integer id, String chave, Long numero, String serie, LocalDate emissao, String fornecedor,
                                   String fornecedorCnpj, double total, int itens, long semVinculo, String situacao) {
@@ -65,19 +62,36 @@ public class AquisicaoService {
                 .toList());
     }
 
-    @Transactional
+    // a busca na SEFAZ fica fora da transação (pode demorar)
+    public AquisicaoResumo importarChave(String informada) {
+        String chave = informada == null ? "" : informada.replaceAll("\\D", "");
+        if (chave.length() != 44)
+            throw new RegistroIncompativelException("A chave de acesso tem 44 dígitos (vieram " + chave.length() + ")");
+        EmpresaEntity empresa = empresaService.atual();
+        repetida(empresa, chave);
+        NotaEntrada nota = izapayNfe.porChave(empresa.getCnpj(), chave);
+        return transacao.execute(s -> importar(empresa, nota));
+    }
+
     public AquisicaoResumo importarXml(String xml) {
         if (xml == null || xml.isBlank())
             throw new RegistroIncompativelException("Envie o XML da nota");
         EmpresaEntity empresa = empresaService.atual();
-        NotaEntradaXml.Nota nota = NotaEntradaXml.ler(xml);
-        if (!empresa.getCnpj().equals(nota.destinatarioCnpj()))
-            throw new RegistroIncompativelException("Esta nota não é para a empresa: o destinatário é o CNPJ "
-                    + (nota.destinatarioCnpj().isEmpty() ? "(não informado)" : nota.destinatarioCnpj()));
-        repository.findByEmpresaAndChave(empresa.getId(), nota.chave()).ifPresent(a -> {
+        NotaEntrada nota = izapayNfe.porXml(empresa.getCnpj(), xml);
+        return transacao.execute(s -> importar(empresa, nota));
+    }
+
+    private void repetida(EmpresaEntity empresa, String chave) {
+        repository.findByEmpresaAndChave(empresa.getId(), chave).ifPresent(a -> {
             throw new RegistroIncompativelException("Esta nota já foi importada (nº " + a.getNumero() + ", "
                     + a.getFornecedor().getNome() + ")");
         });
+    }
+
+    private AquisicaoResumo importar(EmpresaEntity empresa, NotaEntrada nota) {
+        if (!empresa.getCnpj().equals(nota.destinatarioCnpj()))
+            throw new RegistroIncompativelException("Esta nota não é para a empresa: o destinatário é o CNPJ " + nota.destinatarioCnpj());
+        repetida(empresa, nota.chave());
 
         FornecedorEntity fornecedor = fornecedorRepository.findByEmpresaAndCnpj(empresa.getId(), nota.emitenteCnpj()).orElseGet(() -> {
             FornecedorEntity f = new FornecedorEntity();
@@ -98,7 +112,7 @@ public class AquisicaoService {
         a.setTotal(nota.total());
         a.setFornecedor(fornecedor);
         a.setEmpresa(empresa.getId());
-        for (NotaEntradaXml.Item i : nota.itens()) {
+        for (NotaEntrada.Item i : nota.itens()) {
             // a mesma mercadoria pelo código do item no fornecedor; a descrição, os códigos de barras e o fiscal ficam os
             // da nota mais recente
             MercadoriaEntity m = mercadoriaRepository.findByFornecedorIdAndCodigo(fornecedor.getId(), i.codigo()).orElseGet(() -> {
@@ -128,7 +142,6 @@ public class AquisicaoService {
             a.getItens().add(item);
         }
         repository.save(a);
-        guardar(nota.chave(), periodo, xml);
         log.info("Nota de compra {} importada: nº {} de {}, {} itens", nota.chave(), nota.numero(), fornecedor.getNome(), nota.itens().size());
         return resumo(a);
     }
@@ -161,17 +174,6 @@ public class AquisicaoService {
         return repository.findById(id == null ? 0 : id)
                 .filter(a -> Objects.equals(a.getEmpresa(), empresa))
                 .orElseThrow(() -> new RegistroNaoLocalizadoException("Nota de compra", id));
-    }
-
-    private void guardar(String chave, int periodo, String xml) {
-        try {
-            Path pasta = Path.of(pastaDados, "xmls", "entrada", String.valueOf(2000_00 + periodo));
-            Files.createDirectories(pasta);
-            Files.writeString(pasta.resolve(chave + ".xml"), xml, StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            // a nota já está no banco: o arquivo é a cópia de guarda (avisa no log, não desfaz a importação)
-            log.warn("Não foi possível guardar o XML da nota {}: {}", chave, e.getMessage());
-        }
     }
 
     private static String corta(String texto, int tamanho) {

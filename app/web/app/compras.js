@@ -1,9 +1,9 @@
-// Aquisição › Notas de compra (núcleo novo): importar o XML da nota (um ou vários arquivos), conferir e concluir.
-//   Importada (I): veio pelo XML; o fornecedor e as mercadorias foram encontrados ou criados; o saldo ainda não mexe.
+// Aquisição › Notas de compra (núcleo novo): importar a nota pela chave de acesso (digitada ou bipada do DANFE) ou pelo
+// arquivo XML, conferir e concluir. A SEFAZ é com o serviço de notas (izapay-nfe): aqui a nota já chega pronta.
+//   Importada (I): o fornecedor e as mercadorias foram encontrados ou criados; o saldo ainda não mexe.
 //   Concluída (C): o conferente bateu a nota com o que chegou e concluiu: o saldo das mercadorias subiu e o custo
 //   passou a ser o da nota.
 // Na conferência, cada item mostra a mercadoria e o vínculo com o produto (o Vincular acha o produto ou cria o novo ali mesmo).
-// A busca pela chave de acesso na SEFAZ entra quando o certificado da empresa estiver instalado.
 window.Iza = window.Iza || {}
 
 Iza.compras = (function () {
@@ -36,6 +36,48 @@ Iza.compras = (function () {
         var abertas = store.getRange().filter(function (r) { return r.get('situacao') === 'I' }).length
         janela.down('#total').setText(store.getCount() + ' nota(s)' + (abertas ? ' · ' + abertas + ' para conferir' : ''))
       })
+    }
+
+    // pela chave: digitada, colada ou bipada (o leitor manda o Enter). Importada, abre direto a conferência
+    function porChave() {
+      var w = Ext.create('Ext.window.Window', {
+        title: 'Buscar a nota pela chave', iconCls: 'iza-ico-janela', modal: true, constrain: true, width: 540, bodyPadding: 14, layout: 'anchor',
+        items: [
+          {
+            xtype: 'textfield', itemId: 'chave', fieldLabel: 'Chave de acesso', labelAlign: 'top', anchor: '100%', maxLength: 60, enforceMaxLength: true,
+            emptyText: 'os 44 números do DANFE', fieldStyle: 'font-size:15px', inputAttrTpl: 'inputmode="numeric" autocomplete="off"',
+            listeners: {
+              change: function (_c, v) { contar(v) },
+              specialkey: function (_c, e) { if (e.getKey() === e.ENTER) buscar() },
+            },
+          },
+          { xtype: 'component', itemId: 'conta', cls: 'iza-dica', html: 'Digite, cole ou passe o leitor no código de barras do DANFE.' },
+        ],
+        buttons: [
+          { text: 'Buscar', iconCls: 'iza-ico-buscar', handler: function () { buscar() } },
+          { text: 'Cancelar', iconCls: 'iza-ico-cancelar', handler: function () { w.destroy() } },
+        ],
+      })
+      function contar(v) {
+        var n = Iza.fmt.digitos(v || '').length
+        w.down('#conta').setHtml(n === 44 ? '<b style="color:#2a7d3b">44 números: pronta para buscar</b>' : n + ' de 44 números')
+      }
+      function buscar() {
+        var chave = Iza.fmt.digitos(w.down('#chave').getValue() || '')
+        if (chave.length !== 44)
+          return Ext.Msg.alert('Atenção', 'A chave tem 44 números (foram ' + chave.length + ').', function () { w.down('#chave').focus() })
+        w.setLoading('Buscando na SEFAZ... pode levar um minuto')
+        Iza.api.post('/aquisicoes', { chave: chave }).then(function (resposta) {
+          if (!w.destroyed) w.setLoading(false)
+          if (!resposta.success)
+            return Iza.api.falha(resposta, 'Erro ao buscar a nota.')
+          if (!w.destroyed) w.destroy()
+          Ext.toast('Nota nº ' + resposta.body.numero + ' importada', null, 'br')
+          conferir(resposta.body.id, carregar)
+        })
+      }
+      w.show()
+      w.down('#chave').focus(false, 100)
     }
 
     // importar: o seletor de arquivos (um ou vários XML); cada um vai para a API e o resultado aparece no fim
@@ -73,10 +115,10 @@ Iza.compras = (function () {
       layout: 'fit',
       items: [{
         xtype: 'grid', store: store, columnLines: true,
-        emptyText: '<div style="padding:16px;color:#888">Nenhuma nota. Use "Importar XML" para trazer a primeira.</div>',
+        emptyText: '<div style="padding:16px;color:#888">Nenhuma nota. Use "Buscar pela chave" para trazer a primeira.</div>',
         tbar: [
+          { text: 'Buscar pela chave', iconCls: 'iza-ico-buscar', tooltip: 'Traz a nota da SEFAZ pela chave de acesso (44 números do DANFE)', handler: porChave },
           { text: 'Importar XML', iconCls: 'iza-ico-novo', tooltip: 'Um ou vários arquivos XML de NF-e', handler: importar },
-          { text: 'Buscar pela chave', iconCls: 'iza-ico-buscar', disabled: true, tooltip: 'Na SEFAZ, com o certificado da empresa: em breve' },
           '-',
           {
             text: 'Conferir', iconCls: 'iza-ico-detalhar', handler: function () {

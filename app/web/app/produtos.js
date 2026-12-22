@@ -25,7 +25,8 @@ Iza.produtos = (function () {
     }, extra)
   }
 
-  function ficha() {
+  // compra = true (o vínculo da mercadoria): no lugar do preço de venda, o de compra, só leitura (#pCompra)
+  function ficha(compra) {
     return {
       xtype: 'tabpanel', itemId: 'ficha', plain: true, height: 330, deferredRender: false,
       defaults: { bodyPadding: 12, layout: 'anchor', scrollable: 'y', defaults: { anchor: '100%', labelWidth: 140 } },
@@ -36,7 +37,8 @@ Iza.produtos = (function () {
             { xtype: 'textfield', itemId: 'pNome', fieldLabel: 'Descrição *', maxLength: 120, enforceMaxLength: true, emptyText: 'como sai na tela e no cupom' },
             { xtype: 'textfield', itemId: 'pSku', fieldLabel: 'SKU', maxLength: 60, enforceMaxLength: true, emptyText: 'o código de barras que o caixa bipa' },
             combo('pUnidade', 'Unidade de medida *', Iza.UNIDADES.filter(function (u) { return u.cadastro && u.id !== 'DIA' && u.id !== 'HORA' }).map(function (u) { return [u.id, u.sigla + ' - ' + u.legenda] }), { anchor: '60%' }),
-            { xtype: 'izamoeda', itemId: 'pPreco', fieldLabel: 'Preço de venda', anchor: '60%' },
+            { xtype: 'izamoeda', itemId: 'pPreco', fieldLabel: 'Preço de venda', anchor: '60%', hidden: !!compra },
+            { xtype: 'displayfield', itemId: 'pCompra', fieldLabel: 'Preço de compra', hidden: !compra },
           ],
         },
         {
