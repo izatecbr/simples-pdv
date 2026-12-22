@@ -1,4 +1,4 @@
-package simplespdv.app.aquisicao;
+package simplespdv.app.fiscal;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,13 +15,14 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.function.Function;
 
 /**
  * O cliente do serviço de notas da IzaTec (izapay-nfe): tudo que é da SEFAZ (certificado, busca pela chave, leitura do
- * XML) é com ele; aqui chega a nota pronta. Configuração: NFE_URL e NFE_TOKEN (dados\nfe.txt).
+ * XML, emissão da NFC-e) é com ele; aqui chega a nota pronta. Configuração: NFE_URL e NFE_TOKEN (dados\nfe.txt).
  * Troca CNPJ + token por um acesso de 8h, guardado até perto de expirar; recusado (o serviço reiniciou): pede outro.
  */
 @Slf4j
@@ -45,33 +46,52 @@ public class IzapayNfe {
     }
 
     public NotaEntrada porChave(String cnpj, String chave) {
-        return chamar(cnpj, a -> enviar("/entradas", a, Map.of("chave", chave)));
+        return entrada(chamar(cnpj, a -> enviar("/entradas", a, Map.of("chave", chave), NotaEntrada.class)));
     }
 
     public NotaEntrada porXml(String cnpj, String xml) {
-        return chamar(cnpj, a -> enviar("/entradas/xml", a, Map.of("xml", xml)));
+        return entrada(chamar(cnpj, a -> enviar("/entradas/xml", a, Map.of("xml", xml), NotaEntrada.class)));
     }
 
-    private NotaEntrada enviar(String caminho, String acesso, Map<String, String> corpo) {
+    // a nota emitida. status: AU autorizada | RJ rejeitada (o motivo diz por quê) | DN denegada | PE sem resposta
+    public record NotaEmitida(Integer id, String ambiente, String serie, Long numero, String status, String chave, String protocolo,
+                              LocalDateTime autorizacao, String motivo) {
+    }
+
+    // a mesma operação enviada de novo devolve a nota que já existe: nunca saem duas da mesma venda
+    public NotaEmitida emitir(String cnpj, Map<String, Object> pedido) {
+        NotaEmitida nota = chamar(cnpj, a -> enviar("/notas", a, pedido, NotaEmitida.class));
+        if (nota == null || nota.status() == null)
+            throw outroEndereco();
+        return nota;
+    }
+
+    private static NotaEntrada entrada(NotaEntrada nota) {
+        if (nota == null || nota.chave() == null || nota.itens() == null)
+            throw outroEndereco();
+        return nota;
+    }
+
+    private static RegistroIncompativelException outroEndereco() {
+        return new RegistroIncompativelException("O endereço em NFE_URL não é o do serviço de notas: confira dados\\nfe.txt");
+    }
+
+    private <T> T enviar(String caminho, String acesso, Map<String, ?> corpo, Class<T> tipo) {
         return http.post().uri(caminho).header(HttpHeaders.AUTHORIZATION, "Bearer " + acesso)
-                .contentType(MediaType.APPLICATION_JSON).body(corpo).retrieve().body(NotaEntrada.class);
+                .contentType(MediaType.APPLICATION_JSON).body(corpo).retrieve().body(tipo);
     }
 
-    private NotaEntrada chamar(String cnpj, Function<String, NotaEntrada> chamada) {
+    private <T> T chamar(String cnpj, Function<String, T> chamada) {
         if (http == null || token.isEmpty())
             throw new RegistroIncompativelException("O serviço de notas não está configurado: informe NFE_URL e NFE_TOKEN em dados\\nfe.txt e reinicie");
         try {
-            NotaEntrada nota;
             try {
-                nota = chamada.apply(acesso(cnpj, false));
+                return chamada.apply(acesso(cnpj, false));
             } catch (RestClientResponseException e) {
                 if (e.getStatusCode().value() != 401)
                     throw e;
-                nota = chamada.apply(acesso(cnpj, true));
+                return chamada.apply(acesso(cnpj, true));
             }
-            if (nota == null || nota.chave() == null || nota.itens() == null)
-                throw new RegistroIncompativelException("O endereço em NFE_URL não é o do serviço de notas: confira dados\\nfe.txt");
-            return nota;
         } catch (RestClientResponseException e) {
             throw new RegistroIncompativelException(mensagem(e));
         } catch (RestClientException e) {
@@ -87,7 +107,7 @@ public class IzapayNfe {
         JsonNode r = http.post().uri("/acessos").contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("cnpj", cnpj, "token", token)).retrieve().body(JsonNode.class);
         if (r == null || !r.hasNonNull("acesso"))
-            throw new RegistroIncompativelException("O endereço em NFE_URL não é o do serviço de notas: confira dados\\nfe.txt");
+            throw outroEndereco();
         expiracao = OffsetDateTime.parse(r.get("expiracao").asString());
         cnpjDoAcesso = cnpj;
         acesso = r.get("acesso").asString();

@@ -1,4 +1,4 @@
-package simplespdv.app.aquisicao;
+package simplespdv.app.fiscal;
 
 import java.time.LocalDate;
 import java.util.List;

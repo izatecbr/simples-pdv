@@ -7,6 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import simplespdv.app.acesso.EmpresaEntity;
 import simplespdv.app.acesso.EmpresaService;
+import simplespdv.app.fiscal.IzapayNfe;
+import simplespdv.app.fiscal.NotaEntrada;
 import simplespdv.infra.business.RegistroIncompativelException;
 import simplespdv.infra.business.RegistroNaoLocalizadoException;
 import simplespdv.infra.util.Periodos;
