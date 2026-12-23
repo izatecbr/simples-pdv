@@ -269,10 +269,10 @@ Iza.pdv = (function () {
         return
       if (!resposta.success)
         return naoPagou(resposta.status.message)
-      if (resposta.body.status === 'SIMULADO')
-        return esperar(PAGAMENTO_SIMULADO).then(concluir)
       tef = resposta.body
       desenhar()
+      if (tef.status === 'SIMULADO')
+        return esperar(PAGAMENTO_SIMULADO).then(concluir)
       acompanhar(desta)
     })
   }
@@ -315,7 +315,7 @@ Iza.pdv = (function () {
         return
       if (!resposta.success) {
         passo = 'pagar'
-        aviso = ((resposta.status && resposta.status.message) || 'Não foi possível concluir a venda. Chame um atendente.') + (tef ? ' O pagamento será desfeito.' : '')
+        aviso = ((resposta.status && resposta.status.message) || 'Não foi possível concluir a venda. Chame um atendente.') + (tef && tef.id ? ' O pagamento será desfeito.' : '')
         return desenhar()
       }
       venda = resposta.body
@@ -442,7 +442,7 @@ Iza.pdv = (function () {
           return '<button type="button" data-acao="meio" data-meio="' + m.id + '"' + (m.desativado ? ' disabled' : '') + '>' + m.icone + '<b>' + m.nome + '</b></button>'
         }).join('') + '</div><button type="button" class="aa-leve" data-acao="voltar">Voltar para os produtos</button></div>'
     },
-    aguardando: function () { return girando('Aguardando o pagamento', meio.nome + ' · <b>' + real(total()) + '</b><br><small>' + (tef ? 'Siga as instruções na maquininha' : 'Preparando...') + '</small>') },
+    aguardando: function () { return girando('Aguardando o pagamento', meio.nome + ' · <b>' + real(total()) + '</b><br><small>' + (!tef ? 'Preparando...' : tef.id ? 'Siga as instruções na maquininha' : 'pagamento simulado') + '</small>') },
     concluindo: function () { return girando('Pagamento aprovado', 'Emitindo a sua nota...') },
     fim: function () {
       var n = venda.nota || {}
