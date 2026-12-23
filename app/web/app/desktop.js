@@ -35,6 +35,7 @@ Iza.desktop = (function () {
     { id: 'transferencias', grupo: 'Aquisição', titulo: 'Transferências', icone: 'transferencias', dica: 'O histórico do que saiu do depósito para a loja', atalho: true, todos: true },
     { id: 'pdv', grupo: 'Comercialização', titulo: 'Autoatendimento', icone: 'pdv', dica: 'A tela em que o cliente passa os produtos e paga', atalho: true, todos: true },
     { id: 'vendas', grupo: 'Comercialização', titulo: 'Vendas', icone: 'movimentacoes', dica: 'As vendas e a situação da nota de cada uma', atalho: true },
+    { id: 'maquininha', grupo: 'Comercialização', titulo: 'Maquininha', icone: 'maquininha', dica: 'As operações no PayGo: cobrança avulsa, cancelamento e o menu administrativo' },
     { id: 'desempenho', grupo: 'Comercialização', titulo: 'Desempenho', icone: 'performance', dica: 'As vendas mês a mês, os mais vendidos e quanto dura o estoque', atalho: true },
     { id: 'produtos', grupo: 'Comercialização', titulo: 'Produtos', icone: 'produtos', dica: 'O que a loja vende: preço, SKU e fiscal', atalho: true, todos: true },
     { id: 'empresa', grupo: 'Sistema', titulo: 'Empresa', icone: 'empresa', dica: 'Os dados da empresa (o destinatário das notas) e os usuários', atalho: true },
@@ -45,6 +46,8 @@ Iza.desktop = (function () {
 
   // ícones 48x48 em SVG (nenhum arquivo de imagem)
   var ICONES = {
+    maquininha: '<svg viewBox="0 0 48 48"><rect x="12" y="4" width="24" height="40" rx="4" fill="#2e343b"/><rect x="16" y="9" width="16" height="11" rx="1" fill="#5fd38a"/>'
+      + '<path d="M17 26h4M22 26h4M27 26h4M17 31h4M22 31h4M27 31h4" stroke="#c9ced4" stroke-width="3"/><path d="M17 37h4" stroke="#d9541e" stroke-width="3"/><path d="M27 37h4" stroke="#3aa856" stroke-width="3"/></svg>',
     pdv: '<svg viewBox="0 0 48 48"><rect x="6" y="26" width="36" height="16" rx="3" fill="#5b6470"/><rect x="10" y="30" width="28" height="3" rx="1" fill="#2e343b"/>'
       + '<rect x="12" y="6" width="24" height="18" rx="2" fill="#2e343b"/><rect x="15" y="9" width="18" height="12" fill="#5fd38a"/>'
       + '<path d="M18 15h7M18 18h11" stroke="#1d6b3a" stroke-width="2"/><rect x="21" y="24" width="6" height="3" fill="#5b6470"/>'

@@ -13,6 +13,7 @@ import simplespdv.app.acesso.UsuarioRepository;
 import simplespdv.app.comum.Data;
 import simplespdv.app.comum.Periodo;
 import simplespdv.app.fiscal.IzapayNfe;
+import simplespdv.app.tef.TefService;
 import simplespdv.infra.business.BusinessException;
 import simplespdv.infra.business.RegistroIncompativelException;
 import simplespdv.infra.business.RegistroNaoLocalizadoException;
@@ -23,7 +24,7 @@ import java.time.LocalTime;
 import java.util.*;
 
 /**
- * A venda do autoatendimento: o pagamento é aprovado na tela (por enquanto simulado: ainda não há TEF), a venda é gravada e o
+ * A venda do autoatendimento: o pagamento é aprovado na maquininha (TefService; desligada, é simulado), a venda é gravada e o
  * saldo baixa. A NFC-e vem depois, pelo serviço de notas (IzapayNfe): se falhar, a venda continua valendo e a nota pode ser
  * emitida de novo
  */
@@ -41,6 +42,7 @@ public class VendaService {
     private final EmpresaService empresaService;
     private final UsuarioRepository usuarioRepository;
     private final IzapayNfe izapayNfe;
+    private final TefService tefService;
     private final TransactionTemplate transacao;
     // o ambiente pedido ao serviço de notas (NFE_AMBIENTE em dados\nfe.txt): H homologação (padrão) | P produção. Se a empresa
     // estiver no outro lá, a nota é recusada: nada sai valendo sem querer (o pagamento ainda é simulado)
@@ -50,7 +52,8 @@ public class VendaService {
     public record ItemRequest(Integer produto, Double quantidade) {
     }
 
-    public record Pagamento(String meio, Double valor) {
+    // tef = a operação aprovada na maquininha
+    public record Pagamento(String meio, Double valor, Integer tef) {
     }
 
     // total = o que o cliente viu e pagou: se o preço mudou no meio, a venda é recusada. cpf e atendente (o id do usuário) = opcionais
@@ -136,6 +139,10 @@ public class VendaService {
             pagamento.setVenda(v);
             pagamento.setMeio(p.meio());
             pagamento.setValor(centavos(p.valor()));
+            if (tefService.ligado()) {
+                tefService.usar(p.tef(), p.meio(), pagamento.getValor());
+                pagamento.setTef(p.tef());
+            }
             v.getPagamentos().add(pagamento);
             pago += pagamento.getValor();
         }
@@ -231,7 +238,7 @@ public class VendaService {
         return new VendaResponse(v.getId(), v.getData().getDia(), v.getData().getHora(), v.getPeriodo(), v.getCpf(), v.getAtendente(), v.getTotal(),
                 v.isEstorno(), v.isIntegrada(), v.getNota(), v.getItens().stream()
                 .map(i -> new ItemResponse(i.getProduto(), i.getNome(), i.getQuantidade(), i.getPreco(), i.getTotal())).toList(),
-                v.getPagamentos().stream().map(p -> new Pagamento(p.getMeio(), p.getValor())).toList());
+                v.getPagamentos().stream().map(p -> new Pagamento(p.getMeio(), p.getValor(), p.getTef())).toList());
     }
 
     private static double centavos(double v) {

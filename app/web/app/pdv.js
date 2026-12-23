@@ -3,7 +3,7 @@
 //   venda      passa o código de barras; vê os itens e o total
 //   cpf        CPF na nota, se quiser
 //   pagar      escolhe Pix, Débito, Crédito ou Ticket
-//   aguardando o pagamento (simulado: 3 segundos e aprova, até o TEF entrar)
+//   aguardando o pagamento na maquininha (desligada, é simulado: 3 segundos e aprova)
 //   concluindo grava a venda (baixa o saldo) e emite a NFC-e
 //   fim        a nota na tela por alguns segundos e volta ao início para o próximo cliente
 // Alguém da loja entra no sistema e abre; dali em diante só se sai pelo Acessar (discreto, no início), com usuário e senha.
@@ -13,6 +13,7 @@ window.Iza = window.Iza || {}
 
 Iza.pdv = (function () {
   var PAGAMENTO_SIMULADO = 3000 // ms
+  var CONSULTA_PAGAMENTO = 1000 // ms
   var ESPERA_NOTA = 20000 // ms: passou disso, o cliente é liberado (a emissão continua no servidor)
   var FIM = 12 // segundos na tela final
   var SEM_USO = 60 // segundos sem ninguém tocar (e sem itens): volta ao início
@@ -29,7 +30,7 @@ Iza.pdv = (function () {
   ]
 
   var el = null // a tela aberta
-  var passo, codigo, itens, cpf, meio, aviso, venda, notaDemorou, qr, contagem, relogio, vigia, renovacao, ultimoToque
+  var passo, codigo, itens, cpf, meio, aviso, venda, notaDemorou, qr, tef, contagem, relogio, vigia, renovacao, ultimoToque
 
   var h = function (t) { return Iza.fmt.html(t) }
   var real = function (v) { return 'R$ ' + Iza.fmt.real(v) }
@@ -57,6 +58,7 @@ Iza.pdv = (function () {
     venda = null
     notaDemorou = false
     qr = ''
+    tef = null
     desenhar()
   }
 
@@ -260,8 +262,40 @@ Iza.pdv = (function () {
     meio = Ext.Array.findBy(MEIOS, function (m) { return m.id === escolhido })
     passo = 'aguardando'
     desenhar()
-    // SIMULADO: aqui entra a maquininha (TEF)
-    esperar(PAGAMENTO_SIMULADO).then(concluir)
+    tef = null
+    var desta = codigo
+    Iza.api.post('/tef', { meio: meio.id, valor: total() }).then(function (resposta) {
+      if (!el || codigo !== desta)
+        return
+      if (!resposta.success)
+        return naoPagou(resposta.status.message)
+      if (resposta.body.status === 'SIMULADO')
+        return esperar(PAGAMENTO_SIMULADO).then(concluir)
+      tef = resposta.body
+      desenhar()
+      acompanhar(desta)
+    })
+  }
+
+  // o cliente está na maquininha: sem prazo, até ela responder
+  function acompanhar(desta) {
+    esperar(CONSULTA_PAGAMENTO).then(function () { return Iza.api.get('/tef/' + tef.id) }).then(function (resposta) {
+      if (!el || codigo !== desta)
+        return
+      // sem resposta do servidor: continua perguntando
+      if (!resposta.success || resposta.body.status === 'EN')
+        return acompanhar(desta)
+      ultimoToque = Date.now()
+      if (resposta.body.status === 'AP')
+        return concluir()
+      naoPagou(resposta.body.mensagem)
+    })
+  }
+
+  function naoPagou(motivo) {
+    passo = 'pagar'
+    aviso = 'Pagamento não aprovado' + (motivo ? ': ' + motivo : '') + '. Tente de novo ou escolha outra forma.'
+    desenhar()
   }
 
   function concluir() {
@@ -270,7 +304,7 @@ Iza.pdv = (function () {
     passo = 'concluindo'
     desenhar()
     var dados = {
-      codigo: codigo, cpf: cpf || null, total: total(), pagamentos: [{ meio: meio.id, valor: total() }],
+      codigo: codigo, cpf: cpf || null, total: total(), pagamentos: [{ meio: meio.id, valor: total(), tef: tef && tef.id }],
       itens: itens.map(function (i) { return { produto: i.produto, quantidade: i.quantidade } }),
     }
     Iza.api.post('/vendas', dados).then(function (resposta) {
@@ -281,7 +315,7 @@ Iza.pdv = (function () {
         return
       if (!resposta.success) {
         passo = 'pagar'
-        aviso = (resposta.status && resposta.status.message) || 'Não foi possível concluir a venda. Chame um atendente.'
+        aviso = ((resposta.status && resposta.status.message) || 'Não foi possível concluir a venda. Chame um atendente.') + (tef ? ' O pagamento será desfeito.' : '')
         return desenhar()
       }
       venda = resposta.body
@@ -408,7 +442,7 @@ Iza.pdv = (function () {
           return '<button type="button" data-acao="meio" data-meio="' + m.id + '"' + (m.desativado ? ' disabled' : '') + '>' + m.icone + '<b>' + m.nome + '</b></button>'
         }).join('') + '</div><button type="button" class="aa-leve" data-acao="voltar">Voltar para os produtos</button></div>'
     },
-    aguardando: function () { return girando('Aguardando o pagamento', meio.nome + ' · <b>' + real(total()) + '</b><br><small>pagamento simulado</small>') },
+    aguardando: function () { return girando('Aguardando o pagamento', meio.nome + ' · <b>' + real(total()) + '</b><br><small>' + (tef ? 'Siga as instruções na maquininha' : 'Preparando...') + '</small>') },
     concluindo: function () { return girando('Pagamento aprovado', 'Emitindo a sua nota...') },
     fim: function () {
       var n = venda.nota || {}

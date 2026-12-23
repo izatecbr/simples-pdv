@@ -23,4 +23,7 @@ public class VendaPagamentoEntity {
     private VendaEntity venda;
     private String meio;
     private double valor;
+    // a operação da maquininha (nulo: simulado)
+    @Column(name = "tef_id")
+    private Integer tef;
 }
