@@ -12,4 +12,7 @@ public class ProdutoRequest {
     // por dia; nula = não muda
     private Double meta;
     private ProdutoFiscalRegistro fiscal;
+    // nulos = não mudam (no produto novo, não)
+    private Boolean fiscalHabilitado;
+    private Boolean habilitado;
 }

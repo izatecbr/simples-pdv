@@ -50,7 +50,8 @@ public class ProdutoService {
                 .orElseThrow(() -> new RegistroNaoLocalizadoException("Produto", id));
     }
 
-    // id nulo = novo. O saldo não muda por aqui; o preço de venda, só pelo administrador (sem ele, o novo nasce sem preço)
+    // id nulo = novo. O saldo não muda por aqui; o preço de venda, só pelo administrador (sem ele, o novo nasce sem preço).
+    // Habilitado, só sem pendência
     @Transactional
     public ProdutoEntity salvar(Integer id, ProdutoRequest dados) {
         if (dados == null || vazio(dados.getNome()))
@@ -79,13 +80,57 @@ public class ProdutoService {
         p.setSku(sku);
         p.setUnidade(unidade);
         p.setPreco(preco);
-        p.setFiscal(json.writeValueAsString(fiscal(dados.getFiscal(), sku)));
+        ProdutoFiscalRegistro fiscal = fiscal(dados.getFiscal(), sku);
+        p.getFiscal().setConteudo(json.writeValueAsString(fiscal));
+        if (dados.getFiscalHabilitado() != null)
+            p.getFiscal().setHabilitado(dados.getFiscalHabilitado());
+        if (fiscal.getNcm() == null)
+            p.getFiscal().setHabilitado(false);
         p.setEmpresa(empresa);
+        if (dados.getHabilitado() != null)
+            p.setHabilitado(dados.getHabilitado());
+        List<String> pendencias = pendencias(p, fiscal);
+        if (p.isHabilitado() && !pendencias.isEmpty())
+            throw new RegistroIncompativelException("Para ficar habilitado, falta: " + String.join(", ", pendencias));
+        reenviar(p);
         return repository.save(p);
     }
 
-    public ProdutoResponse resposta(ProdutoEntity p) {
-        ProdutoFiscalRegistro f = fiscal(p);
+    public record Pendente(Integer produto, String nome, String motivo) {
+    }
+
+    public record Habilitacao(int habilitados, List<Pendente> pendentes) {
+    }
+
+    // os revisados, de uma vez: o que ainda tem pendência fica como está, com o motivo
+    @Transactional
+    public Habilitacao habilitar(List<Integer> ids) {
+        if (ids == null || ids.isEmpty())
+            throw new RegistroIncompativelException("Selecione os produtos");
+        int habilitados = 0;
+        List<Pendente> pendentes = new ArrayList<>();
+        for (Integer id : ids) {
+            ProdutoEntity p = buscar(id);
+            List<String> pendencias = pendencias(p, fiscal(p));
+            if (!pendencias.isEmpty())
+                pendentes.add(new Pendente(p.getId(), p.getNome(), String.join(", ", pendencias)));
+            else if (!p.isHabilitado()) {
+                p.setHabilitado(true);
+                reenviar(p);
+                repository.save(p);
+                habilitados++;
+            }
+        }
+        return new Habilitacao(habilitados, pendentes);
+    }
+
+    // o cadastro mudou: vai de novo para o ERP e para a base comercial
+    private static void reenviar(ProdutoEntity p) {
+        p.setIntegrado(false);
+        p.setReplicado(false);
+    }
+
+    private static List<String> pendencias(ProdutoEntity p, ProdutoFiscalRegistro f) {
         List<String> pendencias = new ArrayList<>();
         if (p.getPreco() <= 0)
             pendencias.add("preço de venda");
@@ -93,12 +138,21 @@ public class ProdutoService {
             pendencias.add("SKU");
         if (f.getNcm() == null)
             pendencias.add("NCM");
-        return new ProdutoResponse(p.getId(), p.getNome(), p.getSku(), p.getUnidade(), p.getPreco(), p.getSaldo(), p.getMeta(), f, pendencias);
+        else if (!p.getFiscal().isHabilitado())
+            pendencias.add("habilitar o fiscal");
+        return pendencias;
+    }
+
+    public ProdutoResponse resposta(ProdutoEntity p) {
+        ProdutoFiscalRegistro f = fiscal(p);
+        return new ProdutoResponse(p.getId(), p.getNome(), p.getSku(), p.getUnidade(), p.getPreco(), p.getSaldo(), p.getMeta(), f,
+                p.getFiscal().isHabilitado(), p.isHabilitado(), pendencias(p, f));
     }
 
     public ProdutoFiscalRegistro fiscal(ProdutoEntity p) {
         try {
-            return p.getFiscal() == null ? new ProdutoFiscalRegistro() : json.readValue(p.getFiscal(), ProdutoFiscalRegistro.class);
+            String conteudo = p.getFiscal().getConteudo();
+            return conteudo == null ? new ProdutoFiscalRegistro() : json.readValue(conteudo, ProdutoFiscalRegistro.class);
         } catch (Exception e) {
             return new ProdutoFiscalRegistro();
         }

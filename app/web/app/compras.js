@@ -18,6 +18,10 @@ Iza.compras = (function () {
     return '<span style="display:inline-block;padding:1px 8px;border-radius:9px;font-weight:bold;color:' + x[0] + ';background:' + x[1] + '">' + x[2] + '</span>'
   }
   var qtd = function (v) { return Iza.fmt.quantidade(v || 0) }
+  // o que a importação deixou para uma pessoa ver
+  var revisar = function (nota) {
+    return (nota.novos ? ' · ' + nota.novos + ' produto(s) novo(s) para revisar em Produtos' : '') + (nota.semVinculo ? ' · ' + nota.semVinculo + ' item(ns) sem vínculo' : '')
+  }
 
   function abrir() {
     if (aberta && !aberta.destroyed) {
@@ -80,7 +84,7 @@ Iza.compras = (function () {
           if (!resposta.success)
             return Iza.api.falha(resposta, 'Erro ao buscar a nota.')
           if (!w.destroyed) w.destroy()
-          Ext.toast('Nota nº ' + resposta.body.numero + ' importada', null, 'br')
+          Ext.toast('Nota nº ' + resposta.body.numero + ' importada' + revisar(resposta.body), null, 'br')
           conferir(resposta.body.id, carregar)
         })
       }
@@ -103,7 +107,7 @@ Iza.compras = (function () {
         arquivos.reduce(function (anterior, arquivo) {
           return anterior.then(function () {
             return arquivo.text().then(function (xml) { return Iza.api.post('/aquisicoes/xml', { xml: xml }) }).then(function (resposta) {
-              resultados.push('<b>' + Iza.fmt.html(arquivo.name) + '</b>: ' + Iza.fmt.html(resposta.success ? resposta.status.message : (resposta.status && resposta.status.message) || 'erro'))
+              resultados.push('<b>' + Iza.fmt.html(arquivo.name) + '</b>: ' + Iza.fmt.html(resposta.success ? resposta.status.message + revisar(resposta.body) : (resposta.status && resposta.status.message) || 'erro'))
             })
           })
         }, Promise.resolve()).then(function () {
@@ -225,7 +229,7 @@ Iza.compras = (function () {
   }
 
   // os vínculos das mercadorias da nota: qual produto da loja é cada uma (a mercadoria repetida na nota aparece uma vez).
-  // Vincular todos: liga de uma vez as que têm produto com o mesmo código de barras e fator certo; as outras mostram o motivo
+  // a importação já vincula; aqui ficam as que faltaram. Vincular todos: tenta de novo, e as que não deram mostram o motivo
   function vinculos(id, depois) {
     var motivos = {}
     var store = Ext.create('Ext.data.Store', { fields: ['id', 'codigo', 'nome', 'unidade', 'eanUnidade', 'vinculo'] })
@@ -247,7 +251,7 @@ Iza.compras = (function () {
         buttons: [
           { xtype: 'tbtext', itemId: 'resultado', text: '' },
           '->',
-          { text: 'Vincular todos', itemId: 'todos', iconCls: 'iza-ico-gravar', disabled: true, tooltip: 'Liga as que já têm produto com o mesmo código de barras', handler: function () { todos() } },
+          { text: 'Vincular todos', itemId: 'todos', iconCls: 'iza-ico-gravar', disabled: true, tooltip: 'Liga ao produto com o mesmo código de barras ou cria o que não existe', handler: function () { todos() } },
           {
             text: 'Vincular', iconCls: 'iza-ico-alterar', handler: function () {
               var r = janela.down('grid').getSelection()[0]
@@ -289,7 +293,7 @@ Iza.compras = (function () {
           return Iza.api.falha(resposta, 'Erro ao vincular.')
         motivos = {}
         resposta.body.pendentes.forEach(function (p) { motivos[p.mercadoria] = p.motivo })
-        Ext.toast(resposta.body.vinculadas ? resposta.body.vinculadas + ' mercadoria(s) vinculada(s)' : 'Nenhuma pôde ser vinculada sozinha', null, 'br')
+        Ext.toast(resposta.body.vinculadas ? resposta.body.vinculadas + ' mercadoria(s) vinculada(s)' + (resposta.body.novos ? ' · ' + resposta.body.novos + ' produto(s) novo(s) para revisar' : '') : 'Nenhuma pôde ser vinculada sozinha', null, 'br')
         carregar()
       })
     }

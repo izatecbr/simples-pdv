@@ -12,6 +12,7 @@ import simplespdv.infra.security.Todos;
  *   GET  /produtos/{id}     um produto
  *   POST /produtos          inclui
  *   PUT  /produtos/{id}     altera
+ *   POST /produtos/habilitados   habilita os revisados {ids}; devolve os que ainda têm pendência
  */
 @Todos
 @RestController
@@ -33,6 +34,14 @@ public class ProdutoResource {
     @PostMapping
     public Response incluir(@RequestBody ProdutoRequest requisicao) {
         return ResponseFactory.ok(service.resposta(service.salvar(null, requisicao)), "Produto incluído");
+    }
+
+    public record HabilitadosRequest(java.util.List<Integer> ids) {
+    }
+
+    @PostMapping("/habilitados")
+    public Response habilitar(@RequestBody HabilitadosRequest requisicao) {
+        return ResponseFactory.ok(service.habilitar(requisicao.ids()));
     }
 
     @PutMapping("/{id}")

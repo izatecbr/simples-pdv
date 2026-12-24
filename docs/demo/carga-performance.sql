@@ -24,26 +24,26 @@ INSERT INTO "acesso"."tab_usuario" ("login", "nome", "senha", "meta") VALUES
 ('diego', 'Diego Rocha', '$2a$10$4dt5/oehBXGyNHGPHXu1H.J0zeRWZGECb3yPVjBMc9d1sNcqthShe', 3500);
 
 -- ─── produtos (o último, a vela, não vende: aparece como Parado no estoque) ───
-INSERT INTO "comercializacao"."tab_produto" ("nome", "sku", "unidade", "preco", "saldo", "meta", "empresa_id") VALUES
-('Pão Francês Pacote c/ 6', '2000000000015', 'UN', 5.5, 38, 3, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Leite Integral Bom Dia 1L', '2000000000022', 'UN', 5.99, 150, 5, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Refrigerante Cola Serrana 2L', '2000000000039', 'UN', 8.99, 25, 5, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Refrigerante Guaraná Serrana Lata', '2000000000046', 'UN', 3.99, 420, 7, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Água Mineral Fonte Clara 500ml', '2000000000053', 'UN', 2.5, 18, 13, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Cerveja Barão Lata 350ml', '2000000000060', 'UN', 4.49, 600, 10, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Café Torrado Alvorada 500g', '2000000000077', 'UN', 17.9, 90, 1, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Biscoito Recheado Kiko 130g', '2000000000084', 'UN', 3.49, 160, 2, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Salgadinho Crocante Zuca 90g', '2000000000091', 'UN', 6.99, 12, 3, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Chocolate Cacau Real 90g', '2000000000107', 'UN', 7.49, 140, 2, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Arroz Branco Colheita 5kg', '2000000000114', 'UN', 27.9, 60, 1, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Feijão Carioca Colheita 1kg', '2000000000121', 'UN', 8.49, 75, 1, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Macarrão Instantâneo Zás 80g', '2000000000138', 'UN', 2.29, 240, 2, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Sorvete Geladinho 1,5L', '2000000000145', 'UN', 21.9, 30, 2, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Sabão em Pó Limpinho 800g', '2000000000152', 'UN', 12.9, 45, 0, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Detergente Limpinho 500ml', '2000000000169', 'UN', 2.79, 130, 0, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Energético Turbo 250ml', '2000000000176', 'UN', 8.9, 110, 0, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Panetone Natalino Alvorada 400g', '2000000000183', 'UN', 19.9, 20, 0, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Vela Aromática Jardim', '2000000000190', 'UN', 14.9, 24, 0, (SELECT MIN("id") FROM "acesso"."tab_empresa"));
+INSERT INTO "comercializacao"."tab_produto" ("nome", "sku", "unidade", "preco", "saldo", "meta", "habilitado", "empresa_id") VALUES
+('Pão Francês Pacote c/ 6', '2000000000015', 'UN', 5.5, 38, 3, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Leite Integral Bom Dia 1L', '2000000000022', 'UN', 5.99, 150, 5, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Refrigerante Cola Serrana 2L', '2000000000039', 'UN', 8.99, 25, 5, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Refrigerante Guaraná Serrana Lata', '2000000000046', 'UN', 3.99, 420, 7, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Água Mineral Fonte Clara 500ml', '2000000000053', 'UN', 2.5, 18, 13, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Cerveja Barão Lata 350ml', '2000000000060', 'UN', 4.49, 600, 10, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Café Torrado Alvorada 500g', '2000000000077', 'UN', 17.9, 90, 1, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Biscoito Recheado Kiko 130g', '2000000000084', 'UN', 3.49, 160, 2, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Salgadinho Crocante Zuca 90g', '2000000000091', 'UN', 6.99, 12, 3, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Chocolate Cacau Real 90g', '2000000000107', 'UN', 7.49, 140, 2, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Arroz Branco Colheita 5kg', '2000000000114', 'UN', 27.9, 60, 1, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Feijão Carioca Colheita 1kg', '2000000000121', 'UN', 8.49, 75, 1, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Macarrão Instantâneo Zás 80g', '2000000000138', 'UN', 2.29, 240, 2, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Sorvete Geladinho 1,5L', '2000000000145', 'UN', 21.9, 30, 2, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Sabão em Pó Limpinho 800g', '2000000000152', 'UN', 12.9, 45, 0, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Detergente Limpinho 500ml', '2000000000169', 'UN', 2.79, 130, 0, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Energético Turbo 250ml', '2000000000176', 'UN', 8.9, 110, 0, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Panetone Natalino Alvorada 400g', '2000000000183', 'UN', 19.9, 20, 0, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Vela Aromática Jardim', '2000000000190', 'UN', 14.9, 24, 0, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa"));
 
 -- ─── JAN.26: 506 vendas ───
 INSERT INTO "comercializacao"."tab_venda" ("codigo", "dt_dia", "dt_hora", "per_numero", "per_legenda", "total", "atendente_id", "empresa_id")
@@ -556,8 +556,8 @@ SELECT x."codigo", CAST(x."dia" AS date), CAST(x."hora" AS time), 2601, 'JAN.26'
 ('DEMO-00505', '2026-01-31', '18:38:21', 8.90, 'bruno'),
 ('DEMO-00506', '2026-01-31', '19:12:09', 30.94, 'carla')
   ) AS x("codigo", "dia", "hora", "total", "login") LEFT JOIN "acesso"."tab_usuario" u ON u."login" = x."login";
-INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor")
-SELECT v."id", x."meio", v."total" FROM (VALUES
+INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor", "dt_dia", "dt_hora")
+SELECT v."id", x."meio", v."total", v."dt_dia", v."dt_hora" FROM (VALUES
 ('DEMO-00001', 'PIX'), ('DEMO-00002', 'PIX'), ('DEMO-00003', 'PIX'), ('DEMO-00004', 'DEBITO'), ('DEMO-00005', 'CREDITO'), ('DEMO-00006', 'CREDITO'),
 ('DEMO-00007', 'PIX'), ('DEMO-00008', 'PIX'), ('DEMO-00009', 'DEBITO'), ('DEMO-00010', 'DEBITO'), ('DEMO-00011', 'DEBITO'), ('DEMO-00012', 'PIX'),
 ('DEMO-00013', 'DEBITO'), ('DEMO-00014', 'DEBITO'), ('DEMO-00015', 'CREDITO'), ('DEMO-00016', 'DEBITO'), ('DEMO-00017', 'PIX'), ('DEMO-00018', 'DEBITO'),
@@ -1411,8 +1411,8 @@ SELECT x."codigo", CAST(x."dia" AS date), CAST(x."hora" AS time), 2602, 'FEV.26'
 ('DEMO-01010', '2026-02-28', '19:29:25', 31.85, 'carla'),
 ('DEMO-01011', '2026-02-28', '21:53:43', 23.47, 'carla')
   ) AS x("codigo", "dia", "hora", "total", "login") LEFT JOIN "acesso"."tab_usuario" u ON u."login" = x."login";
-INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor")
-SELECT v."id", x."meio", v."total" FROM (VALUES
+INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor", "dt_dia", "dt_hora")
+SELECT v."id", x."meio", v."total", v."dt_dia", v."dt_hora" FROM (VALUES
 ('DEMO-00507', 'DEBITO'), ('DEMO-00508', 'DEBITO'), ('DEMO-00509', 'CREDITO'), ('DEMO-00510', 'PIX'), ('DEMO-00511', 'DEBITO'), ('DEMO-00512', 'CREDITO'),
 ('DEMO-00513', 'PIX'), ('DEMO-00514', 'CREDITO'), ('DEMO-00515', 'DEBITO'), ('DEMO-00516', 'CREDITO'), ('DEMO-00517', 'PIX'), ('DEMO-00518', 'DEBITO'),
 ('DEMO-00519', 'PIX'), ('DEMO-00520', 'DEBITO'), ('DEMO-00521', 'DEBITO'), ('DEMO-00522', 'CREDITO'), ('DEMO-00523', 'DEBITO'), ('DEMO-00524', 'PIX'),
@@ -2216,8 +2216,8 @@ SELECT x."codigo", CAST(x."dia" AS date), CAST(x."hora" AS time), 2603, 'MAR.26'
 ('DEMO-01467', '2026-03-31', '19:18:30', 3.49, 'bruno'),
 ('DEMO-01468', '2026-03-31', '19:55:11', 17.98, 'bruno')
   ) AS x("codigo", "dia", "hora", "total", "login") LEFT JOIN "acesso"."tab_usuario" u ON u."login" = x."login";
-INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor")
-SELECT v."id", x."meio", v."total" FROM (VALUES
+INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor", "dt_dia", "dt_hora")
+SELECT v."id", x."meio", v."total", v."dt_dia", v."dt_hora" FROM (VALUES
 ('DEMO-01012', 'DEBITO'), ('DEMO-01013', 'DEBITO'), ('DEMO-01014', 'DEBITO'), ('DEMO-01015', 'DEBITO'), ('DEMO-01016', 'DEBITO'), ('DEMO-01017', 'CREDITO'),
 ('DEMO-01018', 'DEBITO'), ('DEMO-01019', 'DEBITO'), ('DEMO-01020', 'DEBITO'), ('DEMO-01021', 'CREDITO'), ('DEMO-01022', 'PIX'), ('DEMO-01023', 'PIX'),
 ('DEMO-01024', 'CREDITO'), ('DEMO-01025', 'CREDITO'), ('DEMO-01026', 'PIX'), ('DEMO-01027', 'DEBITO'), ('DEMO-01028', 'DEBITO'), ('DEMO-01029', 'DEBITO'),
@@ -2987,8 +2987,8 @@ SELECT x."codigo", CAST(x."dia" AS date), CAST(x."hora" AS time), 2604, 'ABR.26'
 ('DEMO-01914', '2026-04-30', '19:58:17', 47.43, 'bruno'),
 ('DEMO-01915', '2026-04-30', '20:11:20', 23.40, '')
   ) AS x("codigo", "dia", "hora", "total", "login") LEFT JOIN "acesso"."tab_usuario" u ON u."login" = x."login";
-INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor")
-SELECT v."id", x."meio", v."total" FROM (VALUES
+INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor", "dt_dia", "dt_hora")
+SELECT v."id", x."meio", v."total", v."dt_dia", v."dt_hora" FROM (VALUES
 ('DEMO-01469', 'PIX'), ('DEMO-01470', 'DEBITO'), ('DEMO-01471', 'CREDITO'), ('DEMO-01472', 'CREDITO'), ('DEMO-01473', 'DEBITO'), ('DEMO-01474', 'CREDITO'),
 ('DEMO-01475', 'PIX'), ('DEMO-01476', 'DEBITO'), ('DEMO-01477', 'DEBITO'), ('DEMO-01478', 'PIX'), ('DEMO-01479', 'PIX'), ('DEMO-01480', 'DEBITO'),
 ('DEMO-01481', 'PIX'), ('DEMO-01482', 'DEBITO'), ('DEMO-01483', 'CREDITO'), ('DEMO-01484', 'CREDITO'), ('DEMO-01485', 'DEBITO'), ('DEMO-01486', 'CREDITO'),
@@ -3775,8 +3775,8 @@ SELECT x."codigo", CAST(x."dia" AS date), CAST(x."hora" AS time), 2605, 'MAI.26'
 ('DEMO-02390', '2026-05-31', '20:03:26', 8.99, 'carla'),
 ('DEMO-02391', '2026-05-31', '20:31:36', 27.90, 'carla')
   ) AS x("codigo", "dia", "hora", "total", "login") LEFT JOIN "acesso"."tab_usuario" u ON u."login" = x."login";
-INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor")
-SELECT v."id", x."meio", v."total" FROM (VALUES
+INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor", "dt_dia", "dt_hora")
+SELECT v."id", x."meio", v."total", v."dt_dia", v."dt_hora" FROM (VALUES
 ('DEMO-01916', 'PIX'), ('DEMO-01917', 'DEBITO'), ('DEMO-01918', 'PIX'), ('DEMO-01919', 'PIX'), ('DEMO-01920', 'PIX'), ('DEMO-01921', 'DEBITO'),
 ('DEMO-01922', 'PIX'), ('DEMO-01923', 'DEBITO'), ('DEMO-01924', 'DEBITO'), ('DEMO-01925', 'CREDITO'), ('DEMO-01926', 'PIX'), ('DEMO-01927', 'PIX'),
 ('DEMO-01928', 'PIX'), ('DEMO-01929', 'CREDITO'), ('DEMO-01930', 'PIX'), ('DEMO-01931', 'CREDITO'), ('DEMO-01932', 'DEBITO'), ('DEMO-01933', 'PIX'),
@@ -4536,8 +4536,8 @@ SELECT x."codigo", CAST(x."dia" AS date), CAST(x."hora" AS time), 2606, 'JUN.26'
 ('DEMO-02821', '2026-06-30', '19:31:40', 24.40, 'bruno'),
 ('DEMO-02822', '2026-06-30', '19:53:13', 5.99, '')
   ) AS x("codigo", "dia", "hora", "total", "login") LEFT JOIN "acesso"."tab_usuario" u ON u."login" = x."login";
-INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor")
-SELECT v."id", x."meio", v."total" FROM (VALUES
+INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor", "dt_dia", "dt_hora")
+SELECT v."id", x."meio", v."total", v."dt_dia", v."dt_hora" FROM (VALUES
 ('DEMO-02392', 'CREDITO'), ('DEMO-02393', 'DEBITO'), ('DEMO-02394', 'DEBITO'), ('DEMO-02395', 'CREDITO'), ('DEMO-02396', 'CREDITO'), ('DEMO-02397', 'CREDITO'),
 ('DEMO-02398', 'PIX'), ('DEMO-02399', 'CREDITO'), ('DEMO-02400', 'CREDITO'), ('DEMO-02401', 'DEBITO'), ('DEMO-02402', 'DEBITO'), ('DEMO-02403', 'DEBITO'),
 ('DEMO-02404', 'CREDITO'), ('DEMO-02405', 'PIX'), ('DEMO-02406', 'PIX'), ('DEMO-02407', 'DEBITO'), ('DEMO-02408', 'CREDITO'), ('DEMO-02409', 'DEBITO'),
@@ -5296,8 +5296,8 @@ SELECT x."codigo", CAST(x."dia" AS date), CAST(x."hora" AS time), 2607, 'JUL.26'
 ('DEMO-03282', '2026-07-31', '18:36:16', 25.77, 'bruno'),
 ('DEMO-03283', '2026-07-31', '18:56:49', 16.97, 'carla')
   ) AS x("codigo", "dia", "hora", "total", "login") LEFT JOIN "acesso"."tab_usuario" u ON u."login" = x."login";
-INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor")
-SELECT v."id", x."meio", v."total" FROM (VALUES
+INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor", "dt_dia", "dt_hora")
+SELECT v."id", x."meio", v."total", v."dt_dia", v."dt_hora" FROM (VALUES
 ('DEMO-02823', 'DEBITO'), ('DEMO-02824', 'PIX'), ('DEMO-02825', 'PIX'), ('DEMO-02826', 'CREDITO'), ('DEMO-02827', 'PIX'), ('DEMO-02828', 'DEBITO'),
 ('DEMO-02829', 'PIX'), ('DEMO-02830', 'PIX'), ('DEMO-02831', 'CREDITO'), ('DEMO-02832', 'CREDITO'), ('DEMO-02833', 'PIX'), ('DEMO-02834', 'DEBITO'),
 ('DEMO-02835', 'CREDITO'), ('DEMO-02836', 'PIX'), ('DEMO-02837', 'DEBITO'), ('DEMO-02838', 'PIX'), ('DEMO-02839', 'DEBITO'), ('DEMO-02840', 'DEBITO'),
@@ -6098,8 +6098,8 @@ SELECT x."codigo", CAST(x."dia" AS date), CAST(x."hora" AS time), 2608, 'AGO.26'
 ('DEMO-03759', '2026-08-31', '19:28:24', 7.49, 'carla'),
 ('DEMO-03760', '2026-08-31', '19:29:55', 33.68, 'carla')
   ) AS x("codigo", "dia", "hora", "total", "login") LEFT JOIN "acesso"."tab_usuario" u ON u."login" = x."login";
-INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor")
-SELECT v."id", x."meio", v."total" FROM (VALUES
+INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor", "dt_dia", "dt_hora")
+SELECT v."id", x."meio", v."total", v."dt_dia", v."dt_hora" FROM (VALUES
 ('DEMO-03284', 'CREDITO'), ('DEMO-03285', 'PIX'), ('DEMO-03286', 'DEBITO'), ('DEMO-03287', 'CREDITO'), ('DEMO-03288', 'CREDITO'), ('DEMO-03289', 'PIX'),
 ('DEMO-03290', 'DEBITO'), ('DEMO-03291', 'PIX'), ('DEMO-03292', 'CREDITO'), ('DEMO-03293', 'DEBITO'), ('DEMO-03294', 'DEBITO'), ('DEMO-03295', 'CREDITO'),
 ('DEMO-03296', 'CREDITO'), ('DEMO-03297', 'DEBITO'), ('DEMO-03298', 'DEBITO'), ('DEMO-03299', 'PIX'), ('DEMO-03300', 'PIX'), ('DEMO-03301', 'PIX'),
@@ -6928,8 +6928,8 @@ SELECT x."codigo", CAST(x."dia" AS date), CAST(x."hora" AS time), 2609, 'SET.26'
 ('DEMO-04252', '2026-09-30', '18:43:19', 7.49, ''),
 ('DEMO-04253', '2026-09-30', '19:44:07', 25.47, '')
   ) AS x("codigo", "dia", "hora", "total", "login") LEFT JOIN "acesso"."tab_usuario" u ON u."login" = x."login";
-INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor")
-SELECT v."id", x."meio", v."total" FROM (VALUES
+INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor", "dt_dia", "dt_hora")
+SELECT v."id", x."meio", v."total", v."dt_dia", v."dt_hora" FROM (VALUES
 ('DEMO-03761', 'DEBITO'), ('DEMO-03762', 'CREDITO'), ('DEMO-03763', 'CREDITO'), ('DEMO-03764', 'PIX'), ('DEMO-03765', 'CREDITO'), ('DEMO-03766', 'PIX'),
 ('DEMO-03767', 'DEBITO'), ('DEMO-03768', 'DEBITO'), ('DEMO-03769', 'PIX'), ('DEMO-03770', 'PIX'), ('DEMO-03771', 'PIX'), ('DEMO-03772', 'PIX'),
 ('DEMO-03773', 'PIX'), ('DEMO-03774', 'PIX'), ('DEMO-03775', 'DEBITO'), ('DEMO-03776', 'DEBITO'), ('DEMO-03777', 'PIX'), ('DEMO-03778', 'DEBITO'),
@@ -7838,8 +7838,8 @@ SELECT x."codigo", CAST(x."dia" AS date), CAST(x."hora" AS time), 2610, 'OUT.26'
 ('DEMO-04821', '2026-10-31', '20:00:13', 8.90, 'carla'),
 ('DEMO-04822', '2026-10-31', '20:53:53', 26.80, '')
   ) AS x("codigo", "dia", "hora", "total", "login") LEFT JOIN "acesso"."tab_usuario" u ON u."login" = x."login";
-INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor")
-SELECT v."id", x."meio", v."total" FROM (VALUES
+INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor", "dt_dia", "dt_hora")
+SELECT v."id", x."meio", v."total", v."dt_dia", v."dt_hora" FROM (VALUES
 ('DEMO-04254', 'DEBITO'), ('DEMO-04255', 'DEBITO'), ('DEMO-04256', 'PIX'), ('DEMO-04257', 'CREDITO'), ('DEMO-04258', 'CREDITO'), ('DEMO-04259', 'DEBITO'),
 ('DEMO-04260', 'PIX'), ('DEMO-04261', 'PIX'), ('DEMO-04262', 'PIX'), ('DEMO-04263', 'DEBITO'), ('DEMO-04264', 'PIX'), ('DEMO-04265', 'DEBITO'),
 ('DEMO-04266', 'DEBITO'), ('DEMO-04267', 'PIX'), ('DEMO-04268', 'DEBITO'), ('DEMO-04269', 'CREDITO'), ('DEMO-04270', 'PIX'), ('DEMO-04271', 'CREDITO'),
@@ -8794,8 +8794,8 @@ SELECT x."codigo", CAST(x."dia" AS date), CAST(x."hora" AS time), 2611, 'NOV.26'
 ('DEMO-05384', '2026-11-30', '18:14:07', 68.78, ''),
 ('DEMO-05385', '2026-11-30', '18:17:45', 31.44, 'bruno')
   ) AS x("codigo", "dia", "hora", "total", "login") LEFT JOIN "acesso"."tab_usuario" u ON u."login" = x."login";
-INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor")
-SELECT v."id", x."meio", v."total" FROM (VALUES
+INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor", "dt_dia", "dt_hora")
+SELECT v."id", x."meio", v."total", v."dt_dia", v."dt_hora" FROM (VALUES
 ('DEMO-04823', 'CREDITO'), ('DEMO-04824', 'PIX'), ('DEMO-04825', 'PIX'), ('DEMO-04826', 'CREDITO'), ('DEMO-04827', 'PIX'), ('DEMO-04828', 'PIX'),
 ('DEMO-04829', 'PIX'), ('DEMO-04830', 'PIX'), ('DEMO-04831', 'PIX'), ('DEMO-04832', 'PIX'), ('DEMO-04833', 'CREDITO'), ('DEMO-04834', 'DEBITO'),
 ('DEMO-04835', 'PIX'), ('DEMO-04836', 'CREDITO'), ('DEMO-04837', 'CREDITO'), ('DEMO-04838', 'DEBITO'), ('DEMO-04839', 'DEBITO'), ('DEMO-04840', 'DEBITO'),
@@ -9659,8 +9659,8 @@ SELECT x."codigo", CAST(x."dia" AS date), CAST(x."hora" AS time), 2612, 'DEZ.26'
 ('DEMO-05865', '2026-12-22', '13:13:41', 48.39, 'ana'),
 ('DEMO-05866', '2026-12-22', '13:56:47', 39.37, 'ana')
   ) AS x("codigo", "dia", "hora", "total", "login") LEFT JOIN "acesso"."tab_usuario" u ON u."login" = x."login";
-INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor")
-SELECT v."id", x."meio", v."total" FROM (VALUES
+INSERT INTO "comercializacao"."tab_venda_pagamento" ("venda_id", "meio", "valor", "dt_dia", "dt_hora")
+SELECT v."id", x."meio", v."total", v."dt_dia", v."dt_hora" FROM (VALUES
 ('DEMO-05386', 'PIX'), ('DEMO-05387', 'PIX'), ('DEMO-05388', 'DEBITO'), ('DEMO-05389', 'CREDITO'), ('DEMO-05390', 'CREDITO'), ('DEMO-05391', 'CREDITO'),
 ('DEMO-05392', 'CREDITO'), ('DEMO-05393', 'DEBITO'), ('DEMO-05394', 'CREDITO'), ('DEMO-05395', 'CREDITO'), ('DEMO-05396', 'PIX'), ('DEMO-05397', 'CREDITO'),
 ('DEMO-05398', 'CREDITO'), ('DEMO-05399', 'PIX'), ('DEMO-05400', 'DEBITO'), ('DEMO-05401', 'DEBITO'), ('DEMO-05402', 'CREDITO'), ('DEMO-05403', 'DEBITO'),

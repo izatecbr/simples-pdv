@@ -23,6 +23,9 @@ public class VendaPagamentoEntity {
     private VendaEntity venda;
     private String meio;
     private double valor;
+    // quando entrou (o da venda) ou saiu (o do estorno, com o valor negativo)
+    @Embedded
+    private simplespdv.app.comum.Data data;
     // a operação da maquininha (nulo: simulado)
     @Column(name = "tef_id")
     private Integer tef;

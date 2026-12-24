@@ -44,7 +44,7 @@ public class MercadoriaService {
     public record Pendente(Integer mercadoria, String motivo) {
     }
 
-    public record VinculoAutomatico(int vinculadas, List<Pendente> pendentes) {
+    public record VinculoAutomatico(int vinculadas, int novos, List<Pendente> pendentes) {
     }
 
     public List<MercadoriaResponse> listar(String termo, boolean semVinculo) {
@@ -83,10 +83,11 @@ public class MercadoriaService {
         return resposta(repository.save(m), vinculos.cache());
     }
 
-    // tenta vincular as que ainda não têm produto, sem criar nenhum. Devolve o motivo de cada uma que ficou sem
+    // vincula as que ainda não têm produto ao que já existe (que não muda) ou a um novo, que espera a revisão. Devolve o
+    // motivo de cada uma que ficou sem
     @Transactional
     public VinculoAutomatico vincularTodas(Collection<MercadoriaEntity> mercadorias) {
-        int vinculadas = 0;
+        int vinculadas = 0, novos = 0;
         List<Pendente> pendentes = new ArrayList<>();
         for (MercadoriaEntity m : mercadorias) {
             if (m.vinculada())
@@ -96,10 +97,12 @@ public class MercadoriaService {
                 pendentes.add(new Pendente(m.getId(), a.motivo()));
                 continue;
             }
-            vincular(m.getId(), new VinculoRequest(a.produto(), null, a.fator()));
+            vincular(m.getId(), new VinculoRequest(a.produto(), a.novo(), a.fator()));
             vinculadas++;
+            if (a.novo() != null)
+                novos++;
         }
-        return new VinculoAutomatico(vinculadas, pendentes);
+        return new VinculoAutomatico(vinculadas, novos, pendentes);
     }
 
     @Transactional

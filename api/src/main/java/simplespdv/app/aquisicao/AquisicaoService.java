@@ -23,7 +23,8 @@ import java.util.Objects;
  * As notas de compra (aquisições), em duas etapas:
  *   importar: pela chave de acesso ou pelo arquivo XML. A SEFAZ e a leitura do XML são do serviço de notas (IzapayNfe),
  *     que devolve a nota pronta. A mesma chave nunca entra duas vezes. O fornecedor e as mercadorias são encontrados
- *     (pelo CNPJ e pelo código do item no fornecedor) ou criados; o saldo não mexe.
+ *     (pelo CNPJ e pelo código do item no fornecedor) ou criados; o saldo não mexe. As mercadorias já são vinculadas ao
+ *     produto que existe ou a um novo, não habilitado, que espera a revisão em Produtos.
  *   concluir: o conferente bateu a nota com o que chegou; soma a quantidade no saldo de cada mercadoria e o custo passa
  *     a ser o da nota.
  * O lote e a validade dos itens são informados à parte (gravarLotes), antes ou depois de concluir.
@@ -43,8 +44,9 @@ public class AquisicaoService {
     private final IzapayNfe izapayNfe;
     private final TransactionTemplate transacao;
 
+    // novos = os produtos que esta importação criou
     public record AquisicaoResumo(Integer id, String chave, Long numero, String serie, LocalDate emissao, String fornecedor,
-                                  String fornecedorCnpj, double total, int itens, long semVinculo, String situacao) {
+                                  String fornecedorCnpj, double total, int itens, long semVinculo, String situacao, int novos) {
     }
 
     public record ItemResponse(Integer id, double quantidade, double preco, double total, Lote lote,
@@ -153,8 +155,10 @@ public class AquisicaoService {
             a.getItens().add(item);
         }
         repository.save(a);
-        log.info("Nota de compra {} importada: nº {} de {}, {} itens", nota.chave(), nota.numero(), fornecedor.getNome(), nota.itens().size());
-        return resumo(a);
+        var vinculo = mercadoriaService.vincularTodas(a.getItens().stream().map(AquisicaoItemEntity::getMercadoria).distinct().toList());
+        log.info("Nota de compra {} importada: nº {} de {}, {} itens, {} produto(s) novo(s), {} sem vínculo", nota.chave(), nota.numero(),
+                fornecedor.getNome(), nota.itens().size(), vinculo.novos(), vinculo.pendentes().size());
+        return resumo(a, vinculo.novos());
     }
 
     @Transactional
@@ -175,7 +179,7 @@ public class AquisicaoService {
         return resumo(a);
     }
 
-    // vincula de uma vez as mercadorias da nota ao produto com o mesmo código de barras (a repetida na nota conta uma vez)
+    // o mesmo vínculo da importação, para as que ficaram sem (a repetida na nota conta uma vez)
     @Transactional
     public MercadoriaService.VinculoAutomatico vincularTodas(Integer id) {
         AquisicaoEntity a = buscar(id);
@@ -207,9 +211,13 @@ public class AquisicaoService {
     }
 
     private AquisicaoResumo resumo(AquisicaoEntity a) {
+        return resumo(a, 0);
+    }
+
+    private AquisicaoResumo resumo(AquisicaoEntity a, int novos) {
         long semVinculo = a.getItens().stream().filter(i -> !i.getMercadoria().vinculada()).count();
         return new AquisicaoResumo(a.getId(), a.getChave(), a.getNumero(), a.getSerie(), a.getEmissao(), a.getFornecedor().getNome(),
-                a.getFornecedor().getCnpj(), a.getTotal(), a.getItens().size(), semVinculo, a.getSituacao());
+                a.getFornecedor().getCnpj(), a.getTotal(), a.getItens().size(), semVinculo, a.getSituacao(), novos);
     }
 
     private AquisicaoEntity buscar(Integer id) {

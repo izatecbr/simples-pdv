@@ -28,7 +28,7 @@ public class VendaEntity {
     private String cpf;
     private double total;
     // foi estornada: os pagamentos se repetem com o valor negativo
-    private boolean estorno;
+    private boolean estornada;
     // já foi enviada ao ERP
     private boolean integrada;
     @Embedded

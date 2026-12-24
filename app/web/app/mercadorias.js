@@ -166,7 +166,7 @@ Iza.mercadorias = (function () {
       campo('gravar').setText(proposta.vinculada ? 'Gravar' : p ? 'Vincular' : 'Criar e vincular')
       if (!p)
         aviso('#1d4f85', '#e3eefa', proposta.novo.sku
-          ? 'Nenhum produto tem o SKU <b>' + Iza.fmt.html(proposta.novo.sku) + '</b>: será criado um <b>novo</b>. Confira o fator; o nome e o preço de venda você ajusta em Produtos.'
+          ? 'Nenhum produto tem o SKU <b>' + Iza.fmt.html(proposta.novo.sku) + '</b>: será criado um <b>novo</b>. Confira o fator; o preço de venda e o Habilitado ficam em Produtos.'
           : 'Esta mercadoria veio <b>sem código de barras</b>. Se o produto já existe, escolha na busca; senão, será criado um <b>novo</b>.')
       else {
         var ncm = (p.fiscal || {}).ncm

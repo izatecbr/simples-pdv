@@ -57,10 +57,10 @@ public class Vinculos {
         return produto;
     }
 
-    // o vínculo que dá para fazer sem ninguém conferir; quando não dá, o motivo
-    public record Automatico(Integer produto, Double fator, String motivo) {
+    // o vínculo que dá para fazer sem ninguém conferir (produto ou, se ainda não existe, novo); quando não dá, o motivo
+    public record Automatico(Integer produto, ProdutoRequest novo, Double fator, String motivo) {
         private static Automatico nao(String motivo) {
-            return new Automatico(null, null, motivo);
+            return new Automatico(null, null, null, motivo);
         }
     }
 
@@ -68,17 +68,20 @@ public class Vinculos {
         if (m.getEan() == null && m.getEanUnidade() == null)
             return Automatico.nao("nota sem código de barras");
         ProdutoEntity p = existente(m).orElse(null);
-        if (p == null)
-            return Automatico.nao("produto ainda não existe");
+        // sem o código da unidade, o produto nasceria sem SKU e se repetiria na próxima compra
+        if (p == null && m.getEanUnidade() == null)
+            return Automatico.nao("nota sem o código de barras da unidade");
         Double fator = fatorSugerido(m);
         if (fator == null)
             return Automatico.nao("a nota não diz o fator (1 " + m.getUnidade() + " = ?)");
+        if (p == null)
+            return new Automatico(null, novo(m), fator, null);
         // achou pelo código da embalagem: o produto pode ser a própria caixa, e o fator da nota conta as unidades de dentro
         if (fator != 1 && p.getSku() != null && p.getSku().equals(m.getEan()) && !p.getSku().equals(m.getEanUnidade()))
             return Automatico.nao("código da embalagem: confira o fator");
         if (!unidade(m).equals(p.getUnidade()))
             return Automatico.nao("nota em " + unidade(m) + ", produto em " + p.getUnidade());
-        return new Automatico(p.getId(), fator, null);
+        return new Automatico(p.getId(), null, fator, null);
     }
 
     // nulo = a nota não diz quantas unidades vêm na embalagem: quem vincula informa
@@ -91,12 +94,13 @@ public class Vinculos {
     }
 
     // o produto novo já preenchido. Da nota: descrição, SKU, unidade, NCM, CEST e origem. O CSOSN, o CFOP, o PIS/COFINS e
-    // o cClassTrib são da venda da loja (os da nota são da venda do fornecedor): sugestão, a validar com o contador
+    // o cClassTrib são da venda da loja (os da nota são da venda do fornecedor): sugestão, a validar com o contador.
+    // O fiscal já nasce habilitado (com o NCM); o produto não: espera a revisão, uma vez só
     public ProdutoRequest novo(MercadoriaEntity m) {
         ProdutoFiscalRegistro f = new ProdutoFiscalRegistro();
-        f.setNcm(campo(m, "ncm"));
-        f.setCest(campo(m, "cest"));
-        f.setOrigem(origem(campo(m, "origem")));
+        f.setNcm(valido(campo(m, "ncm"), "\\d{8}"));
+        f.setCest(valido(campo(m, "cest"), "\\d{7}"));
+        f.setOrigem(valido(origem(campo(m, "origem")), "[0-8]"));
         String cst = campo(m, "cst"), csosn = campo(m, "csosn");
         boolean st = (cst != null && CST_ST.contains(cst)) || (csosn != null && CSOSN_ST.contains(csosn));
         f.setCsosn(st ? "500" : "102");
@@ -110,7 +114,14 @@ public class Vinculos {
         p.setUnidade(unidade(m));
         p.setPreco(0.0);
         p.setFiscal(f);
+        p.setFiscalHabilitado(f.getNcm() != null);
+        p.setHabilitado(false);
         return p;
+    }
+
+    // o que veio errado na nota fica de fora: vira pendência do produto, e a importação não para
+    private static String valido(String texto, String formato) {
+        return texto != null && texto.matches(formato) ? texto : null;
     }
 
     public String campo(MercadoriaEntity m, String nome) {

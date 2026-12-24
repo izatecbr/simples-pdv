@@ -170,7 +170,7 @@ Iza.pdv = (function () {
         aviso = resposta.status.message || 'Não foi possível consultar o produto.'
       else if (!p)
         aviso = 'Produto não encontrado: ' + sku
-      else if (p.pendencias.length || FRACIONADAS.indexOf(p.unidade) >= 0)
+      else if (!p.habilitado || p.pendencias.length || FRACIONADAS.indexOf(p.unidade) >= 0)
         aviso = p.nome + ' ainda não pode ser vendido aqui. Chame um atendente.'
       else {
         aviso = ''

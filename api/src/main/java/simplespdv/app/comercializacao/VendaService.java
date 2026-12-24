@@ -65,7 +65,7 @@ public class VendaService {
     }
 
     public record VendaResponse(Integer id, LocalDate dia, LocalTime hora, Periodo periodo, String cpf, Integer atendente, double total,
-                                boolean estorno, boolean integrada, VendaNota nota, List<ItemResponse> itens, List<Pagamento> pagamentos) {
+                                boolean estornada, boolean integrada, VendaNota nota, List<ItemResponse> itens, List<Pagamento> pagamentos) {
     }
 
     // completo = false: há mais do que o limite; aparecem só as mais recentes
@@ -110,8 +110,9 @@ public class VendaService {
         double total = 0;
         for (ItemRequest i : dados.itens()) {
             ProdutoEntity p = produtoService.buscar(i.produto());
-            if (!produtoService.resposta(p).pendencias().isEmpty())
-                throw new RegistroIncompativelException(p.getNome() + ": falta " + String.join(", ", produtoService.resposta(p).pendencias()));
+            ProdutoResponse r = produtoService.resposta(p);
+            if (!r.vendavel())
+                throw new RegistroIncompativelException(p.getNome() + ": " + (r.pendencias().isEmpty() ? "não está habilitado para vender" : "falta " + String.join(", ", r.pendencias())));
             if (FRACIONADAS.contains(p.getUnidade()))
                 throw new RegistroIncompativelException(p.getNome() + ": vendido por peso ou volume, ainda não entra no autoatendimento");
             if (i.quantidade() == null || i.quantidade() <= 0 || i.quantidade() != Math.rint(i.quantidade()) || i.quantidade() > 999)
@@ -139,6 +140,7 @@ public class VendaService {
             pagamento.setVenda(v);
             pagamento.setMeio(p.meio());
             pagamento.setValor(centavos(p.valor()));
+            pagamento.setData(v.getData());
             if (tefService.ligado()) {
                 tefService.usar(p.tef(), p.meio(), pagamento.getValor());
                 pagamento.setTef(p.tef());
@@ -236,7 +238,7 @@ public class VendaService {
 
     private static VendaResponse resposta(VendaEntity v) {
         return new VendaResponse(v.getId(), v.getData().getDia(), v.getData().getHora(), v.getPeriodo(), v.getCpf(), v.getAtendente(), v.getTotal(),
-                v.isEstorno(), v.isIntegrada(), v.getNota(), v.getItens().stream()
+                v.isEstornada(), v.isIntegrada(), v.getNota(), v.getItens().stream()
                 .map(i -> new ItemResponse(i.getProduto(), i.getNome(), i.getQuantidade(), i.getPreco(), i.getTotal())).toList(),
                 v.getPagamentos().stream().map(p -> new Pagamento(p.getMeio(), p.getValor(), p.getTef())).toList());
     }
