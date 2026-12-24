@@ -28,9 +28,12 @@ import java.util.*;
 public class DesempenhoService {
     // o ritmo de venda é o dos últimos 30 dias (loja nova: desde a primeira venda)
     private static final int DIAS_RITMO = 30;
-    // na loja para menos de 3 dias e com saldo no depósito: repor; somando os dois, para menos de 7: comprar
+    // sem o mínimo no cadastro, vale o ritmo: na loja para menos de 3 dias e com saldo no depósito, repor. Somando os dois,
+    // para menos de 7 dias (ou abaixo do mínimo): comprar
     private static final int DIAS_REPOR = 3;
     private static final int DIAS_COMPRAR = 7;
+    // sobra de conta com casas decimais não vira falta
+    private static final double MARGEM = 0.0005;
     // a venda sem atendente: o cliente comprou sozinho
     private static final String AUTOATENDIMENTO = "Autoatendimento";
 
@@ -53,9 +56,10 @@ public class DesempenhoService {
     }
 
     // porDia = a média vendida; dura = os dias que a loja e o depósito cobrem (nulo: sem venda no período)
-    // situacao: REPOR | COMPRAR | PARADO (tem estoque e não vende) | OK | SEM_VENDA
-    public record Estoque(Integer produto, String nome, String unidade, double loja, double deposito, double porDia, Integer duraLoja,
-                          Integer dura, String situacao) {
+    // situacao: REPOR | COMPRAR | EXCESSO (acima do máximo) | PARADO (tem estoque e não vende) | OK | SEM_VENDA
+    // quantidade = quanto repor ou comprar, na unidade do produto (zero: nada a fazer)
+    public record Estoque(Integer produto, String nome, String unidade, double loja, double deposito, double minimo, double maximo,
+                          double porDia, Integer duraLoja, Integer dura, String situacao, double quantidade) {
     }
 
     // meta = a do mês; projecao = o vendido levado até o fim do mês, no ritmo por dia (mês fechado = o vendido)
@@ -157,12 +161,12 @@ public class DesempenhoService {
         List<Meta> lista = new ArrayList<>();
         for (ProdutoEntity p : produtos(empresa).values()) {
             Object[] v = vendido.get(p.getId());
-            double quantidade = v == null ? 0 : numero(v[1]), meta = casas(p.getMeta() * mes.lengthOfMonth(), 3);
+            double quantidade = v == null ? 0 : numero(v[1]), meta = casas(p.getEstoque().getMeta() * mes.lengthOfMonth(), 3);
             // vendido só em inteiros (UN): a projeção também
             double projecao = casas(quantidade * ritmo, quantidade % 1 == 0 ? 0 : 3);
             String situacao = meta <= 0 ? "SEM_META" : quantidade >= meta ? "BATIDA" : projecao >= meta ? "NO_RITMO"
                     : projecao >= meta * 0.7 ? "ATENCAO" : "ABAIXO";
-            lista.add(new Meta(p.getId(), p.getNome(), p.getUnidade(), p.getMeta(), meta, casas(quantidade, 3), v == null ? 0 : casas(numero(v[2]), 2),
+            lista.add(new Meta(p.getId(), p.getNome(), p.getUnidade(), p.getEstoque().getMeta(), meta, casas(quantidade, 3), v == null ? 0 : casas(numero(v[2]), 2),
                     projecao, meta <= 0 ? 0 : casas(100 * quantidade / meta, 1), situacao));
         }
         return lista;
@@ -248,15 +252,31 @@ public class DesempenhoService {
         Map<Integer, Double> deposito = soma(repository.deposito(empresa));
         List<Estoque> lista = new ArrayList<>();
         for (ProdutoEntity p : produtos(empresa).values()) {
-            double loja = p.getSaldo(), guardado = deposito.getOrDefault(p.getId(), 0.0);
+            double loja = p.getEstoque().getAtual(), minimo = p.getEstoque().getMinimo(), maximo = p.getEstoque().getMaximo(), guardado = deposito.getOrDefault(p.getId(), 0.0);
             double porDia = vendido.getOrDefault(p.getId(), 0.0) / dias;
             Integer duraLoja = porDia <= 0 ? null : (int) Math.floor(Math.max(0, loja) / porDia);
             Integer dura = porDia <= 0 ? null : (int) Math.floor(Math.max(0, loja + guardado) / porDia);
-            String situacao = dura == null ? (loja + guardado > 0 ? "PARADO" : "SEM_VENDA")
-                    : duraLoja < DIAS_REPOR && guardado > 0 ? "REPOR" : dura < DIAS_COMPRAR ? "COMPRAR" : "OK";
-            lista.add(new Estoque(p.getId(), p.getNome(), p.getUnidade(), casas(loja, 3), casas(guardado, 3), casas(porDia, 2), duraLoja, dura, situacao));
+            double total = loja + guardado;
+            // quanto falta na loja (até o mínimo ou, sem ele, para 3 dias) e no total (até o mínimo e para 7 dias)
+            double faltaLoja = (minimo > 0 ? minimo : porDia * DIAS_REPOR) - loja;
+            double faltaTotal = Math.max(minimo, porDia * DIAS_COMPRAR) - total;
+            // a compra não passa do máximo
+            if (maximo > 0)
+                faltaTotal = Math.min(faltaTotal, maximo - total);
+            double quantidade = 0;
+            String situacao;
+            if (faltaLoja > MARGEM && guardado > MARGEM) {
+                situacao = "REPOR";
+                quantidade = Math.min(guardado, Math.ceil(faltaLoja - MARGEM));
+            } else if (faltaTotal > MARGEM) {
+                situacao = "COMPRAR";
+                quantidade = Math.ceil(faltaTotal - MARGEM);
+            } else
+                situacao = maximo > 0 && total > maximo + MARGEM ? "EXCESSO" : dura != null ? "OK" : total > 0 ? "PARADO" : "SEM_VENDA";
+            lista.add(new Estoque(p.getId(), p.getNome(), p.getUnidade(), casas(loja, 3), casas(guardado, 3), minimo, maximo, casas(porDia, 2),
+                    duraLoja, dura, situacao, casas(quantidade, 3)));
         }
-        List<String> ordem = List.of("REPOR", "COMPRAR", "PARADO", "OK", "SEM_VENDA");
+        List<String> ordem = List.of("REPOR", "COMPRAR", "EXCESSO", "PARADO", "OK", "SEM_VENDA");
         lista.sort(Comparator.comparingInt((Estoque e) -> ordem.indexOf(e.situacao()))
                 .thenComparing(Estoque::dura, Comparator.nullsLast(Comparator.naturalOrder())).thenComparing(Estoque::nome));
         return lista;

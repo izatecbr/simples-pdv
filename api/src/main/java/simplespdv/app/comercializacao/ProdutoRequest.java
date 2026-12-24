@@ -9,8 +9,8 @@ public class ProdutoRequest {
     private String sku;
     private String unidade;
     private Double preco;
-    // por dia; nula = não muda
-    private Double meta;
+    // nulo = não muda. O atual não é gravado por aqui
+    private ProdutoEstoque estoque;
     private ProdutoFiscalRegistro fiscal;
     // nulos = não mudam (no produto novo, não)
     private Boolean fiscalHabilitado;

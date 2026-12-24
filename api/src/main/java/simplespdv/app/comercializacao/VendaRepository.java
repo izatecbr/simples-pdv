@@ -20,6 +20,6 @@ public interface VendaRepository extends JpaRepository<VendaEntity, Integer> {
     // direto no banco (duas vendas ao mesmo tempo não se perdem). Pode ficar negativo: o cliente está com o item na mão, e o
     // saldo negativo mostra que faltou repor
     @Modifying(flushAutomatically = true)
-    @Query("update ProdutoEntity p set p.saldo = p.saldo - :quantidade where p.id = :id")
+    @Query("update ProdutoEntity p set p.estoque.atual = p.estoque.atual - :quantidade where p.id = :id")
     void baixarProduto(@Param("id") Integer id, @Param("quantidade") double quantidade);
 }

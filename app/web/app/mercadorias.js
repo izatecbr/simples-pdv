@@ -115,7 +115,7 @@ Iza.mercadorias = (function () {
   function vincular(m, depois) {
     var proposta = null
     var escolhido = null
-    var produtos = Ext.create('Ext.data.Store', { fields: ['id', 'nome', 'sku', 'unidade', 'preco', 'saldo', 'fiscal', 'pendencias'] })
+    var produtos = Ext.create('Ext.data.Store', { fields: ['id', 'nome', 'sku', 'unidade', 'preco', 'estoque', 'fiscal', 'pendencias'] })
     var campo = function (id) { return janela.down('#' + id) }
     var janela = Ext.create('Ext.window.Window', {
       title: 'Vincular a mercadoria a um produto', iconCls: 'iza-ico-janela', modal: true, constrain: true, width: 520, bodyPadding: 8,

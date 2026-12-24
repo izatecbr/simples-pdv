@@ -27,6 +27,7 @@ Iza.desempenho = (function () {
   var ESTOQUE = {
     REPOR: ['#1d4f85', '#e3eefa', 'Repor na loja'],
     COMPRAR: ['#c0392b', '#fbe5e3', 'Comprar'],
+    EXCESSO: ['#7a3fa0', '#f1e6f8', 'Excesso'],
     PARADO: ['#b26a00', '#fff1db', 'Parado'],
     OK: ['#2a7d3b', '#e3f4e6', 'OK'],
     SEM_VENDA: ['#888', '#f1f1f1', 'Sem venda'],
@@ -513,13 +514,13 @@ Iza.desempenho = (function () {
 
   // ─── Estoque: quantos dias dura e o que fazer ───
   function estoque() {
-    var store = Ext.create('Ext.data.Store', { fields: ['produto', 'nome', 'unidade', 'loja', 'deposito', 'porDia', 'duraLoja', 'dura', 'situacao'] })
+    var store = Ext.create('Ext.data.Store', { fields: ['produto', 'nome', 'unidade', 'loja', 'deposito', 'minimo', 'maximo', 'porDia', 'duraLoja', 'dura', 'situacao', 'quantidade'] })
     var dias = function (v) { return v === null || v === undefined ? vazio : v > 365 ? '+ de 1 ano' : v + ' dia(s)' }
     return painel({
       title: 'Estoque',
       tbar: [
         atualizar,
-        { xtype: 'tbtext', html: '<span class="iza-dica">Pelo ritmo de venda dos últimos 30 dias</span>' },
+        { xtype: 'tbtext', html: '<span class="iza-dica">Pelo mínimo e máximo do produto e pelo ritmo de venda dos últimos 30 dias</span>' },
         '->',
         { xtype: 'tbtext', itemId: 'resumo', text: '' },
       ],
@@ -527,15 +528,21 @@ Iza.desempenho = (function () {
         xtype: 'grid', store: store, columnLines: true, emptyText: 'Nenhum produto cadastrado.',
         columns: [
           { text: 'Produto', dataIndex: 'nome', flex: 1, minWidth: 200, renderer: Iza.fmt.html },
-          { text: 'Na loja', dataIndex: 'loja', width: 90, align: 'right', renderer: function (v, _m, r) { return '<b style="color:' + (v < 0 ? '#c0392b' : '#222') + '">' + qtd(v, r.get('unidade')) + '</b>' } },
-          { text: 'No depósito', dataIndex: 'deposito', width: 95, align: 'right', tooltip: 'Já na unidade em que a loja vende', renderer: function (v, _m, r) { return v ? qtd(v, r.get('unidade')) : vazio } },
-          { text: 'Vende por dia', dataIndex: 'porDia', width: 95, align: 'right', renderer: function (v) { return v ? Iza.fmt.quantidade(v) : vazio } },
-          { text: 'Dura na loja', dataIndex: 'duraLoja', width: 95, align: 'right', renderer: dias },
-          { text: 'Com o depósito', dataIndex: 'dura', width: 105, align: 'right', renderer: dias },
+          { text: 'Na loja', dataIndex: 'loja', width: 80, align: 'right', renderer: function (v, _m, r) { return '<b style="color:' + (v < 0 ? '#c0392b' : '#222') + '">' + qtd(v, r.get('unidade')) + '</b>' } },
+          { text: 'No depósito', dataIndex: 'deposito', width: 85, align: 'right', tooltip: 'Já na unidade em que a loja vende', renderer: function (v, _m, r) { return v ? qtd(v, r.get('unidade')) : vazio } },
+          { text: 'Mínimo', dataIndex: 'minimo', width: 62, align: 'right', tooltip: 'Na loja, para não faltar (Produtos › Estoque)', renderer: function (v) { return v ? Iza.fmt.quantidade(v) : vazio } },
+          { text: 'Máximo', dataIndex: 'maximo', width: 62, align: 'right', tooltip: 'Loja e depósito, para não estragar (Produtos › Estoque)', renderer: function (v) { return v ? Iza.fmt.quantidade(v) : vazio } },
+          { text: 'Por dia', dataIndex: 'porDia', width: 60, align: 'right', tooltip: 'A média vendida', renderer: function (v) { return v ? Iza.fmt.quantidade(v) : vazio } },
+          { text: 'Dura na loja', dataIndex: 'duraLoja', width: 85, align: 'right', renderer: dias },
+          { text: 'Com o depósito', dataIndex: 'dura', width: 100, align: 'right', renderer: dias },
           {
-            text: 'Situação', dataIndex: 'situacao', width: 120,
-            tooltip: 'Repor: na loja para menos de 3 dias · Comprar: tudo para menos de 7 dias · Parado: tem estoque e não vendeu',
+            text: 'Situação', dataIndex: 'situacao', width: 105,
+            tooltip: 'Repor: abaixo do mínimo (sem mínimo: para menos de 3 dias) e tem no depósito · Comprar: tudo abaixo do mínimo ou para menos de 7 dias · Excesso: acima do máximo · Parado: tem estoque e não vendeu',
             renderer: function (s) { return etiqueta(ESTOQUE[s] || ESTOQUE.OK) },
+          },
+          {
+            text: 'O que fazer', dataIndex: 'quantidade', width: 125,
+            renderer: function (v, _m, r) { return v ? '<b>→ ' + (r.get('situacao') === 'REPOR' ? 'Repor ' : 'Comprar ') + qtd(v, r.get('unidade')) + '</b>' : '' },
           },
         ],
       }],

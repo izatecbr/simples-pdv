@@ -1,7 +1,7 @@
 // Comercialização › Produtos (núcleo novo): o que a loja vende. O SKU (código de barras da unidade) é único. A lista
 // mostra o que já está à venda e o que falta. Só vende o Habilitado: o que nasce da nota espera a revisão, uma vez só. Repor estoque traz do depósito: das compras das
 // mercadorias vinculadas para o saldo do produto.
-// A ficha (abas Dados e Fiscal) é a mesma do vínculo da mercadoria: Iza.produtos.ficha() / preencher() / ler() / travar()
+// A ficha (abas Dados, Estoque e Fiscal; no vínculo, sem o Estoque) é a mesma do vínculo da mercadoria: Iza.produtos.ficha() / preencher() / ler() / travar()
 window.Iza = window.Iza || {}
 
 Iza.produtos = (function () {
@@ -43,10 +43,21 @@ Iza.produtos = (function () {
             combo('pUnidade', 'Unidade de medida *', Iza.UNIDADES.filter(function (u) { return u.cadastro && u.id !== 'DIA' && u.id !== 'HORA' }).map(function (u) { return [u.id, u.sigla + ' - ' + u.legenda] }), { anchor: '60%' }),
             { xtype: 'izamoeda', itemId: 'pPreco', fieldLabel: 'Preço de venda', anchor: '60%', hidden: !!compra, readOnly: !admin() },
             { xtype: 'component', cls: 'iza-dica', margin: '0 0 0 145', html: 'Só o administrador altera o preço', hidden: !!compra || admin() },
-            { xtype: 'izaquantidade', itemId: 'pMeta', fieldLabel: 'Meta por dia', casas: 3, anchor: '60%', hidden: !!compra || !admin() },
             { xtype: 'checkbox', itemId: 'pHabilitado', fieldLabel: 'Habilitado', boxLabel: 'pode ser vendido', hidden: !!compra },
             { xtype: 'textfield', itemId: 'pCompra', fieldLabel: 'Preço de compra', anchor: '60%', readOnly: true, fieldStyle: 'text-align:right', hidden: !compra },
             { xtype: 'textfield', itemId: 'pSaldo', fieldLabel: 'Saldo', anchor: '60%', readOnly: true, fieldStyle: 'text-align:right', hidden: !compra },
+          ],
+        },
+        {
+          title: 'Estoque', itemId: 'pEstoque',
+          items: [
+            { xtype: 'textfield', itemId: 'pAtual', fieldLabel: 'Na loja', anchor: '60%', readOnly: true, fieldStyle: 'text-align:right' },
+            { xtype: 'izaquantidade', itemId: 'pMinimo', fieldLabel: 'Mínimo na loja', casas: 3, anchor: '60%' },
+            { xtype: 'component', cls: 'iza-dica', margin: '0 0 6 145', html: 'para não faltar: abaixo dele, o Desempenho avisa para repor ou comprar' },
+            { xtype: 'izaquantidade', itemId: 'pMaximo', fieldLabel: 'Máximo', casas: 3, anchor: '60%' },
+            { xtype: 'component', cls: 'iza-dica', margin: '0 0 6 145', html: 'para não estragar: soma a loja e o depósito' },
+            { xtype: 'izaquantidade', itemId: 'pMeta', fieldLabel: 'Meta por dia', casas: 3, anchor: '60%', readOnly: !admin() },
+            { xtype: 'component', cls: 'iza-dica', margin: '0 0 0 145', html: 'quanto se quer vender' + (admin() ? '' : ' (só o administrador altera)') + '. Zero = sem' },
           ],
         },
         {
@@ -68,7 +79,7 @@ Iza.produtos = (function () {
             combo('pClass', 'IBS/CBS (cClassTrib)', CCLASSTRIB),
           ],
         },
-      ],
+      ].filter(function (aba) { return !compra || aba.itemId !== 'pEstoque' }),
     }
   }
 
@@ -76,14 +87,18 @@ Iza.produtos = (function () {
   function preencher(janela, p) {
     p = p || { habilitado: admin(), fiscalHabilitado: true }
     var f = p.fiscal || {}
+    var e = p.estoque || {}
     var valores = {
-      pNome: p.nome || '', pSku: p.sku || '', pUnidade: p.unidade || 'UN', pPreco: p.preco || 0, pMeta: p.meta || 0,
+      pNome: p.nome || '', pSku: p.sku || '', pUnidade: p.unidade || 'UN', pPreco: p.preco || 0,
+      pAtual: Iza.fmt.quantidade(e.atual || 0) + ' ' + (p.unidade || 'UN'), pMinimo: e.minimo || 0, pMaximo: e.maximo || 0, pMeta: e.meta || 0,
       pHabilitado: !!p.habilitado, pFiscalHabilitado: !!p.fiscalHabilitado,
       pNcm: f.ncm || '', pCest: f.cest || '', pOrigem: f.origem || '0', pCsosn: f.csosn || '102', pCfop: f.cfop || '5102',
       pPis: f.pisCst || '99', pCofins: f.cofinsCst || '99', pClass: f.cclasstrib || '000001',
     }
     Ext.Object.each(valores, function (id, v) {
       var c = janela.down('#' + id)
+      // o vínculo não tem a aba Estoque
+      if (!c) return
       if (c.isXType('combo') && c.getStore().find('id', v, 0, false, true, true) < 0)
         c.getStore().add({ id: v, nome: v })
       c.setValue(v)
@@ -94,8 +109,7 @@ Iza.produtos = (function () {
     var v = function (id) { return janela.down('#' + id).getValue() }
     return {
       nome: (v('pNome') || '').trim(), sku: (v('pSku') || '').trim() || null, unidade: v('pUnidade'), preco: v('pPreco') || 0,
-      // nula = não muda (o vínculo e quem não é admin não mexem na meta)
-      meta: janela.down('#pMeta').hidden ? null : v('pMeta') || 0,
+      estoque: { minimo: v('pMinimo') || 0, maximo: v('pMaximo') || 0, meta: v('pMeta') || 0 },
       habilitado: v('pHabilitado'), fiscalHabilitado: v('pFiscalHabilitado'),
       fiscal: {
         ncm: v('pNcm'), cest: v('pCest'), origem: v('pOrigem'), csosn: v('pCsosn'), cfop: v('pCfop'),
@@ -113,7 +127,7 @@ Iza.produtos = (function () {
       aberta.show()
       return aberta.toFront()
     }
-    var store = Ext.create('Ext.data.Store', { fields: ['id', 'nome', 'sku', 'unidade', 'preco', 'saldo', 'meta', 'fiscal', 'fiscalHabilitado', 'habilitado', 'pendencias'] })
+    var store = Ext.create('Ext.data.Store', { fields: ['id', 'nome', 'sku', 'unidade', 'preco', 'estoque', 'fiscal', 'fiscalHabilitado', 'habilitado', 'pendencias'] })
     function carregar() {
       janela.setLoading('Carregando...')
       Iza.api.get('/produtos', { termo: janela.down('#termo').getValue().trim() }).then(function (resposta) {
@@ -202,7 +216,14 @@ Iza.produtos = (function () {
             { text: 'Descrição', dataIndex: 'nome', flex: 1, minWidth: 220, renderer: Iza.fmt.html },
             { text: 'Un.', dataIndex: 'unidade', width: 50 },
             { text: 'Preço de venda', dataIndex: 'preco', width: 110, align: 'right', renderer: function (v) { return '<b>' + Iza.fmt.real(v) + '</b>' } },
-            { text: 'Saldo', dataIndex: 'saldo', width: 75, align: 'right', renderer: Iza.fmt.quantidade },
+            {
+              text: 'Estoque', dataIndex: 'estoque', width: 75, align: 'right', tooltip: 'O que há na loja. Em vermelho: abaixo do mínimo',
+              sorter: function (a, b) { return a.get('estoque').atual - b.get('estoque').atual },
+              renderer: function (e, meta) {
+                if (e.minimo) meta.tdAttr = 'data-qtip="Mínimo: ' + Iza.fmt.quantidade(e.minimo) + '"'
+                return e.atual < 0 || e.atual < e.minimo ? '<b style="color:#c0392b">' + Iza.fmt.quantidade(e.atual) + '</b>' : Iza.fmt.quantidade(e.atual)
+              },
+            },
             { text: 'NCM', width: 85, renderer: function (_v, _m, r) { return Iza.fmt.html((r.get('fiscal') || {}).ncm) } },
             {
               text: 'Para vender', dataIndex: 'pendencias', width: 210,
@@ -297,7 +318,7 @@ Iza.produtos = (function () {
       var entra = 0
       store.each(function (r) { entra += (r.get('quantidade') || 0) * r.get('fator') })
       janela.down('#transferir').setDisabled(!(entra > 0))
-      janela.down('#resultado').setHtml(entra > 0 ? 'Na loja: ' + qtd(produto.saldo) + ' + ' + qtd(entra) + ' = <b>' + qtd(produto.saldo + entra) + ' ' + Iza.fmt.html(produto.unidade) + '</b>' : '')
+      janela.down('#resultado').setHtml(entra > 0 ? 'Na loja: ' + qtd(produto.estoque.atual) + ' + ' + qtd(entra) + ' = <b>' + qtd(produto.estoque.atual + entra) + ' ' + Iza.fmt.html(produto.unidade) + '</b>' : '')
     }
 
     function transferir() {
@@ -310,7 +331,7 @@ Iza.produtos = (function () {
         if (!resposta.success)
           return Iza.api.falha(resposta, 'Erro ao repor o estoque.')
         janela.destroy()
-        Ext.toast('Estoque reposto: ' + qtd(resposta.body.saldo) + ' ' + Iza.fmt.html(resposta.body.unidade) + ' na loja', null, 'br')
+        Ext.toast('Estoque reposto: ' + qtd(resposta.body.estoque.atual) + ' ' + Iza.fmt.html(resposta.body.unidade) + ' na loja', null, 'br')
         if (depois) depois()
       })
     }
@@ -322,7 +343,7 @@ Iza.produtos = (function () {
         return Ext.Msg.alert('Repor estoque', Iza.fmt.html(resposta.body.aviso) + '.')
       produto = resposta.body.produto
       janela.show()
-      janela.down('#cabecalho').setHtml('<b>' + Iza.fmt.html(produto.nome) + '</b> · na loja: <b>' + qtd(produto.saldo) + ' ' + Iza.fmt.html(produto.unidade) + '</b>')
+      janela.down('#cabecalho').setHtml('<b>' + Iza.fmt.html(produto.nome) + '</b> · na loja: <b>' + qtd(produto.estoque.atual) + ' ' + Iza.fmt.html(produto.unidade) + '</b>')
       store.loadData(resposta.body.lotes)
       // já abre na quantidade da primeira que não está vencida
       var hoje = Ext.Date.format(new Date(), 'Y-m-d')

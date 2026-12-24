@@ -70,11 +70,8 @@ public class ProdutoService {
         double preco = dados.getPreco() == null ? 0 : Math.round(dados.getPreco() * 100) / 100.0;
         if (!requisicaoInfo.isAdmin() && Math.abs(preco - p.getPreco()) > 0.004)
             throw new RegistroIncompativelException("O preço de venda só pode ser alterado pelo administrador");
-        if (dados.getMeta() != null && (dados.getMeta() < 0 || dados.getMeta() > 999999))
-            throw new RegistroIncompativelException("Meta por dia inválida");
-        // a meta também é do administrador: sem ele, fica a que estava
-        if (dados.getMeta() != null && requisicaoInfo.isAdmin())
-            p.setMeta(dados.getMeta());
+        if (dados.getEstoque() != null)
+            estoque(p.getEstoque(), dados.getEstoque());
         String nome = dados.getNome().trim();
         p.setNome(nome.length() > 120 ? nome.substring(0, 120) : nome);
         p.setSku(sku);
@@ -124,6 +121,19 @@ public class ProdutoService {
         return new Habilitacao(habilitados, pendentes);
     }
 
+    // a meta é do administrador: sem ele, fica a que estava
+    private void estoque(ProdutoEstoque e, ProdutoEstoque informado) {
+        for (double v : new double[]{informado.getMinimo(), informado.getMaximo(), informado.getMeta()})
+            if (!(v >= 0 && v <= 999999))
+                throw new RegistroIncompativelException("Estoque: o mínimo, o máximo e a meta vão de 0 a 999.999");
+        if (informado.getMaximo() > 0 && informado.getMaximo() < informado.getMinimo())
+            throw new RegistroIncompativelException("Estoque: o máximo é menor que o mínimo");
+        e.setMinimo(informado.getMinimo());
+        e.setMaximo(informado.getMaximo());
+        if (requisicaoInfo.isAdmin())
+            e.setMeta(informado.getMeta());
+    }
+
     // o cadastro mudou: vai de novo para o ERP e para a base comercial
     private static void reenviar(ProdutoEntity p) {
         p.setIntegrado(false);
@@ -145,7 +155,7 @@ public class ProdutoService {
 
     public ProdutoResponse resposta(ProdutoEntity p) {
         ProdutoFiscalRegistro f = fiscal(p);
-        return new ProdutoResponse(p.getId(), p.getNome(), p.getSku(), p.getUnidade(), p.getPreco(), p.getSaldo(), p.getMeta(), f,
+        return new ProdutoResponse(p.getId(), p.getNome(), p.getSku(), p.getUnidade(), p.getPreco(), p.getEstoque(), f,
                 p.getFiscal().isHabilitado(), p.isHabilitado(), pendencias(p, f));
     }
 

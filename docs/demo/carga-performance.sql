@@ -24,26 +24,26 @@ INSERT INTO "acesso"."tab_usuario" ("login", "nome", "senha", "meta") VALUES
 ('diego', 'Diego Rocha', '$2a$10$4dt5/oehBXGyNHGPHXu1H.J0zeRWZGECb3yPVjBMc9d1sNcqthShe', 3500);
 
 -- ─── produtos (o último, a vela, não vende: aparece como Parado no estoque) ───
-INSERT INTO "comercializacao"."tab_produto" ("nome", "sku", "unidade", "preco", "saldo", "meta", "habilitado", "empresa_id") VALUES
-('Pão Francês Pacote c/ 6', '2000000000015', 'UN', 5.5, 38, 3, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Leite Integral Bom Dia 1L', '2000000000022', 'UN', 5.99, 150, 5, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Refrigerante Cola Serrana 2L', '2000000000039', 'UN', 8.99, 25, 5, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Refrigerante Guaraná Serrana Lata', '2000000000046', 'UN', 3.99, 420, 7, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Água Mineral Fonte Clara 500ml', '2000000000053', 'UN', 2.5, 18, 13, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Cerveja Barão Lata 350ml', '2000000000060', 'UN', 4.49, 600, 10, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Café Torrado Alvorada 500g', '2000000000077', 'UN', 17.9, 90, 1, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Biscoito Recheado Kiko 130g', '2000000000084', 'UN', 3.49, 160, 2, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Salgadinho Crocante Zuca 90g', '2000000000091', 'UN', 6.99, 12, 3, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Chocolate Cacau Real 90g', '2000000000107', 'UN', 7.49, 140, 2, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Arroz Branco Colheita 5kg', '2000000000114', 'UN', 27.9, 60, 1, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Feijão Carioca Colheita 1kg', '2000000000121', 'UN', 8.49, 75, 1, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Macarrão Instantâneo Zás 80g', '2000000000138', 'UN', 2.29, 240, 2, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Sorvete Geladinho 1,5L', '2000000000145', 'UN', 21.9, 30, 2, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Sabão em Pó Limpinho 800g', '2000000000152', 'UN', 12.9, 45, 0, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Detergente Limpinho 500ml', '2000000000169', 'UN', 2.79, 130, 0, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Energético Turbo 250ml', '2000000000176', 'UN', 8.9, 110, 0, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Panetone Natalino Alvorada 400g', '2000000000183', 'UN', 19.9, 20, 0, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
-('Vela Aromática Jardim', '2000000000190', 'UN', 14.9, 24, 0, TRUE, (SELECT MIN("id") FROM "acesso"."tab_empresa"));
+INSERT INTO "comercializacao"."tab_produto" ("nome", "sku", "unidade", "preco", "est_atual", "est_meta", "empresa_id") VALUES
+('Pão Francês Pacote c/ 6', '2000000000015', 'UN', 5.5, 38, 3, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Leite Integral Bom Dia 1L', '2000000000022', 'UN', 5.99, 150, 5, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Refrigerante Cola Serrana 2L', '2000000000039', 'UN', 8.99, 25, 5, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Refrigerante Guaraná Serrana Lata', '2000000000046', 'UN', 3.99, 420, 7, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Água Mineral Fonte Clara 500ml', '2000000000053', 'UN', 2.5, 18, 13, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Cerveja Barão Lata 350ml', '2000000000060', 'UN', 4.49, 600, 10, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Café Torrado Alvorada 500g', '2000000000077', 'UN', 17.9, 90, 1, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Biscoito Recheado Kiko 130g', '2000000000084', 'UN', 3.49, 160, 2, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Salgadinho Crocante Zuca 90g', '2000000000091', 'UN', 6.99, 12, 3, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Chocolate Cacau Real 90g', '2000000000107', 'UN', 7.49, 140, 2, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Arroz Branco Colheita 5kg', '2000000000114', 'UN', 27.9, 60, 1, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Feijão Carioca Colheita 1kg', '2000000000121', 'UN', 8.49, 75, 1, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Macarrão Instantâneo Zás 80g', '2000000000138', 'UN', 2.29, 240, 2, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Sorvete Geladinho 1,5L', '2000000000145', 'UN', 21.9, 30, 2, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Sabão em Pó Limpinho 800g', '2000000000152', 'UN', 12.9, 45, 0, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Detergente Limpinho 500ml', '2000000000169', 'UN', 2.79, 130, 0, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Energético Turbo 250ml', '2000000000176', 'UN', 8.9, 110, 0, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Panetone Natalino Alvorada 400g', '2000000000183', 'UN', 19.9, 20, 0, (SELECT MIN("id") FROM "acesso"."tab_empresa")),
+('Vela Aromática Jardim', '2000000000190', 'UN', 14.9, 24, 0, (SELECT MIN("id") FROM "acesso"."tab_empresa"));
 
 -- ─── JAN.26: 506 vendas ───
 INSERT INTO "comercializacao"."tab_venda" ("codigo", "dt_dia", "dt_hora", "per_numero", "per_legenda", "total", "atendente_id", "empresa_id")

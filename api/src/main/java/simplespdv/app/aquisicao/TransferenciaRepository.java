@@ -55,6 +55,6 @@ public interface TransferenciaRepository extends JpaRepository<TransferenciaEnti
     void baixarMercadoria(@Param("id") Integer id, @Param("quantidade") double quantidade);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("update ProdutoEntity p set p.saldo = p.saldo + :entrada where p.id = :id")
+    @Query("update ProdutoEntity p set p.estoque.atual = p.estoque.atual + :entrada where p.id = :id")
     void subirProduto(@Param("id") Integer id, @Param("entrada") double entrada);
 }

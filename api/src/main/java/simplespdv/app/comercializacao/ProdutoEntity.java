@@ -19,9 +19,8 @@ public class ProdutoEntity {
     private String sku;
     private String unidade = "UN";
     private double preco;
-    private double saldo;
-    // quanto se quer vender por dia (0 = sem meta)
-    private double meta;
+    @Embedded
+    private ProdutoEstoque estoque = new ProdutoEstoque();
     @Embedded
     private ProdutoFiscal fiscal = new ProdutoFiscal();
     @Column(name = "empresa_id")
