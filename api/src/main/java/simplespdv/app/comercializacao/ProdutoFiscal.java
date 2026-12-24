@@ -1,21 +1,18 @@
 package simplespdv.app.comercializacao;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
 import lombok.Data;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
-/**
- * O fiscal de SAÍDA do produto (tab_produto.fiscal, json). Só o cadastro: a emissão da nota não é deste projeto.
- *   da mercadoria: ncm, cest, origem (0 a 8) e ean
- *   de quem vende (o Simples da loja), a validar com o contador: csosn, cfop, pisCst, cofinsCst e cclasstrib
- */
+@Embeddable
 @Data
 public class ProdutoFiscal {
-    private String ncm;
-    private String cest;
-    private String origem;
-    private String ean;
-    private String csosn;
-    private String cfop;
-    private String pisCst;
-    private String cofinsCst;
-    private String cclasstrib;
+    @Column(name = "pfs_habilitado")
+    private boolean habilitado;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "pfs_conteudo", columnDefinition = "json")
+    private String conteudo;
+
 }

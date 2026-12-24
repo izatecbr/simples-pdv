@@ -93,7 +93,7 @@ public class Vinculos {
     // o produto novo já preenchido. Da nota: descrição, SKU, unidade, NCM, CEST e origem. O CSOSN, o CFOP, o PIS/COFINS e
     // o cClassTrib são da venda da loja (os da nota são da venda do fornecedor): sugestão, a validar com o contador
     public ProdutoRequest novo(MercadoriaEntity m) {
-        ProdutoFiscal f = new ProdutoFiscal();
+        ProdutoFiscalRegistro f = new ProdutoFiscalRegistro();
         f.setNcm(campo(m, "ncm"));
         f.setCest(campo(m, "cest"));
         f.setOrigem(origem(campo(m, "origem")));

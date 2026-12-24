@@ -85,7 +85,7 @@ public class ProdutoService {
     }
 
     public ProdutoResponse resposta(ProdutoEntity p) {
-        ProdutoFiscal f = fiscal(p);
+        ProdutoFiscalRegistro f = fiscal(p);
         List<String> pendencias = new ArrayList<>();
         if (p.getPreco() <= 0)
             pendencias.add("preço de venda");
@@ -96,18 +96,18 @@ public class ProdutoService {
         return new ProdutoResponse(p.getId(), p.getNome(), p.getSku(), p.getUnidade(), p.getPreco(), p.getSaldo(), p.getMeta(), f, pendencias);
     }
 
-    public ProdutoFiscal fiscal(ProdutoEntity p) {
+    public ProdutoFiscalRegistro fiscal(ProdutoEntity p) {
         try {
-            return p.getFiscal() == null ? new ProdutoFiscal() : json.readValue(p.getFiscal(), ProdutoFiscal.class);
+            return p.getFiscal() == null ? new ProdutoFiscalRegistro() : json.readValue(p.getFiscal(), ProdutoFiscalRegistro.class);
         } catch (Exception e) {
-            return new ProdutoFiscal();
+            return new ProdutoFiscalRegistro();
         }
     }
 
     // só dígitos nos códigos; o que foi informado precisa ter o tamanho certo (o que falta aparece como pendência)
-    private static ProdutoFiscal fiscal(ProdutoFiscal informado, String sku) {
-        ProdutoFiscal f = new ProdutoFiscal();
-        ProdutoFiscal i = informado == null ? f : informado;
+    private static ProdutoFiscalRegistro fiscal(ProdutoFiscalRegistro informado, String sku) {
+        ProdutoFiscalRegistro f = new ProdutoFiscalRegistro();
+        ProdutoFiscalRegistro i = informado == null ? f : informado;
         f.setNcm(digitos(i.getNcm()));
         f.setCest(digitos(i.getCest()));
         f.setOrigem(digitos(i.getOrigem()));

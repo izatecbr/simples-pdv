@@ -11,5 +11,5 @@ public class ProdutoRequest {
     private Double preco;
     // por dia; nula = não muda
     private Double meta;
-    private ProdutoFiscal fiscal;
+    private ProdutoFiscalRegistro fiscal;
 }

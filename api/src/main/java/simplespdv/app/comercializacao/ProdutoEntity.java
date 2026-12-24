@@ -24,8 +24,11 @@ public class ProdutoEntity {
     private double saldo;
     // quanto se quer vender por dia (0 = sem meta)
     private double meta;
-    @JdbcTypeCode(SqlTypes.JSON)
-    private String fiscal;
+    //@JdbcTypeCode(SqlTypes.JSON)
+    private ProdutoFiscal fiscal;
     @Column(name = "empresa_id")
     private Integer empresa;
+    private boolean habilitado;
+    private boolean integrado;
+    private boolean replicado;
 }
