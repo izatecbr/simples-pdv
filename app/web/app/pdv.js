@@ -30,7 +30,7 @@ Iza.pdv = (function () {
   ]
 
   var el = null // a tela aberta
-  var passo, codigo, itens, cpf, meio, aviso, venda, notaDemorou, qr, tef, contagem, relogio, vigia, renovacao, ultimoToque
+  var passo, codigo, itens, cpf, meio, aviso, venda, notaDemorou, qr, tef, contagem, perguntar, impressoEm, relogio, vigia, renovacao, ultimoToque
 
   var h = function (t) { return Iza.fmt.html(t) }
   var real = function (v) { return 'R$ ' + Iza.fmt.real(v) }
@@ -249,6 +249,13 @@ Iza.pdv = (function () {
       passo = 'acessar'
     else if (acao === 'meio')
       return pagar(alvo.getAttribute('data-meio'))
+    else if (acao === 'imprimir' || acao === 'nao-imprimir') {
+      if (acao === 'imprimir')
+        imprimir()
+      // o botão Imprimir continua na tela, com tempo para mudar de ideia
+      perguntar = false
+      contagem = Math.max(contagem, FIM)
+    }
     else if (acao === 'nova' || acao === 'inicio')
       return zerar()
     aviso = ''
@@ -319,16 +326,12 @@ Iza.pdv = (function () {
         return desenhar()
       }
       venda = resposta.body
-      imprimir('cupom', venda)
       var emissao = Iza.api.post('/vendas/' + venda.id + '/nota', {})
       Promise.race([emissao, esperar(ESPERA_NOTA)]).then(function (r) {
         if (!el)
           return
-        if (r && r.success) {
+        if (r && r.success)
           venda = r.body
-          if (venda.nota.status === 'AU')
-            imprimir('nfce', venda)
-        }
         else
           notaDemorou = true
         fim()
@@ -336,10 +339,17 @@ Iza.pdv = (function () {
     })
   }
 
-  // o cupom não fiscal e a NFC-e no papel; uma falha aqui não para o autoatendimento (reimprime em Vendas › Ver venda)
-  function imprimir(tipo, venda) {
+  function notaAutorizada() { return !notaDemorou && !!venda.nota && venda.nota.status === 'AU' }
+
+  // só quando o cliente pede: a NFC-e ou, sem ela, o cupom não fiscal. Uma falha aqui não para o autoatendimento
+  // (reimprime em Vendas › Ver venda)
+  function imprimir() {
+    // dois toques seguidos: um papel só
+    if (Date.now() - impressoEm < 3000)
+      return
+    impressoEm = Date.now()
     try {
-      if (tipo === 'cupom')
+      if (!notaAutorizada())
         return Iza.danfce.imprimirVenda(venda)
       Iza.danfce.imprimir(venda.id).catch(function (e) { console.error('NFC-e não impressa', e) })
     } catch (e) {
@@ -347,9 +357,12 @@ Iza.pdv = (function () {
     }
   }
 
+  // a venda e a nota já estão concluídas: aqui só se escolhe o papel. Sem resposta, a contagem recomeça sem imprimir
   function fim() {
     passo = 'fim'
-    var autorizada = !notaDemorou && venda.nota && venda.nota.status === 'AU'
+    perguntar = true
+    impressoEm = 0
+    var autorizada = notaAutorizada()
     contagem = autorizada ? FIM_COM_NOTA : FIM
     desenhar()
     // a nota também na tela, pelo QR Code
@@ -454,7 +467,7 @@ Iza.pdv = (function () {
     concluindo: function () { return girando('Pagamento aprovado', 'Emitindo a sua nota...') },
     fim: function () {
       var n = venda.nota || {}
-      var ok = !notaDemorou && n.status === 'AU'
+      var ok = notaAutorizada()
       return '<div class="aa-centro">' + (qr ? '' : '<div class="aa-ok">✓</div>') + '<h1>Compra concluída</h1><p>' + h(meio.nome) + ' · <b>' + real(venda.total) + '</b></p>'
         + '<div class="aa-nota' + (ok ? '' : ' aa-nota-pendente') + '">'
         + (ok
@@ -462,7 +475,13 @@ Iza.pdv = (function () {
             + '<span class="aa-chave">' + h(n.chave).replace(/(\d{4})(?=\d)/g, '$1 ') + '</span>'
             + (n.ambiente === 'H' ? '<small>Homologação: sem valor fiscal</small>' : '')
           : '<b>A sua nota será emitida em seguida</b><small>' + (notaDemorou ? 'A SEFAZ está demorando a responder' : h(n.motivo)) + '</small>')
-        + '</div><button type="button" class="aa-pagar aa-nova" data-acao="nova">Nova compra (<span id="aa-contagem">' + contagem + '</span>)</button></div>'
+        + '</div><div class="aa-fim">'
+        + (perguntar
+          ? '<b>Quer imprimir ' + (ok ? 'a nota' : 'o cupom') + '?</b><button type="button" class="aa-pagar aa-nova" data-acao="imprimir">Sim, imprimir</button>'
+            + '<button type="button" class="aa-pagar aa-nova aa-sem" data-acao="nao-imprimir">Não (<span id="aa-contagem">' + contagem + '</span>)</button>'
+          : '<button type="button" class="aa-pagar aa-nova aa-sem" data-acao="imprimir">Imprimir</button>'
+            + '<button type="button" class="aa-pagar aa-nova" data-acao="nova">Nova compra (<span id="aa-contagem">' + contagem + '</span>)</button>')
+        + '</div></div>'
     },
   }
 

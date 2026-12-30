@@ -296,6 +296,7 @@ html, body { height: 100%; margin: 0; }
 .aa-nota-pendente { background: #fff0cf; }
 .aa-chave { font: 17px consolas, monospace; user-select: text; }
 .aa-nota small { font-size: 16px; color: #5b6470; }
+.aa-fim { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 24px; }
 .aa-nova { padding: 16px 40px; font-size: 24px !important; }
 
 /* Desempenho › Horário de pico: as barras por hora e o mapa dia da semana x hora */
