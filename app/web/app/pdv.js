@@ -455,7 +455,7 @@ Iza.pdv = (function () {
         + '</div><div class="aa-dir"><div class="aa-total"><span>Total</span><b>' + real(total()) + '</b><small>'
         + itens.reduce(function (s, i) { return s + i.quantidade }, 0) + ' item(ns)</small></div>'
         + '<button type="button" class="aa-pagar" data-acao="cpf"' + (itens.length ? '' : ' disabled') + '>Pagar</button>'
-        + '<button type="button" class="aa-leve" data-acao="cancelar"' + (itens.length ? '' : ' disabled') + '>Cancelar compra</button></div>'
+        + '<button type="button" class="aa-leve" data-acao="cancelar">' + (itens.length ? 'Cancelar compra' : 'Voltar') + '</button></div>'
     },
     pagar: function () {
       return '<div class="aa-centro"><h1>Como você quer pagar?</h1><div class="aa-grande">' + real(total()) + '</div>' + avisoHtml()
