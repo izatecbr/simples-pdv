@@ -59,8 +59,14 @@ Iza.vendas = (function () {
             : { title: 'Nota', bodyPadding: 14, html: selo(n) + '<div style="margin-top:12px;line-height:1.5">' + (Iza.fmt.html(n.motivo) || 'A nota desta venda ainda não foi emitida.') + '</div><div style="margin-top:12px;color:#666">Para tentar de novo: feche e use Emitir nota, na lista.</div>' },
         ],
       }],
-      buttons: [{ text: 'Fechar', iconCls: 'iza-ico-cancelar', handler: function () { modal.destroy() } }],
+      buttons: [
+        { text: 'Imprimir', iconCls: 'iza-ico-imprimir', hidden: !autorizada, tooltip: 'Imprimir a NFC-e de novo', handler: imprimir },
+        { text: 'Fechar', iconCls: 'iza-ico-cancelar', handler: function () { modal.destroy() } },
+      ],
     })
+    function imprimir() {
+      Iza.danfce.imprimir(v.id).catch(function (e) { Ext.Msg.alert('Atenção', Iza.fmt.html(e.message) + '.') })
+    }
     function cupom() {
       var aba = modal.down('#nota')
       aba.setLoading('Buscando o cupom...')

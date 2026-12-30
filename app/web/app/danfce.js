@@ -1,10 +1,14 @@
-// DANFCE (o cupom da NFC-e, 80 mm) montado a partir do XML autorizado: o que aparece é exatamente o que a SEFAZ autorizou.
+// Os papéis de 80 mm. DANFCE (o cupom da NFC-e) montado a partir do XML autorizado: o que a SEFAZ autorizou, só com o nome
+// fixo da loja (Iza.LOJA) no alto; a razão social e o CNPJ do emitente são obrigatórios. E o cupom não fiscal da venda.
 // Leiaute do Manual do DANFE NFC-e: emitente, itens, totais, pagamento, consulta pela chave, consumidor, protocolo e QR Code.
-// Por enquanto só na tela (Vendas › Ver venda › Nota e o fim do autoatendimento); a impressão entra com a impressora
+// Impressão pelo navegador (iframe escondido + print): pelo atalho "Simples PDV" (--kiosk-printing) sai direto na
+// impressora PADRÃO do Windows, sem a janela de impressão
 window.Iza = window.Iza || {}
 
 Iza.danfce = (function () {
   var PAGAMENTOS = { '01': 'Dinheiro', '02': 'Cheque', '03': 'Cartão de Crédito', '04': 'Cartão de Débito', '05': 'Crédito Loja', '10': 'Vale Alimentação', '15': 'Boleto', '17': 'PIX', '99': 'Outros' }
+
+  var MEIOS = { PIX: 'Pix', DEBITO: 'Débito', CREDITO: 'Crédito', TICKET: 'Ticket' }
 
   function html(t) { return Iza.fmt.html(t == null ? '' : t) }
   function real(v) { return Iza.fmt.real(Number(v) || 0) }
@@ -25,6 +29,20 @@ Iza.danfce = (function () {
     qr.addData(texto)
     qr.make()
     return qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })
+  }
+
+  // a página do papel de 80 mm (a mesma do cupom não fiscal e da NFC-e)
+  function pagina(titulo, corpo) {
+    return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>' + html(titulo) + '</title><style>'
+      + '@page { size: 80mm auto; margin: 0; } * { box-sizing: border-box; }'
+      + 'body { width: 72mm; margin: 0 auto; padding: 3mm 0 6mm; font: 11px/1.3 monospace; color: #000; }'
+      + '.c { text-align: center; } .b { font-weight: bold; } hr { border: 0; border-top: 1px dashed #000; margin: 5px 0; }'
+      + 'table { width: 100%; border-collapse: collapse; } td, th { padding: 0 0 0 4px; vertical-align: top; } td:first-child, th:first-child { padding-left: 0; } .n { text-align: right; white-space: nowrap; }'
+      + '.desc { padding-top: 2px; overflow-wrap: anywhere; } th { font-weight: normal; text-align: left; border-bottom: 1px dashed #000; }'
+      + '.linha { display: flex; justify-content: space-between; gap: 6px; } .grande { font-size: 13px; font-weight: bold; }'
+      + '.chave { font-size: 11px; letter-spacing: .3px; word-spacing: 2px; } .qr { width: 32mm; height: 32mm; margin: 4px auto; } .qr svg { width: 100%; height: 100%; }'
+      + '.aviso { font-weight: bold; text-align: center; border: 1px solid #000; padding: 3px; margin: 4px 0; }'
+      + '</style></head><body>' + corpo + '</body></html>'
   }
 
   function montar(xml) {
@@ -57,18 +75,9 @@ Iza.danfce = (function () {
       : tag(dest, 'CNPJ') ? 'CONSUMIDOR CNPJ: ' + cnpj(tag(dest, 'CNPJ')) : 'CONSUMIDOR NÃO IDENTIFICADO'
     var endereco = [tag(ender, 'xLgr') + ', ' + tag(ender, 'nro'), tag(ender, 'xBairro'), tag(ender, 'xMun') + ' - ' + tag(ender, 'UF')].join(', ')
 
-    return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>NFC-e ' + html(tag(ide, 'nNF')) + '</title><style>'
-      + '@page { size: 80mm auto; margin: 0; } * { box-sizing: border-box; }'
-      + 'body { width: 72mm; margin: 0 auto; padding: 3mm 0 6mm; font: 11px/1.3 monospace; color: #000; }'
-      + '.c { text-align: center; } .b { font-weight: bold; } hr { border: 0; border-top: 1px dashed #000; margin: 5px 0; }'
-      + 'table { width: 100%; border-collapse: collapse; } td, th { padding: 0 0 0 4px; vertical-align: top; } td:first-child, th:first-child { padding-left: 0; } .n { text-align: right; white-space: nowrap; }'
-      + '.desc { padding-top: 2px; overflow-wrap: anywhere; } th { font-weight: normal; text-align: left; border-bottom: 1px dashed #000; }'
-      + '.linha { display: flex; justify-content: space-between; gap: 6px; } .grande { font-size: 13px; font-weight: bold; }'
-      + '.chave { font-size: 11px; letter-spacing: .3px; word-spacing: 2px; } .qr { width: 32mm; height: 32mm; margin: 4px auto; } .qr svg { width: 100%; height: 100%; }'
-      + '.aviso { font-weight: bold; text-align: center; border: 1px solid #000; padding: 3px; margin: 4px 0; }'
-      + '</style></head><body>'
+    return pagina('NFC-e ' + tag(ide, 'nNF'), ''
       // I - emitente
-      + '<div class="c"><div class="b">' + html(tag(emit, 'xFant') || tag(emit, 'xNome')) + '</div>'
+      + '<div class="c"><div class="b">' + html(Iza.LOJA) + '</div>'
       + '<div>' + html(tag(emit, 'xNome')) + '</div>'
       + '<div>CNPJ: ' + cnpj(tag(emit, 'CNPJ')) + (tag(emit, 'IE') ? '  IE: ' + html(tag(emit, 'IE')) : '') + '</div>'
       + '<div>' + html(endereco) + '</div></div>'
@@ -95,8 +104,32 @@ Iza.danfce = (function () {
       + '<div class="c">Data de autorização: ' + dataHora(tag(prot, 'dhRecbto')) + '</div>'
       // IX - QR Code
       + '<div class="qr">' + qrSvg(tag(doc, 'qrCode')) + '</div>'
-      + (homologacao ? '<div class="aviso">SEM VALOR FISCAL</div>' : '')
-      + '</body></html>'
+      + (homologacao ? '<div class="aviso">SEM VALOR FISCAL</div>' : ''))
+  }
+
+  // o cupom não fiscal, com os dados da própria venda
+  function montarVenda(v) {
+    return pagina('Venda ' + v.id, '<div class="c b">' + html(Iza.LOJA) + '</div>'
+      + '<hr><div class="c b">CUPOM NÃO FISCAL</div><div class="c">Venda ' + v.id + '  ' + Iza.fmt.data(v.dia) + ' ' + String(v.hora || '').slice(0, 5) + '</div><hr><table>'
+      + v.itens.map(function (i) {
+        return '<tr><td colspan="2" class="desc">' + html(i.nome) + '</td></tr>'
+          + '<tr><td>' + Iza.fmt.quantidade(i.quantidade) + ' x ' + real(i.preco) + '</td><td class="n">' + real(i.total) + '</td></tr>'
+      }).join('')
+      + '</table><hr><div class="linha grande"><span>Total R$</span><span>' + real(v.total) + '</span></div>'
+      + v.pagamentos.map(function (p) { return '<div class="linha"><span>' + html(MEIOS[p.meio] || p.meio) + '</span><span>' + real(p.valor) + '</span></div>' }).join('')
+      + '<hr><div class="c">Obrigado pela preferência!</div>')
+  }
+
+  // imprime num iframe escondido e o remove depois. Sem focus(): o foco fica no campo do leitor de código de barras
+  function enviar(conteudo) {
+    var quadro = document.createElement('iframe')
+    quadro.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'
+    quadro.onload = function () {
+      quadro.contentWindow.print()
+      setTimeout(function () { quadro.remove() }, 10000)
+    }
+    quadro.srcdoc = conteudo
+    document.body.appendChild(quadro)
   }
 
   // o XML autorizado da venda (pelo izapay-nfe)
@@ -117,6 +150,10 @@ Iza.danfce = (function () {
   return {
     // o cupom inteiro (uma página HTML, para um iframe)
     cupom: function (venda) { return baixar(venda).then(montar) },
+    // a NFC-e autorizada no papel (promessa)
+    imprimir: function (venda) { return baixar(venda).then(montar).then(enviar) },
+    // o cupom não fiscal no papel (a venda inteira, como a API devolve)
+    imprimirVenda: function (venda) { enviar(montarVenda(venda)) },
     // só o QR Code (SVG)
     qr: function (venda) {
       return baixar(venda).then(function (xml) { return qrSvg(tag(new DOMParser().parseFromString(xml, 'application/xml'), 'qrCode')) })

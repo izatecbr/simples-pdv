@@ -154,7 +154,7 @@ Iza.desktop = (function () {
       + '<div class="dk-menu-esq">' + programas + '</div>'
       + '<div class="dk-menu-dir">'
       + '<div class="dk-menu-titulo">Empresa</div>'
-      + '<div class="dk-menu-empresa">' + html(s.empresa ? s.empresa.nome : '') + '</div>'
+      + '<div class="dk-menu-empresa">' + html(Iza.LOJA) + '</div>'
       + outras.map(function (e) { return item('empresa:' + e.id, 'empresa', e.nome, 'Trocar para esta') }).join('')
       + '<div class="dk-menu-titulo">Tema</div>'
       + item('tema:azul', 'tema', 'Azul' + (window.SIMPLES_TEMA === 'azul' ? ' ✓' : ''), 'Ext JS classic')
@@ -341,7 +341,7 @@ Iza.desktop = (function () {
       Iza.sessao.entrar(s, empresa)
       var nome = tarefas && tarefas.down('#empresaNome')
       if (nome)
-        nome.setText(html(empresa.nome))
+        nome.setText(html(Iza.LOJA))
       if (menuIniciar)
         menuIniciar.setHtml(menuHtml(Iza.sessao.atual()))
     },
@@ -365,7 +365,7 @@ Iza.desktop = (function () {
               {
                 xtype: 'container', cls: 'dk-bandeja', layout: { type: 'hbox', align: 'middle' },
                 items: [
-                  { xtype: 'tbtext', itemId: 'empresaNome', cls: 'dk-bandeja-empresa', text: html(s.empresa ? s.empresa.nome : '') },
+                  { xtype: 'tbtext', itemId: 'empresaNome', cls: 'dk-bandeja-empresa', text: html(Iza.LOJA) },
                   { xtype: 'tbtext', itemId: 'relogio', cls: 'dk-relogio', text: '' },
                 ],
               },

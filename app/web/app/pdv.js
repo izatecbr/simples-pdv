@@ -336,15 +336,23 @@ Iza.pdv = (function () {
     })
   }
 
-  // ainda sem impressora: aqui saem o cupom não fiscal e a NFC-e
-  function imprimir() { /* tipo ('cupom' ou 'nfce'), venda */ }
+  // o cupom não fiscal e a NFC-e no papel; uma falha aqui não para o autoatendimento (reimprime em Vendas › Ver venda)
+  function imprimir(tipo, venda) {
+    try {
+      if (tipo === 'cupom')
+        return Iza.danfce.imprimirVenda(venda)
+      Iza.danfce.imprimir(venda.id).catch(function (e) { console.error('NFC-e não impressa', e) })
+    } catch (e) {
+      console.error('cupom não impresso', e)
+    }
+  }
 
   function fim() {
     passo = 'fim'
     var autorizada = !notaDemorou && venda.nota && venda.nota.status === 'AU'
     contagem = autorizada ? FIM_COM_NOTA : FIM
     desenhar()
-    // sem impressora, o cliente leva a nota pelo QR Code
+    // a nota também na tela, pelo QR Code
     var desta = codigo
     if (autorizada)
       Iza.danfce.qr(venda.id).then(function (svg) {
@@ -376,7 +384,7 @@ Iza.pdv = (function () {
     // o leitor pode estar no meio do próximo código: o que já foi digitado continua no campo
     var antes = el.querySelector('#aa-codigo')
     var digitado = antes ? antes.value : ''
-    var loja = h(s.empresa ? s.empresa.nome : 'Simples PDV')
+    var loja = h(Iza.LOJA)
     el.innerHTML = passo === 'inicio' ? TELAS.inicio(loja) : '<div class="aa-topo"><b>' + loja + '</b></div><div class="aa-corpo">' + TELAS[passo]() + '</div>'
     var campo = el.querySelector('#aa-codigo')
     if (campo) {
