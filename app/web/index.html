@@ -10,17 +10,18 @@
     Simples PDV (GPL-3.0): área de trabalho no estilo dos desktops clássicos (ícones, menu Iniciar, barra de tarefas e
     janelas) com Ext JS 6.2.0 GPL (toolkit classic), carregado do cdnjs. Consome a API do IzaPay (/api). Sem build:
     abrir pelo servidor.js (dev) ou servir estático.
-    Tema: classic (azul) ou gray (cinza), escolhido no menu Iniciar e guardado no navegador (troca recarrega a página).
+    Tema: classic (azul), gray (cinza) ou o moderno (Ext JS neptune, em azul ou grafite), escolhido no menu Iniciar e
+    guardado no navegador (troca recarrega a página).
   -->
   <script>
     (function () {
-      var TEMAS = { azul: 'classic', cinza: 'gray' }
+      var TEMAS = { azul: 'classic', cinza: 'gray', 'moderno-azul': 'neptune', 'moderno-grafite': 'neptune' }
       var escolhido = null
       try { escolhido = localStorage.getItem('simples-pdv-tema') } catch (e) { /* sem armazenamento */ }
       var tema = TEMAS[escolhido] ? escolhido : 'azul'
       var pasta = 'https://cdnjs.cloudflare.com/ajax/libs/extjs/6.2.0/classic/theme-' + TEMAS[tema]
       window.SIMPLES_TEMA = tema
-      document.documentElement.className = 'tema-' + tema
+      document.documentElement.className = 'tema-' + tema + (tema.indexOf('moderno') === 0 ? ' tema-moderno' : '')
       document.write('<link rel="stylesheet" href="' + pasta + '/resources/theme-' + TEMAS[tema] + '-all.css">')
       document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/extjs/6.2.0/ext-all.js"><\/script>')
       document.write('<script src="' + pasta + '/theme-' + TEMAS[tema] + '.js"><\/script>')

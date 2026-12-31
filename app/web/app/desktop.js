@@ -159,6 +159,8 @@ Iza.desktop = (function () {
       + '<div class="dk-menu-titulo">Tema</div>'
       + item('tema:azul', 'tema', 'Azul' + (window.SIMPLES_TEMA === 'azul' ? ' ✓' : ''), 'Ext JS classic')
       + item('tema:cinza', 'tema', 'Cinza' + (window.SIMPLES_TEMA === 'cinza' ? ' ✓' : ''), 'Ext JS gray')
+      + item('tema:moderno-azul', 'tema', 'Moderno azul' + (window.SIMPLES_TEMA === 'moderno-azul' ? ' ✓' : ''), 'Ext JS neptune')
+      + item('tema:moderno-grafite', 'tema', 'Moderno grafite' + (window.SIMPLES_TEMA === 'moderno-grafite' ? ' ✓' : ''), 'Ext JS neptune')
       + '</div></div>'
       + '<div class="dk-menu-base"><a href="#" class="dk-sair" data-acao="sair"><span class="dk-mi-ico">' + ICONES.sair + '</span>Sair</a></div>'
   }

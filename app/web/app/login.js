@@ -26,7 +26,7 @@ Iza.login = (function () {
       + '  <div class="bv-direita" id="bv-direita"></div>'
       + '</div>'
       + '<div class="bv-base">'
-      + '  <span class="bv-tema">Tema: <a href="#" data-tema="azul">Azul</a> · <a href="#" data-tema="cinza">Cinza</a></span>'
+      + '  <span class="bv-tema">Tema: <a href="#" data-tema="azul">Azul</a> · <a href="#" data-tema="cinza">Cinza</a> · <a href="#" data-tema="moderno-azul">Moderno azul</a> · <a href="#" data-tema="moderno-grafite">Moderno grafite</a></span>'
       + '  <span class="bv-rodape">Depois de entrar, os cadastros abrem em janelas na área de trabalho.</span>'
       + '</div>'
     document.body.appendChild(raiz)

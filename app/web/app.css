@@ -1,5 +1,5 @@
 /* Simples PDV: a tela de boas-vindas, a área de trabalho (papel de parede, ícones), a barra de tarefas, o menu Iniciar
-   e os ícones das toolbars (SVG embutido: nenhum arquivo de imagem). Dois temas, pela classe no <html>:
+   e os ícones das toolbars (SVG embutido: nenhum arquivo de imagem). Os temas, pela classe no <html>:
    tema-azul (Ext JS classic, faixas azuis e Iniciar verde) e tema-cinza (Ext JS gray: tons claros das janelas e o destaque azul-aço) */
 
 html, body { height: 100%; margin: 0; }
@@ -232,6 +232,70 @@ html, body { height: 100%; margin: 0; }
 .cfg-tema-amostra span { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; }
 .cfg-tema b { font-size: 13px; }
 .cfg-tema small { color: #777; }
+
+/* ─── moderno (Ext JS neptune): plano, sem brilho nem relevo. As duas cores mudam só as variáveis --md-* ─── */
+.tema-moderno {
+  --md: #1f6fd1; --md-escuro: #17529c; --md-claro: #e6f0fc; --md-papel: linear-gradient(150deg, #eaf2fc 0%, #cfe0f6 100%);
+  --bv-faixa: var(--md-escuro); --bv-meio: var(--md); --bv-meio-claro: var(--md); --bv-texto: #fff;
+  --dk-papel: var(--md-papel); --dk-barra: #fff; --dk-iniciar: var(--md); --dk-bandeja: transparent;
+  --dk-tarefa: #f1f4f8; --dk-tarefa-ativa: var(--md-claro);
+  --dk-menu-topo: var(--md); --dk-menu-esq: #fff; --dk-menu-dir: #f6f8fa; --dk-menu-base: #f6f8fa; --dk-rotulo-sombra: none;
+}
+.tema-moderno-grafite { --md: #46566a; --md-escuro: #2d3947; --md-claro: #e8ecf1; --md-papel: linear-gradient(150deg, #f3f5f7 0%, #d8dee5 100%); }
+.tema-moderno .bv, .tema-moderno .bv-campos input { font-family: "Segoe UI", tahoma, arial, sans-serif; }
+.tema-moderno .bv-topo, .tema-moderno .bv-base { border-color: rgba(255,255,255,.18); }
+.tema-moderno .bv-logo { background: #fff; color: var(--md); text-shadow: none; box-shadow: none; font-style: normal; }
+.tema-moderno .bv-marca { font-family: "Segoe UI", tahoma, sans-serif; }
+.tema-moderno .bv-cartao { background: rgba(255,255,255,.12); }
+.tema-moderno .bv-avatar { border: 0; box-shadow: none; }
+.tema-moderno .bv-campos input { border-color: transparent; height: 32px; }
+.tema-moderno .bv-ir { background: var(--md-escuro); height: 32px; border-color: rgba(255,255,255,.4); }
+.tema-moderno .dk-rotulo { color: #22303f; font: 12px "Segoe UI", tahoma, sans-serif; }
+.tema-moderno .dk-figura svg { filter: none; }
+.tema-moderno .dk-icone { border: 1px solid transparent; border-radius: 8px; }
+.tema-moderno .dk-icone:hover { background: rgba(255,255,255,.55); }
+.tema-moderno .dk-icone.dk-sel { background: rgba(255,255,255,.8); border-color: var(--md); }
+.tema-moderno .dk-icone.dk-sel .dk-rotulo { background: none; }
+.tema-moderno .dk-icone.dk-sel .dk-figura svg { filter: none; }
+.tema-moderno .dk-barra.x-toolbar { border-top: 1px solid #d5dce4 !important; }
+.tema-moderno .dk-iniciar.x-btn { border-radius: 0 !important; box-shadow: none; }
+.tema-moderno .dk-iniciar .x-btn-inner { font: 600 15px "Segoe UI", tahoma, sans-serif !important; text-shadow: none; }
+.tema-moderno .dk-iniciar .x-btn-inner::before { background: #fff; color: var(--md); }
+.tema-moderno .dk-tarefa.x-btn { border-color: transparent !important; }
+.tema-moderno .dk-tarefa .x-btn-inner { color: #333 !important; font: 12px "Segoe UI", tahoma, sans-serif !important; }
+.tema-moderno .dk-tarefa.x-btn-pressed { box-shadow: inset 0 -2px 0 var(--md); }
+.tema-moderno .dk-tarefa.x-btn-pressed .x-btn-inner { color: var(--md-escuro) !important; font-weight: 600 !important; }
+.tema-moderno .dk-bandeja { border-left-color: #d5dce4; }
+.tema-moderno .dk-bandeja .x-toolbar-text { color: #333; font: 12px "Segoe UI", tahoma, sans-serif; }
+.tema-moderno .dk-menu { border-color: #d5dce4; border-radius: 0 8px 0 0; box-shadow: 0 2px 16px rgba(0,0,0,.2); font: 12px "Segoe UI", tahoma, sans-serif; }
+.tema-moderno .dk-menu-topo { font: 600 15px "Segoe UI", tahoma, sans-serif; text-shadow: none; }
+.tema-moderno .dk-menu-avatar { border: 0; }
+.tema-moderno .dk-menu-dir { border-left-color: #e3e8ee; }
+.tema-moderno .dk-menu-titulo { color: var(--md); border-bottom-color: #e3e8ee; }
+.tema-moderno .dk-mi { border-radius: 5px; }
+.tema-moderno .dk-mi:hover { background: var(--md-claro); color: #000; }
+.tema-moderno .dk-mi:hover small { color: #555; }
+.tema-moderno .dk-sair { color: #333; }
+/* as janelas, os botões e as abas do Ext JS na cor escolhida */
+.tema-moderno .x-window-default, .tema-moderno .x-window-header-default-top, .tema-moderno .x-panel-default, .tema-moderno .x-panel-header-default { border-color: var(--md); }
+.tema-moderno .x-window-header-default, .tema-moderno .x-window-header-default-top, .tema-moderno .x-window-header-default .x-tool-tool-el,
+.tema-moderno .x-panel-header-default, .tema-moderno .x-panel-header-default .x-tool-tool-el { background-color: var(--md); }
+.tema-moderno .x-tab-bar-default { background-color: var(--md); }
+.tema-moderno .x-tab-bar-plain { background: transparent; }
+.tema-moderno .x-btn-default-small { background: var(--md); border-color: var(--md); }
+.tema-moderno .x-btn-default-small.x-btn-over, .tema-moderno .x-btn-default-small.x-btn-pressed, .tema-moderno .x-btn-default-small.x-btn-menu-active { background: var(--md-escuro); }
+.tema-moderno .x-btn-default-small.x-btn-disabled { background: var(--md); }
+.tema-moderno .x-tab-default-top { background-color: #dfe5ec; border-color: #dfe5ec; }
+.tema-moderno .x-tab-default-top .x-tab-inner-default { color: #44525f; }
+.tema-moderno .x-tab-default-top.x-tab-active { background-color: var(--md); border-color: var(--md); }
+.tema-moderno .x-tab-default-top.x-tab-active .x-tab-inner-default { color: #fff; }
+.tema-moderno .x-toolbar-footer { background: #f4f6f9; }
+.tema-moderno .x-grid-item-selected { background-color: var(--md-claro); }
+.tema-moderno .x-form-trigger-wrap-focus { border-color: var(--md); }
+/* o neptune dá 10px de cada lado: com 6px os títulos das colunas cabem nas larguras que já temos */
+.tema-moderno .x-column-header-inner { padding: 6px 6px; font-size: 12px; }
+.tema-moderno .x-tab-bar-strip { background-color: var(--md); border-color: var(--md); }
+.tema-moderno .x-grid-cell-inner { padding-left: 6px; padding-right: 6px; }
 
 /* ─── Autoatendimento: tela cheia, para toque e para ler de pé ─── */
 .aa { position: fixed; inset: 0; z-index: 30000; display: flex; flex-direction: column; background: #f2f5f9; color: #22303f;
